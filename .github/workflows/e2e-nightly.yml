@@ -28,12 +28,15 @@ jobs:
         with:
           repository: SorobanPool/sorobanpool-backend
           path: sorobanpool-backend
+      # Checkout can only write inside this repository's folder. The Playwright config expects the backend beside
+      # it, and pnpm would otherwise treat the backend as part of this repository's workspace and install nothing.
+      - run: mv sorobanpool-backend ../sorobanpool-backend
       - uses: pnpm/action-setup@v6   # version comes from package.json packageManager
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - name: Install backend dependencies and build it
-        working-directory: sorobanpool-backend
+        working-directory: ../sorobanpool-backend
         run: |
           corepack enable
           pnpm install --frozen-lockfile

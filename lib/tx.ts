@@ -1,6 +1,5 @@
 import { api } from './api';
 import { deployment } from './deployment';
-import { assertSafeAuth } from './verify';
 import { confirmWithDevice, loadWallet, signAuthEntries, type DeviceCheck } from './wallet';
 
 export interface Prepared {
@@ -41,6 +40,8 @@ export async function runAction(
   const wallet = await loadWallet();
   if (!wallet) throw new Error('NO_WALLET');
   // Never sign what the backend sent without checking it is exactly the action the user asked for.
+  // Loaded here because the verifier needs the Stellar SDK, which browsing does not.
+  const { assertSafeAuth } = await import('./verify');
   assertSafeAuth(prepared.authEntries, { user: wallet.publicKey, contract: prepared.contract, fn: prepared.fn, maxTransfer }, deployment());
   const check: DeviceCheck = await confirmWithDevice();
   if (check === 'denied') throw new UserDeclined();

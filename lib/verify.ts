@@ -1,5 +1,6 @@
 import { Address, scValToNative, xdr } from '@stellar/stellar-sdk';
 
+import { UnsafeTransaction } from './unsafe-transaction';
 /**
  * The backend builds the transaction, so the device must not trust it blindly: before signing, the whole
  * authorization tree is checked. A compromised backend could otherwise add a token transfer to its own address
@@ -8,11 +9,7 @@ import { Address, scValToNative, xdr } from '@stellar/stellar-sdk';
  * Allowed: the one call the user asked for, plus USDC `transfer`s FROM the user TO a SorobanPool contract
  * (escrow, bond or dispute deposit), optionally capped. Anything else is refused.
  */
-export class UnsafeTransaction extends Error {
-  constructor(public readonly reason: string) {
-    super(`UNSAFE_TRANSACTION: ${reason}`);
-  }
-}
+export { UnsafeTransaction };
 
 export interface Deployment {
   usdc: string;

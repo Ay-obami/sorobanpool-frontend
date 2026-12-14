@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { ApiError } from '@/lib/api';
 import { errorAction, errorKeys, isAllowedErrorRoute, type ErrorAction } from '@/lib/errors/map';
 import { UserDeclined } from '@/lib/tx';
-import { UnsafeTransaction } from '@/lib/verify';
+import { UnsafeTransaction } from '@/lib/unsafe-transaction';
 
 export interface ExplainedError {
   what: string;

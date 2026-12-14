@@ -71,7 +71,7 @@ export default function PoolPage() {
 
   const canCollect = member && (pool.state === 'Delivered' || pool.state === 'Settled') && !mine?.pickedUp;
   const canRefund = member && FINAL.includes(pool.state);
-  const showPickupCard = member && pool.state === 'Delivered' && pool.hubAddress;
+  const showPickupCard = member && pool.state === 'Delivered' && !!pool.hub?.address;
   
   return (
     <div className="space-y-5">
@@ -85,10 +85,10 @@ export default function PoolPage() {
       )}
       {showPickupCard && (
         <PickupCard
-          hubAddress={pool.hubAddress!}
-          hubContact={pool.hubContact}
-          pickupWindowStart={pool.pickupWindowStart || ''}
-          pickupWindowEnd={pool.pickupWindowEnd || ''}
+          hubAddress={pool.hub.address}
+          hubContact={pool.hub.contact}
+          pickupWindowStart={pool.pickupWindow?.from ?? ''}
+          pickupWindowEnd={pool.pickupWindow?.to ?? ''}
           allocatedUnits={pool.receivedUnits !== null ? Math.min(mine!.units, pool.receivedUnits) : mine!.units}
           onConfirm={async () => act('pickup')}
           confirmed={!!mine?.pickedUp}

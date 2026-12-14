@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { hoursLeft } from '@/lib/disputes';
+import { useNow } from '@/lib/useNow';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import type { DisputeView } from '@/lib/types';
 
@@ -13,7 +14,7 @@ export default function DisputesPage() {
   const { ready } = useRequireAuth();
   const q = useQuery({
     queryKey: ['disputes', 'my'],
-    queryFn: () => api<DisputeView[]>('/disputes/my'),
+    queryFn: () => api<DisputeView[]>('/disputes?mine=true'),
     enabled: ready,
   });
 
@@ -74,8 +75,8 @@ function DisputeCard({ dispute }: { dispute: DisputeView }) {
   const t = useTranslations('disputes');
   const common = useTranslations('common');
   const reasons = useTranslations('dispute.reasons');
-  const now = Date.now();
-  const hours = dispute.msToSla ? hoursLeft(new Date(now + dispute.msToSla), now) : null;
+  const now = useNow();
+  const hours = hoursLeft(dispute.slaDueAt, now);
 
   return (
     <Link
@@ -105,9 +106,9 @@ function DisputeCard({ dispute }: { dispute: DisputeView }) {
             )}
           </div>
           <p className="mt-1 text-sm text-neutral-600">
-            {reasons(dispute.reasonCode)} · {t('claimedAmount', { amount: dispute.claimedAmount })}
+            {dispute.reasonCode && `${reasons(dispute.reasonCode)} · `}{t('claimedAmount', { amount: dispute.claimedAmount })}
           </p>
-          {dispute.state === 'OPEN' && hours !== null && (
+          {dispute.state === 'OPEN' && (
             <p className="mt-2 text-sm font-medium text-neutral-900">
               {hours > 0
                 ? t('slaHours', { hrs: hours })

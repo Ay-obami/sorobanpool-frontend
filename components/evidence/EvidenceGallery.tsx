@@ -248,7 +248,6 @@ export function EvidenceGallery({
                       {isVideo ? '▶ VIDEO' : 'FILE'}
                     </div>
                   )}
-                  <span className="sr-only">{accessibleName}</span>
                 </button>
               </div>
             );
@@ -451,25 +450,5 @@ function EvidenceThumb({ item }: { item: EvidenceItem }) {
         {t('download')}
       </a>
     </div>
-  );
-}
-
-/** Evidence from every party on one timeline, oldest first. */
-export function EvidenceGallery({ items }: { items: EvidenceItem[] }) {
-  const t = useTranslations('arbiter');
-  const ordered = evidenceTimeline(items);
-  if (ordered.length === 0) return <p className="text-neutral-700">{t('noEvidence')}</p>;
-  return (
-    <ol aria-label={t('timeline')} className="space-y-3">
-      {ordered.map((e) => (
-        <li key={e.id} className="rounded-xl border border-neutral-200 bg-white p-3">
-          <p className="text-sm text-neutral-700">
-            <RelativeTime value={e.createdAt} />
-            {e.party && <> · {t(`parties.${e.party}`)}</>} · {e.kind}
-          </p>
-          <EvidenceThumb item={e} />
-        </li>
-      ))}
-    </ol>
   );
 }

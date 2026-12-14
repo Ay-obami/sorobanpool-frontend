@@ -63,7 +63,7 @@ describe('history page (existing tests)', () => {
     ];
     wrap();
     const links = await screen.findAllByRole('link');
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/pools/3', '/pools/1', '/pools/4']);
+    expect(links.map((l) => l.getAttribute('href')).filter((h) => h?.startsWith('/pools/'))).toEqual(['/pools/3', '/pools/1', '/pools/4']);
     expect(screen.getByText(/Did not fill: money returned/)).toBeInTheDocument();
     expect(screen.getByText(/Supplier did not deliver: money returned/)).toBeInTheDocument();
     expect(screen.queryByText('Beans')).toBeNull();
@@ -141,10 +141,10 @@ describe('wallet activity history (#111)', () => {
     expect(details.formattedAmount).toBe('5 USDC');
   });
 
-  it('renders wallet activity panel with pool links and rows without pools without links', () => {
+  it('renders wallet activity panel with pool links and rows without pools without links', async () => {
     wrap(<History initialTab="activity" initialActivities={mockActivities} />);
 
-    expect(screen.getByText('Paid into pool')).toBeInTheDocument();
+    expect(await screen.findByText('Paid into pool')).toBeInTheDocument();
     expect(screen.getByText('Refund received')).toBeInTheDocument();
     expect(screen.getByText('Deposit completed')).toBeInTheDocument();
 
@@ -157,9 +157,9 @@ describe('wallet activity history (#111)', () => {
     expect(hrefs).not.toContain('/pools/undefined');
   });
 
-  it('shows empty activity state when no transactions exist', () => {
+  it('shows empty activity state when no transactions exist', async () => {
     wrap(<History initialTab="activity" initialActivities={[]} />);
-    expect(screen.getByText('No wallet activity yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No wallet activity yet.')).toBeInTheDocument();
   });
 
   it('shows loading state when auth or query is not ready', () => {
@@ -169,12 +169,12 @@ describe('wallet activity history (#111)', () => {
     mockReady = true;
   });
 
-  it('switches between group buys and wallet activity tabs', () => {
+  it('switches between group buys and wallet activity tabs', async () => {
     pools = [card('1', 'Settled', 'Rice', '2026-10-01T10:00:00Z')];
     wrap(<History initialTab="pools" initialActivities={mockActivities} />);
 
     // Starts on group buys
-    expect(screen.getByText('Rice')).toBeInTheDocument();
+    expect(await screen.findByText('Rice')).toBeInTheDocument();
 
     // Click wallet activity tab
     const activityTab = screen.getByRole('tab', { name: /wallet activity/i });

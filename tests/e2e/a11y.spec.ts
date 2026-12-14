@@ -187,7 +187,7 @@ test('keyboard-only completion of the join and pay flow (@smoke)', async ({ page
   });
 
   // Helper to assert visible focus indicator on focused element
-  const assertFocusedWithIndicator = async (expectedRole?: string, expectedName?: RegExp | string) => {
+  const assertFocusedWithIndicator = async (expectedRole?: Parameters<import('@playwright/test').Page['getByRole']>[0], expectedName?: RegExp | string) => {
     const focused = page.locator(':focus');
     if (expectedRole) {
       await expect(focused).toHaveRole(expectedRole);

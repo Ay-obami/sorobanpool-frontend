@@ -10,7 +10,7 @@ export interface PasskeyInfo {
 export interface PasskeySession {
   accessToken: string;
   refreshToken: string;
-  user: { walletAddress: string | null };
+  user: { walletAddress: string | null; acceptedTermsVersion?: string | null };
 }
 
 export const passkeysSupported = (): boolean => {

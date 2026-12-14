@@ -9,5 +9,6 @@ import errPcm from '../messages/errors.pcm.json';
 const bundles = { en: { ...en, errors: { ...en.errors, ...errEn } }, pcm: { ...pcm, errors: { ...pcm.errors, ...errPcm } } };
 
 export function renderIntl(ui: ReactElement, locale: 'en' | 'pcm' = 'en') {
-  return render(<NextIntlClientProvider locale={locale} messages={bundles[locale]}>{ui}</NextIntlClientProvider>);
+  // A wrapper, not an outer element, so that `rerender` keeps the provider.
+  return render(ui, { wrapper: ({ children }) => <NextIntlClientProvider locale={locale} messages={bundles[locale]}>{children}</NextIntlClientProvider> });
 }

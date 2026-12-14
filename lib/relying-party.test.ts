@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- this test replaces `window` with partial fakes */
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { getRelyingPartyId, validateRelyingPartyId } from './relying-party';
 
@@ -107,10 +108,7 @@ describe('relying party ID handling per environment', () => {
       for (const { hostname, rpId, expected } of testCases) {
         (globalThis as any).window = { location: { hostname } };
         const options = { rp: { id: rpId } };
-        expect(validateRelyingPartyId(options)).toBe(
-          expected,
-          `hostname: ${hostname}, rpId: ${rpId}`,
-        );
+        expect(validateRelyingPartyId(options), `hostname: ${hostname}, rpId: ${rpId}`).toBe(expected);
       }
     });
   });

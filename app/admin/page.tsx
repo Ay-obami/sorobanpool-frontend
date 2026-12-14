@@ -1,5 +1,5 @@
 'use client';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
@@ -27,6 +27,8 @@ export default function Risk() {
     queryKey: ['admin', 'risk', days],
     queryFn: () => api<RiskOverview>(`/admin/risk/overview?window=${days}`),
     refetchInterval: 30_000,
+    // Keep the current figures (and the focused window button) on screen while another window loads.
+    placeholderData: keepPreviousData,
   });
   if (q.error) return <ErrorExplainer error={q.error} onRetry={() => void q.refetch()} />;
   const o = q.data;

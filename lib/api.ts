@@ -1,4 +1,4 @@
-import { enqueueAction, type WhitelistedActionType } from './offline-queue';
+import type { WhitelistedActionType } from './offline-queue';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
 export const apiUrl = (path: string): string => `${BASE}/v1${path}`;
@@ -97,13 +97,16 @@ async function refresh(): Promise<boolean> {
   return refreshing;
 }
 
+/** Loaded on first use, to keep it out of the first page load. A restored session preloads it while online. */
+const enqueue = async (type: WhitelistedActionType, body: unknown) => (await import('./offline-queue')).enqueueAction(type, body);
+
 export async function api<T = unknown>(
   path: string,
   opts: { method?: string; body?: unknown; auth?: boolean; actionType?: WhitelistedActionType } = {},
 ): Promise<T> {
   // If whitelisted action and device is offline, enqueue immediately without throwing
   if (opts.actionType && typeof navigator !== 'undefined' && !navigator.onLine) {
-    const queued = await enqueueAction(opts.actionType, opts.body);
+    const queued = await enqueue(opts.actionType, opts.body);
     return queued as unknown as T;
   }
 
@@ -115,7 +118,7 @@ export async function api<T = unknown>(
   } catch (err) {
     // If a whitelisted action fails due to a network error, queue it safely
     if (opts.actionType) {
-      const queued = await enqueueAction(opts.actionType, opts.body);
+      const queued = await enqueue(opts.actionType, opts.body);
       return queued as unknown as T;
     }
     throw err;
@@ -126,7 +129,7 @@ export async function api<T = unknown>(
       res = await raw(path, init);
     } catch (err) {
       if (opts.actionType) {
-        const queued = await enqueueAction(opts.actionType, opts.body);
+        const queued = await enqueue(opts.actionType, opts.body);
         return queued as unknown as T;
       }
       throw err;
@@ -148,3 +151,60 @@ export async function api<T = unknown>(
 export { type Statement, type BondInfo } from './types';
 export const getStatement = () => api<import('./types').Statement>('/suppliers/statement');
 export const getBond = () => api<import('./types').BondInfo>('/bonds/me');
+
+export interface NewOfferForm {
+  title: string;
+  brand: string;
+  unitLabel: string;
+  category: string;
+  description: string;
+  maxUnits: number;
+  maxPerMember: number;
+  leadTimeHours: number;
+  validDays: number;
+  tiers: { minUnits: number; priceNaira: number }[];
+  deliveryAreas: { state: string; lga?: string }[];
+}
+
+/** Saves a new offer as a draft (`POST /offers`). Publishing is a separate step that needs at least two photos. */
+export function createOffer(form: NewOfferForm) {
+  const tiersNgn = form.tiers.map((t) => ({ minUnits: t.minUnits, priceNgn: String(Math.round(t.priceNaira)) }));
+  return api<{ id: string; status: string; flags: unknown[] }>('/offers', {
+    body: {
+      title: form.title.trim(),
+      brand: form.brand.trim() || undefined,
+      unitLabel: form.unitLabel.trim(),
+      category: form.category.trim().toLowerCase(),
+      description: form.description.trim(),
+      images: [],
+      tiersNgn,
+      moq: tiersNgn[0]?.minUnits,
+      maxUnits: form.maxUnits,
+      maxPerMember: form.maxPerMember,
+      leadTimeHours: form.leadTimeHours,
+      deliveryAreas: form.deliveryAreas,
+      validUntil: new Date(Date.now() + form.validDays * 86_400_000).toISOString(),
+    },
+  });
+}
+
+// The backend does not serve the next three routes yet; until it does, these screens show their load error.
+export interface SupplierDispute {
+  id: string;
+  poolId: string;
+  opener: string;
+  state: 'OPEN' | 'RESOLVED' | 'TIMED_OUT';
+  claimedAmount: number;
+  openedAt: string;
+  slaDueAt: string;
+  msToSla: number;
+  itemName?: string;
+}
+export const getSupplierDisputes = (address: string) =>
+  api<SupplierDispute[]>(`/suppliers/${encodeURIComponent(address)}/disputes`);
+export const submitDisputeResponse = (
+  disputeId: string,
+  body: { resolution: 'REFUND' | 'REPLACE' | 'REJECT'; message: string; evidenceId?: string },
+) => api<void>(`/disputes/${encodeURIComponent(disputeId)}/response`, { body });
+export const getSupplierReputation = (address: string) =>
+  api<import('./types').SupplierReputation>(`/suppliers/${encodeURIComponent(address)}/reputation`);

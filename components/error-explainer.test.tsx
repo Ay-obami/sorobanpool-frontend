@@ -190,7 +190,8 @@ describe('ErrorExplainer component with recovery actions', () => {
     renderIntl(<ErrorExplainer error={new ApiError(422, 'CONTRACT_ERROR', 'x', 999)} />);
     const alert = screen.getByRole('alert');
     expect(alert).toHaveTextContent('Something went wrong.');
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    // With nothing to do or retry, the only offer is the help page.
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/help');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 

@@ -97,6 +97,7 @@ export function useInstallPrompt() {
 
     const eligible = checkEligibility();
     const iosDevice = isIosSafari();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only facts, known after mount; checking them also counts the visit
     setIsIos(iosDevice);
 
     if (eligible && iosDevice) {

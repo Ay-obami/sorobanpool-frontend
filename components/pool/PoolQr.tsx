@@ -1,23 +1,19 @@
 'use client';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 
 // Lazy load QR code generation to keep it out of trader bundles
 const QRCodeSVG = lazy(async () => {
   const qr = await import('qrcode');
   return {
-    default: ({ value, size = 200 }: { value: string; size?: number }) => {
+    default: function QrSvg({ value, size = 200 }: { value: string; size?: number }) {
       const [svg, setSvg] = useState<string>('');
-      
-      // Generate QR code as SVG on mount
-      qr.toString(value, { 
-        type: 'svg',
-        width: size,
-        margin: 2,
-        errorCorrectionLevel: 'M',
-      })
-        .then(setSvg)
-        .catch(console.error);
-      
+
+      useEffect(() => {
+        qr.toString(value, { type: 'svg', width: size, margin: 2, errorCorrectionLevel: 'M' })
+          .then(setSvg)
+          .catch(console.error);
+      }, [value, size]);
+
       return (
         <div 
           dangerouslySetInnerHTML={{ __html: svg }} 

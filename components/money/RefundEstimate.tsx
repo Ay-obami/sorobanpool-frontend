@@ -115,7 +115,7 @@ export function RefundEstimate({ totalUnits, units, tiers, ngnPerUsd, toNaira }:
                 <div>
                   <h3 className="mb-3 font-semibold">As more people join</h3>
                   <p className="mb-3 text-sm text-neutral-700">
-                    The price per unit drops at each tier break. Here's what you could get back:
+                    The price per unit drops at each tier break. Here&apos;s what you could get back:
                   </p>
                   <div className="space-y-2">
                     {breakpoints.map((bp, idx) => {

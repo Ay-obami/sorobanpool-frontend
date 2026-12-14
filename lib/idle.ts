@@ -29,7 +29,7 @@ export function useIdleTimeout({ minutes, onTimeout }: { minutes: number; onTime
   }, [minutes]);
 
   useEffect(() => {
-    restart();
+    deadline.current = Date.now() + minutes * 60_000;
     const id = setInterval(() => {
       const left = deadline.current - Date.now();
       if (left <= 0) {
@@ -48,7 +48,7 @@ export function useIdleTimeout({ minutes, onTimeout }: { minutes: number; onTime
       clearInterval(id);
       for (const event of ACTIVITY) window.removeEventListener(event, onActivity);
     };
-  }, [restart]);
+  }, [minutes, restart]);
 
   return { secondsLeft, extend: restart };
 }

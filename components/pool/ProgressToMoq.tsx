@@ -13,7 +13,7 @@ export function ProgressToMoq({ totalUnits, moq }: { totalUnits: number; moq: nu
         role="progressbar" 
         aria-valuemin={0} 
         aria-valuemax={moq}
-        aria-valuenow={totalUnits}
+        aria-valuenow={Math.min(totalUnits, moq)}
         aria-describedby={descriptionId}
         aria-label={t('progressLabel')} 
         className="h-3 w-full overflow-hidden rounded-full bg-neutral-200"

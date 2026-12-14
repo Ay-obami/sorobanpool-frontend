@@ -1,27 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { useNow } from '@/lib/useNow';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatNumber } from '@/lib/format';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRequireAuth } from '@/lib/auth';
-import { getSupplierDisputes, submitDisputeResponse } from '@/lib/api';
+import { getSupplierDisputes, submitDisputeResponse, type SupplierDispute } from '@/lib/api';
 import { hoursLeft, slaBreached } from '@/lib/disputes';
+import { useSession } from '@/lib/store';
 import { uploadEvidence } from '@/lib/upload';
 
 type DisputeState = 'OPEN' | 'RESOLVED' | 'TIMED_OUT';
 
-interface DisputeItem {
-  id: string;
-  poolId: string;
-  opener: string;
-  state: DisputeState;
-  claimedAmount: number;
-  openedAt: string;
-  slaDueAt: string;
-  msToSla: number;
-  itemName?: string;
-}
+type DisputeItem = SupplierDispute;
 
 interface ResponseFormState {
   resolution: 'REFUND' | 'REPLACE' | 'REJECT';
@@ -29,11 +21,12 @@ interface ResponseFormState {
   evidenceFile: File | null;
 }
 
-function SlaChip({ msToSla, state }: { msToSla: number; state: DisputeState }) {
+function SlaChip({ slaDueAt, msToSla, state }: { slaDueAt: string; msToSla: number; state: DisputeState }) {
   const t = useTranslations('supplier.disputes');
+  const now = useNow();
   if (state !== 'OPEN') return null;
-  const hrs = hoursLeft(msToSla);
-  const breached = slaBreached(msToSla);
+  const hrs = hoursLeft(slaDueAt, now);
+  const breached = slaBreached({ msToSla });
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -103,8 +96,8 @@ function ResponseForm({
       <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t('responseTitle')}</h3>
 
       <div>
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('resolutionLabel')}</label>
-        <select
+        <label htmlFor="response-resolution" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('resolutionLabel')}</label>
+        <select id="response-resolution"
           value={form.resolution}
           onChange={(e) => setForm((f) => ({ ...f, resolution: e.target.value as ResponseFormState['resolution'] }))}
           className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
@@ -116,8 +109,8 @@ function ResponseForm({
       </div>
 
       <div>
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('messageLabel')}</label>
-        <textarea
+        <label htmlFor="response-message" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('messageLabel')}</label>
+        <textarea id="response-message"
           required
           rows={3}
           value={form.message}
@@ -128,8 +121,8 @@ function ResponseForm({
       </div>
 
       <div>
-        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('evidenceLabel')}</label>
-        <input
+        <label htmlFor="response-evidence" className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{t('evidenceLabel')}</label>
+        <input id="response-evidence"
           type="file"
           accept="image/*,application/pdf"
           onChange={(e) => setForm((f) => ({ ...f, evidenceFile: e.target.files?.[0] ?? null }))}
@@ -181,7 +174,7 @@ function DisputeCard({ dispute }: { dispute: DisputeItem }) {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <SlaChip msToSla={dispute.msToSla} state={dispute.state} />
+          <SlaChip slaDueAt={dispute.slaDueAt} msToSla={dispute.msToSla} state={dispute.state} />
           <span
             className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
               dispute.state === 'OPEN'
@@ -223,15 +216,16 @@ function DisputeCard({ dispute }: { dispute: DisputeItem }) {
 
 export default function SupplierDisputesPage() {
   const t = useTranslations('supplier.disputes');
-  const auth = useRequireAuth();
+  const { ready } = useRequireAuth();
+  const address = useSession((s) => s.me?.walletAddress ?? '');
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['supplier-disputes', auth?.address],
-    queryFn: () => getSupplierDisputes(auth!.address),
-    enabled: !!auth,
+    queryKey: ['supplier-disputes', address],
+    queryFn: () => getSupplierDisputes(address),
+    enabled: ready && !!address,
   });
 
-  if (!auth) return null;
+  if (!ready) return null;
 
   if (isLoading) {
     return (

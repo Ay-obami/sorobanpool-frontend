@@ -21,8 +21,8 @@
     "cancel": "Cancel",
     "share": "Share",
     "close": "Close",
-    "unitsCount": "{count} unit(s)",
-    "members": "{count} member(s)",
+    "unitsCount": "{count, plural, one {# unit} other {# units}}",
+    "members": "{count, plural, one {# member} other {# members}}",
     "offline": "You no get network. Na the last thing wey we see dey show.",
     "learnMore": "How e dey work?",
     "signInFirst": "Abeg sign in first.",
@@ -111,14 +111,20 @@
     "termsCheckbox": "I don read and I agree to the {terms} and {privacy}",
     "termsLink": "Terms of Service",
     "privacyLink": "Privacy Policy",
-    "acceptTerms": "Accept and continue"
+    "acceptTerms": "Accept and continue",
+    "phoneRequired": "Put your phone number.",
+    "codeRequired": "Put the 6-digit code.",
+    "nameRequired": "Put your name.",
+    "marketRequired": "Put your market.",
+    "lgaRequired": "Put your LGA.",
+    "formErrors": "Abeg correct these:"
   },
   "explore": {
     "title": "Group buys wey dey open",
     "empty": "No group buy dey open now. Come back soon.",
     "emptyAction": "See your history",
     "from": "From {price} per unit",
-    "minimum": "Minimum {count} units",
+    "minimum": "Minimum {count, plural, one {# unit} other {# units}}",
     "offers": "Offers",
     "openPools": "Open pools",
     "eyebrow": "Better price, together",
@@ -148,12 +154,12 @@
     "tierCurrent": "Price wey dey now",
     "tierReached": "E don reach",
     "tierUpcoming": "E never reach",
-    "toNext": "{count} more units for {price} per unit",
-    "progress": "{count} of {moq} units to start",
+    "toNext": "{count, plural, one {# more unit} other {# more units}} for {price} per unit",
+    "progress": "{count} of {moq, plural, one {# unit} other {# units}} to start",
     "progressLabel": "How far e reach the minimum",
     "refundRightNow": "Right now ({count, plural, one {# unit} other {# units}})",
     "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} still need",
-    "toGo": "{count} units remain",
+    "toGo": "{count, plural, one {# unit} other {# units}} remain",
     "reached": "Minimum don reach",
     "closes": "E go close in",
     "closed": "E don close for joining",
@@ -169,7 +175,7 @@
     "organizer": "Trader for your market organize am",
     "join": "Join this group buy",
     "addMore": "Add more units",
-    "youHave": "You join with {count} units",
+    "youHave": "You join with {count, plural, one {# unit} other {# units}}",
     "unitsLabel": "How many units?",
     "maxNow": "Most you go pay now",
     "expectedRefund": "Refund if more people join",
@@ -213,7 +219,7 @@
     "pickupReadyShort": "Your goods don ready. Organizer go tell you wetin you go collect.",
     "approved": "Payment don approve.",
     "perUnitLabel": "per unit",
-    "nextBreakShort": "{count} more units and price go drop",
+    "nextBreakShort": "{count, plural, one {# more unit} other {# more units}} and price go drop",
     "newPrice": "New price",
     "savingsNow": "You dey save {amount} per unit",
     "failureExplainer": {
@@ -240,7 +246,8 @@
     "leaveGuardBody": "Your payment never finish. If you leave now, your choices fit lost.",
     "leaveGuardStay": "Stay for payment",
     "leaveGuardLeave": "Leave anyway",
-    "urgentNearBreak": "{count, plural, one {Just # more unit make price drop} other {Just # more units make price drop}}"
+    "urgentNearBreak": "{count, plural, one {Just # more unit make price drop} other {Just # more units make price drop}}",
+    "tierNow": "You dey here"
   },
   "organize": {
     "title": "Organize group buy",
@@ -484,7 +491,23 @@
       "description": "Description",
       "photos": "Photos (at least 2)",
       "addPhoto": "Add photo",
-      "preview": "About {usd} USD per unit at today's rate",
+      "preview": {
+        "untitled": "Offer wey never get name",
+        "priceFrom": "from",
+        "unit": "unit",
+        "units": "units",
+        "tierBreaks": "Price breaks",
+        "minUnits": "Min units",
+        "pricePerUnit": "Price for one unit",
+        "savingsRange": "You fit save reach {pct}% for max volume",
+        "poolCap": "Pool cap",
+        "maxPerMember": "Max for one person",
+        "leadTime": "Delivery time",
+        "validFor": "E valid for",
+        "deliveryAreas": "Delivery areas",
+        "noAreas": "All over Nigeria",
+        "trustNote": "SorobanPool escrow dey protect am — money go comot only when delivery don confirm."
+      },
       "publish": "Publish offer",
       "published": "Your offer don live.",
       "fxBlocked": "Exchange rate no dey available now, so you no fit publish offer. Try again soon.",
@@ -515,7 +538,13 @@
         "selectedAreasLabel": "Delivery areas wey you pick",
         "removeLabel": "Remove {area}",
         "emptyHint": "You never pick any area — your offer go dey visible nationwide."
-      }
+      },
+      "newTitle": "New offer",
+      "titleLabel": "Product name",
+      "brandLabel": "Brand",
+      "unitLabel": "Unit (like 50kg bag)",
+      "categoryLabel": "Category",
+      "descriptionLabel": "Description"
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -546,7 +575,18 @@
       "stateOPEN": "Open",
       "stateRESOLVED": "Resolved",
       "stateTIMED_OUT": "Time don pass"
-    }
+    },
+    "badgeTitle": "Supplier reputation",
+    "bondFree": "Free: {free}",
+    "bondManage": "Manage bond",
+    "cancel": "Cancel",
+    "dispatchWithWaybill": "Dispatch with waybill",
+    "dispatchSkipWaybill": "Skip and dispatch",
+    "waybillTitle": "Waybill photo",
+    "waybillNote": "Snap the waybill make e follow this delivery.",
+    "waybillCapture": "Snap photo",
+    "waybillRetake": "Snap am again",
+    "waybillPreviewAlt": "Waybill preview"
   },
   "dispute": {
     "report": "Report problem",
@@ -949,5 +989,24 @@
     "installButton": "Install app",
     "dismissButton": "No be now",
     "label": "App installation prompt"
+  },
+  "bond": {
+    "back": "Back",
+    "title": "Your bond",
+    "whyTitle": "Why bond dey important",
+    "whyBody": "Your bond dey protect buyers. If delivery fail or dispute no favour you, refund fit comot from am.",
+    "overview": "Bond balance",
+    "total": "Total wey dey held",
+    "reserved": "Reserved for orders wey never finish",
+    "free": "Free to withdraw",
+    "reservedNote": "Reserved money dey locked until those orders finish.",
+    "depositTitle": "Add money to your bond",
+    "depositLabel": "Amount to add (USD)",
+    "depositBtn": "Add to bond",
+    "withdrawTitle": "Withdraw from your bond",
+    "withdrawNote": "You fit withdraw up to {free} USD.",
+    "withdrawLabel": "Amount to withdraw (USD)",
+    "withdrawLimitError": "E pass your free bond.",
+    "withdrawBtn": "Withdraw"
   }
 }

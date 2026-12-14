@@ -21,7 +21,7 @@ export function SupplierBadge({
   const t = useTranslations('supplier');
   
   // Hide entirely if no data
-  if (!tier && settledPools === null && settledPools === undefined) {
+  if (!tier && settledPools == null && disputeRate == null) {
     return null;
   }
   
@@ -31,7 +31,7 @@ export function SupplierBadge({
       className="rounded-xl border border-neutral-200 bg-white p-4"
     >
       <h2 id="supplier-rep-h" className="mb-3 text-sm font-semibold text-neutral-900">
-        {t('reputation')}
+        {t('badgeTitle')}
       </h2>
       
       <div className="space-y-3">

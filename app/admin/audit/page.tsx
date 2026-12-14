@@ -117,8 +117,6 @@ export default function Audit() {
         </label>
       </form>
 
-      {q.data?.length === 0 && <p className="text-neutral-700">{t('empty')}</p>}
-      {q.data && q.data.length > 0 && filtered.length === 0 && <p className="text-neutral-700">No entries match these filters.</p>}
 
       <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
         <table className="w-full text-left text-sm">
@@ -152,7 +150,7 @@ export default function Audit() {
           {!q.isLoading && shown.length === 0 && (
             <tbody>
               <tr>
-                <td colSpan={5} className="py-4 text-center text-neutral-700">No entries match these filters.</td>
+                <td colSpan={5} className="py-4 text-center text-neutral-700">{q.data?.length === 0 ? t('empty') : 'No entries match these filters.'}</td>
               </tr>
             </tbody>
           )}

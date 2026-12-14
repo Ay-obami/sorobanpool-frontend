@@ -181,7 +181,7 @@ export default function NewOfferPage() {
   const t = useTranslations('supplier.offer');
   const router = useRouter();
   const queryClient = useQueryClient();
-  const auth = useRequireAuth();
+  const { ready } = useRequireAuth();
 
   const [tab, setTab] = useState<Tab>('form');
   const [submitting, setSubmitting] = useState(false);
@@ -195,13 +195,13 @@ export default function NewOfferPage() {
   const [maxUnits, setMaxUnits] = useState(0);
   const [maxPerMember, setMaxPerMember] = useState(0);
   const [leadTimeHours, setLeadTimeHours] = useState(0);
-  const [validDays, setValidDays] = useState(30);
+  const [validDays, setValidDays] = useState(7);
   const [tiers, setTiers] = useState<TierRow[]>([{ minUnits: 1, priceNaira: 0 }]);
   const [deliveryAreas, setDeliveryAreas] = useState<SelectedArea[]>([]);
   const ngnPerUsd = Number(process.env.NEXT_PUBLIC_NGN_PER_USD ?? 1500);
   const tierValidation = validateOfferTiers(tiers);
 
-  if (!auth) return null;
+  if (!ready) return null;
 
   function addTier() {
     setTiers((prev) => [...prev, { minUnits: 0, priceNaira: 0 }]);
@@ -251,11 +251,13 @@ export default function NewOfferPage() {
     <main className="mx-auto max-w-2xl px-4 py-8 space-y-6">
       <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('newTitle')}</h1>
 
-      <div className="flex gap-2 border-b border-gray-200 dark:border-gray-700">
+      <div role="tablist" className="flex gap-2 border-b border-gray-200 dark:border-gray-700">
         {(['form', 'preview'] as Tab[]).map((id) => (
           <button
             key={id}
             type="button"
+            role="tab"
+            aria-selected={tab === id}
             onClick={() => setTab(id)}
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
               tab === id
@@ -289,8 +291,8 @@ export default function NewOfferPage() {
             <legend className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t('productSection')}</legend>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('titleLabel')}</label>
-              <input
+              <label htmlFor="offer-title" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('titleLabel')}</label>
+              <input id="offer-title"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -300,16 +302,16 @@ export default function NewOfferPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('brandLabel')}</label>
-                <input
+                <label htmlFor="offer-brand" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('brandLabel')}</label>
+                <input id="offer-brand"
                   value={brand}
                   onChange={(e) => setBrand(e.target.value)}
                   className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('unitLabel')}</label>
-                <input
+                <label htmlFor="offer-unit" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('unitLabel')}</label>
+                <input id="offer-unit"
                   value={unitLabel}
                   onChange={(e) => setUnitLabel(e.target.value)}
                   placeholder="kg, pcs, bag…"
@@ -319,8 +321,8 @@ export default function NewOfferPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('categoryLabel')}</label>
-              <input
+              <label htmlFor="offer-category" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('categoryLabel')}</label>
+              <input id="offer-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
@@ -328,8 +330,8 @@ export default function NewOfferPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('descriptionLabel')}</label>
-              <textarea
+              <label htmlFor="offer-description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('descriptionLabel')}</label>
+              <textarea id="offer-description"
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -343,8 +345,8 @@ export default function NewOfferPage() {
             {tiers.map((tier, idx) => (
               <div key={idx} className="flex gap-3 items-end">
                 <div className="flex-1">
-                  <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('minUnitsLabel')}</label>
-                  <input
+                  <label htmlFor={`offer-minUnits-${idx}`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('minUnitsLabel')}</label>
+                  <input id={`offer-minUnits-${idx}`}
                     type="number"
                     min={1}
                     value={tier.minUnits}
@@ -353,8 +355,8 @@ export default function NewOfferPage() {
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('priceNairaLabel')}</label>
-                  <input
+                  <label htmlFor={`offer-priceNaira-${idx}`} className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t('priceNairaLabel')}</label>
+                  <input id={`offer-priceNaira-${idx}`}
                     type="number"
                     min={0}
                     value={tier.priceNaira}
@@ -388,8 +390,8 @@ export default function NewOfferPage() {
             <legend className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t('poolSettingsSection')}</legend>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('maxUnitsLabel')}</label>
-                <input
+                <label htmlFor="offer-maxUnits" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('maxUnitsLabel')}</label>
+                <input id="offer-maxUnits"
                   type="number"
                   min={0}
                   value={maxUnits}
@@ -398,8 +400,8 @@ export default function NewOfferPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('maxPerMemberLabel')}</label>
-                <input
+                <label htmlFor="offer-maxPerMember" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('maxPerMemberLabel')}</label>
+                <input id="offer-maxPerMember"
                   type="number"
                   min={0}
                   value={maxPerMember}
@@ -408,8 +410,8 @@ export default function NewOfferPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('leadTimeLabel')}</label>
-                <input
+                <label htmlFor="offer-leadTime" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('leadTimeLabel')}</label>
+                <input id="offer-leadTime"
                   type="number"
                   min={0}
                   value={leadTimeHours}
@@ -418,10 +420,11 @@ export default function NewOfferPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('validDaysLabel')}</label>
-                <input
+                <label htmlFor="offer-validDays" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('validDaysLabel')}</label>
+                <input id="offer-validDays"
                   type="number"
                   min={1}
+                  max={14}
                   value={validDays}
                   onChange={(e) => setValidDays(Number(e.target.value))}
                   className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"

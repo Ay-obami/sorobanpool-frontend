@@ -21,7 +21,7 @@ function mockMatchMedia(matches: boolean) {
 }
 
 function createBeforeInstallPromptEvent() {
-  const event = new Event('beforeinstallprompt') as any;
+  const event = new Event('beforeinstallprompt') as Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string; platform: string }> };
   event.prompt = vi.fn().mockResolvedValue(undefined);
   event.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' });
   event.preventDefault = vi.fn();
@@ -113,7 +113,7 @@ describe('InstallCard component (#70)', () => {
       window.dispatchEvent(event);
     });
 
-    expect(screen.getByText(/Install SorobanPool/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Install SorobanPool/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Install app/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Not now/i })).toBeInTheDocument();
     expect(localStorageStore['sp.install_visit_count']).toBe('2');
@@ -161,7 +161,7 @@ describe('InstallCard component (#70)', () => {
     act(() => {
       window.dispatchEvent(event);
     });
-    expect(screen.getByText(/Install SorobanPool/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Install SorobanPool/i })).toBeInTheDocument();
   });
 
   it('accept path calls prompt() on user click and handles accepted outcome', async () => {
@@ -192,7 +192,7 @@ describe('InstallCard component (#70)', () => {
     act(() => {
       window.dispatchEvent(event);
     });
-    expect(screen.getByText(/Install SorobanPool/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Install SorobanPool/i })).toBeInTheDocument();
 
     act(() => {
       window.dispatchEvent(new Event('appinstalled'));
@@ -229,7 +229,7 @@ describe('InstallCard component (#70)', () => {
     sessionStorageStore['sp.install_session_counted'] = '1';
 
     renderIntl(<InstallCard />);
-    expect(screen.getByText(/Install SorobanPool/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Install SorobanPool/i })).toBeInTheDocument();
     expect(screen.getByText(/Tap the Share button in Safari, then select "Add to Home Screen"/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Install app/i })).toBeNull();
     expect(screen.getByRole('button', { name: /Not now/i })).toBeInTheDocument();
@@ -256,13 +256,13 @@ describe('InstallCard component (#70)', () => {
     localStorageStore['sp.install_visit_count'] = '2';
     sessionStorageStore['sp.install_session_counted'] = '1';
 
-    renderIntl(<InstallCard />, { locale: 'pcm' });
+    renderIntl(<InstallCard />, 'pcm');
     const event = createBeforeInstallPromptEvent();
     act(() => {
       window.dispatchEvent(event);
     });
 
-    expect(screen.getByText(/Install SorobanPool/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Install SorobanPool/i })).toBeInTheDocument();
     expect(screen.getByText(/Put SorobanPool for your phone screen/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Install app/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /No be now/i })).toBeInTheDocument();

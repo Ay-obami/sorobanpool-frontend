@@ -40,6 +40,9 @@ function exactInteger(value: bigint | number | string): bigint {
   if (typeof value === 'number' && !Number.isSafeInteger(value)) {
     throw new RangeError('amount must be a safe integer or an exact bigint/string');
   }
+  if (typeof value === 'string' && value.trim() === '') {
+    throw new RangeError('amount must not be empty'); // BigInt('') is 0n, which would print as a real amount
+  }
   return BigInt(value);
 }
 

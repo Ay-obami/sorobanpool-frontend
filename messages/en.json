@@ -8,7 +8,8 @@
     "arbiter": "Arbiter",
     "admin": "Admin",
     "main": "Main",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "skipToContent": "Skip to content"
   },
   "common": {
     "loading": "Loading…",
@@ -110,14 +111,20 @@
     "termsCheckbox": "I have read and agree to the {terms} and {privacy}",
     "termsLink": "Terms of Service",
     "privacyLink": "Privacy Policy",
-    "acceptTerms": "Accept and continue"
+    "acceptTerms": "Accept and continue",
+    "phoneRequired": "Enter your phone number.",
+    "codeRequired": "Enter the 6-digit code.",
+    "nameRequired": "Enter your name.",
+    "marketRequired": "Enter your market.",
+    "lgaRequired": "Enter your local government area.",
+    "formErrors": "Please fix these:"
   },
   "explore": {
     "title": "Open group buys",
     "empty": "No open group buys right now. Check back soon.",
     "emptyAction": "See your history",
     "from": "From {price} per unit",
-    "minimum": "Minimum {count} units",
+    "minimum": "Minimum {count, plural, one {# unit} other {# units}}",
     "offers": "Offers",
     "openPools": "Open pools",
     "eyebrow": "Better prices, together",
@@ -147,12 +154,12 @@
     "tierCurrent": "Current price",
     "tierReached": "Reached",
     "tierUpcoming": "Not reached yet",
-    "toNext": "{count} more units for {price} per unit",
-    "progress": "{count} of {moq} units to start",
+    "toNext": "{count, plural, one {# more unit} other {# more units}} for {price} per unit",
+    "progress": "{count} of {moq, plural, one {# unit} other {# units}} to start",
     "progressLabel": "Progress to the minimum",
     "refundRightNow": "Right now ({count, plural, one {# unit} other {# units}})",
     "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed",
-    "toGo": "{count} units to go",
+    "toGo": "{count, plural, one {# unit} other {# units}} to go",
     "reached": "Minimum reached",
     "closes": "Closes in",
     "closed": "Closed for joining",
@@ -168,7 +175,7 @@
     "organizer": "Organized by a trader in your market",
     "join": "Join this group buy",
     "addMore": "Add more units",
-    "youHave": "You joined with {count} units",
+    "youHave": "You joined with {count, plural, one {# unit} other {# units}}",
     "unitsLabel": "How many units?",
     "maxNow": "Most you pay now",
     "expectedRefund": "Refund if more people join",
@@ -212,7 +219,7 @@
     "pickupReadyShort": "Your goods are ready. The organizer will tell you how many units you get.",
     "approved": "Payment approved.",
     "perUnitLabel": "per unit",
-    "nextBreakShort": "{count} more units and the price drops",
+    "nextBreakShort": "{count, plural, one {# more unit} other {# more units}} and the price drops",
     "newPrice": "New price",
     "savingsNow": "You're saving {amount} per unit",
     "failureExplainer": {
@@ -531,7 +538,13 @@
         "selectedAreasLabel": "Selected delivery areas",
         "removeLabel": "Remove {area}",
         "emptyHint": "No areas selected — your offer will be visible nationwide."
-      }
+      },
+      "newTitle": "New offer",
+      "titleLabel": "Product name",
+      "brandLabel": "Brand",
+      "unitLabel": "Unit (for example 50kg bag)",
+      "categoryLabel": "Category",
+      "descriptionLabel": "Description"
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -562,7 +575,18 @@
       "stateOPEN": "Open",
       "stateRESOLVED": "Resolved",
       "stateTIMED_OUT": "Timed out"
-    }
+    },
+    "badgeTitle": "Supplier reputation",
+    "bondFree": "Free: {free}",
+    "bondManage": "Manage bond",
+    "cancel": "Cancel",
+    "dispatchWithWaybill": "Dispatch with waybill",
+    "dispatchSkipWaybill": "Skip and dispatch",
+    "waybillTitle": "Waybill photo",
+    "waybillNote": "Take a photo of the waybill to attach it to this delivery.",
+    "waybillCapture": "Take photo",
+    "waybillRetake": "Retake",
+    "waybillPreviewAlt": "Waybill preview"
   },
   "dispute": {
     "report": "Report a problem",
@@ -965,5 +989,24 @@
     "installButton": "Install app",
     "dismissButton": "Not now",
     "label": "App installation prompt"
+  },
+  "bond": {
+    "back": "Back",
+    "title": "Your bond",
+    "whyTitle": "Why a bond matters",
+    "whyBody": "Your bond protects buyers. If a delivery fails or a dispute goes against you, refunds can be taken from it.",
+    "overview": "Bond balance",
+    "total": "Total held",
+    "reserved": "Reserved for open orders",
+    "free": "Free to withdraw",
+    "reservedNote": "Reserved money is locked until those orders finish.",
+    "depositTitle": "Add to your bond",
+    "depositLabel": "Amount to add (USD)",
+    "depositBtn": "Add to bond",
+    "withdrawTitle": "Withdraw from your bond",
+    "withdrawNote": "You can withdraw up to {free} USD.",
+    "withdrawLabel": "Amount to withdraw (USD)",
+    "withdrawLimitError": "That is more than your free bond.",
+    "withdrawBtn": "Withdraw"
   }
 }

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { formatNaira } from '@/lib/format';
 
@@ -9,6 +9,16 @@ interface TierCelebrationProps {
   previousPrice?: string | null;
   tierLevel: number;
 }
+
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+function subscribeMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+const noSubscription = () => () => {};
 
 /**
  * Lightweight, motion-safe banner shown once per tier per device when pool reaches a better tier.
@@ -21,39 +31,17 @@ export function TierCelebration({
   tierLevel 
 }: TierCelebrationProps) {
   const t = useTranslations('pool');
-  const [visible, setVisible] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(true);
-
-  useEffect(() => {
-    // Check for reduced motion preference
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mediaQuery.matches);
-    
-    const handleChange = (e: MediaQueryListEvent) => {
-      setPrefersReducedMotion(e.matches);
-    };
-    
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
-
-  useEffect(() => {
-    // Only show if price actually dropped and we have previous price
-    if (!previousPrice || !currentPrice || previousPrice === currentPrice) return;
-    
-    // Check if already dismissed for this pool and tier
-    const storageKey = `tier-celebration-${poolId}-${tierLevel}`;
-    const dismissed = localStorage.getItem(storageKey);
-    
-    if (!dismissed) {
-      setVisible(true);
-    }
-  }, [poolId, tierLevel, currentPrice, previousPrice]);
+  const storageKey = `tier-celebration-${poolId}-${tierLevel}`;
+  const prefersReducedMotion = useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => true);
+  // The server renders it as dismissed, so nothing flashes before localStorage has been read.
+  const dismissed = useSyncExternalStore(noSubscription, () => localStorage.getItem(storageKey) !== null, () => true);
+  const [closedKey, setClosedKey] = useState<string | null>(null);
+  // Only show if the price actually dropped and we have the previous price.
+  const visible = !!previousPrice && !!currentPrice && previousPrice !== currentPrice && !dismissed && closedKey !== storageKey;
 
   const handleDismiss = () => {
-    const storageKey = `tier-celebration-${poolId}-${tierLevel}`;
     localStorage.setItem(storageKey, 'true');
-    setVisible(false);
+    setClosedKey(storageKey);
   };
 
   if (!visible || !previousPrice) return null;

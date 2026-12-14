@@ -38,14 +38,16 @@ export function DollarInfo({ ngnPerUsd, quotedAt }: DollarInfoProps) {
 
       {open && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="dollar-info-h"
           className="fixed inset-0 z-20 flex items-end justify-center bg-black/50 sm:items-center"
           onClick={(e) => e.target === e.currentTarget && setOpen(false)}
           onKeyDown={handleKeyDown}
         >
-          <div className="w-full max-w-md rounded-t-2xl bg-white p-5 sm:rounded-2xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dollar-info-h"
+            className="w-full max-w-md rounded-t-2xl bg-white p-5 sm:rounded-2xl"
+          >
             <h2 id="dollar-info-h" className="text-lg font-bold">
               {t('dollarInfoTitle')}
             </h2>
@@ -70,6 +72,7 @@ export function DollarInfo({ ngnPerUsd, quotedAt }: DollarInfoProps) {
             </div>
             <button
               type="button"
+              autoFocus
               onClick={() => setOpen(false)}
               className="mt-4 min-h-12 w-full rounded-xl bg-emerald-800 font-semibold text-white"
             >

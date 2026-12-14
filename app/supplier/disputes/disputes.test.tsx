@@ -11,7 +11,8 @@ vi.mock('@/lib/api', () => ({
   getSupplierDisputes: (...args: unknown[]) => mockGetSupplierDisputes(...args),
   submitDisputeResponse: (...args: unknown[]) => mockSubmitDisputeResponse(...args),
 }));
-vi.mock('@/lib/auth', () => ({ useRequireAuth: vi.fn(() => ({ address: 'SUPPLIER123' })) }));
+vi.mock('@/lib/auth', () => ({ useRequireAuth: vi.fn(() => ({ ready: true })) }));
+vi.mock('@/lib/store', () => ({ useSession: (select: (s: unknown) => unknown) => select({ me: { walletAddress: 'SUPPLIER123' } }) }));
 vi.mock('@/lib/upload', () => ({ uploadEvidence: (...args: unknown[]) => mockUploadEvidence(...args) }));
 
 const messages = {
@@ -75,7 +76,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 async function importPage() {
-  const { default: Page } = await import('./disputes-page');
+  const { default: Page } = await import('./page');
   return Page;
 }
 

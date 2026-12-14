@@ -192,13 +192,14 @@ describe('usePaymentLeaveGuard hook', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Hash link' }));
     fireEvent.click(screen.getByRole('link', { name: 'External link' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onLinkNav).toHaveBeenCalledTimes(3); // the ctrl and meta clicks reached the link untouched
 
     // Plain click -> Leave anyway proceeds with navigation
     fireEvent.click(screen.getByRole('link', { name: 'Explore pools' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Leave anyway' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(onLinkNav).toHaveBeenCalledTimes(2);
+    expect(onLinkNav).toHaveBeenCalledTimes(4);
 
     unmount();
   });

@@ -10,6 +10,7 @@ import { ErrorExplainer, explain } from './feedback/ErrorExplainer';
 import { useConfirm } from './ConfirmDialog';
 import { AmountInput } from './money/AmountInput';
 import { UnitsStepper } from './pool/UnitsStepper';
+import { ToastProvider } from './ui/Toast';
 import { ApiError } from '@/lib/api';
 import { UserDeclined } from '@/lib/tx';
 import { timelineStatus } from '@/lib/timeline';
@@ -114,7 +115,11 @@ describe('Countdown', () => {
 
 describe('ShareButton', () => {
   it('opens WhatsApp with a ready-written message containing the link', () => {
-    renderIntl(<ShareButton slug="abc123" product="Mama Gold Rice" price="₦75,000" />);
+    renderIntl(
+      <ToastProvider>
+        <ShareButton slug="abc123" product="Mama Gold Rice" price="₦75,000" />
+      </ToastProvider>,
+    );
     const href = screen.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href')!;
     expect(href.startsWith('https://wa.me/?text=')).toBe(true);
     const text = decodeURIComponent(href.split('text=')[1]!);
@@ -193,8 +198,9 @@ describe('AmountInput', () => {
 
   it('shows validation errors for min and max', () => {
     const onChange = vi.fn();
-    renderIntl(<AmountInput value={50n} onChange={onChange} min={100n} max={1000n} label="Amount" id="amount" />);
+    const low = renderIntl(<AmountInput value={50n} onChange={onChange} min={100n} max={1000n} label="Amount" id="amount" />);
     expect(screen.getByRole('alert')).toHaveTextContent('Minimum is ₦100');
+    low.unmount();
     renderIntl(<AmountInput value={2000n} onChange={onChange} min={100n} max={1000n} label="Amount" id="amount2" />);
     expect(screen.getByRole('alert')).toHaveTextContent('Maximum is ₦1,000');
   });
@@ -228,8 +234,9 @@ describe('UnitsStepper', () => {
 
   it('enforces min and max limits', () => {
     const onChange = vi.fn();
-    renderIntl(<UnitsStepper value={1} onChange={onChange} min={1} max={5} label="Units" id="units" />);
+    const low = renderIntl(<UnitsStepper value={1} onChange={onChange} min={1} max={5} label="Units" id="units" />);
     expect(screen.getByLabelText('Decrease units')).toBeDisabled();
+    low.unmount();
     renderIntl(<UnitsStepper value={5} onChange={onChange} min={1} max={5} label="Units" id="units2" />);
     expect(screen.getByLabelText('Increase units')).toBeDisabled();
   });
@@ -239,11 +246,11 @@ describe('UnitsStepper', () => {
     const onChange = vi.fn();
     renderIntl(<UnitsStepper value={1} onChange={onChange} min={1} max={100} label="Units" id="units" />);
     const btn = screen.getByLabelText('Increase units');
-    fireEvent.mouseDown(btn);
+    fireEvent.pointerDown(btn, { button: 0 });
     expect(onChange).toHaveBeenCalledTimes(1); // Initial click
     act(() => void vi.advanceTimersByTime(200)); // Repeats start
     expect(onChange.mock.calls.length).toBeGreaterThan(1);
-    fireEvent.mouseUp(btn);
+    fireEvent.pointerUp(btn);
     vi.useRealTimers();
   });
 

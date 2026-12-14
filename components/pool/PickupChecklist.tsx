@@ -4,7 +4,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { shortAddress } from '@/lib/format';
 import { subscribePoolEvents, type StreamFactory, type StreamStatus } from '@/lib/pool-stream';
-import type { PickupMember, PickupMemberEvent, PickupStatus } from '@/lib/types';
+import type { PickupMember, PickupMemberEvent } from '@/lib/types';
 
 export interface PickupChecklistProps {
   poolId: string;
@@ -35,7 +35,7 @@ function sortMembersStably(members: PickupMember[]): PickupMember[] {
 function checklistReducer(state: ChecklistState, action: ChecklistAction): ChecklistState {
   switch (action.type) {
     case 'SET_INITIAL_MEMBERS': {
-      let merged = [...action.members];
+      const merged = [...action.members];
 
       // Replay any pending events that arrived before initial load
       if (state.pendingEvents.length > 0) {
@@ -186,20 +186,7 @@ export function PickupChecklist({
         onFrame(payload) {
           if (!payload) return;
 
-          // Check if payload contains per-member pickup event
-          const p = payload as unknown as { memberEvent?: PickupMemberEvent; memberId?: string; status?: PickupStatus; seq?: number };
-          if (p.memberEvent) {
-            dispatch({ type: 'RECEIVE_EVENT', event: p.memberEvent });
-          } else if (p.memberId && p.status) {
-            dispatch({
-              type: 'RECEIVE_EVENT',
-              event: {
-                memberId: p.memberId,
-                status: p.status,
-                seq: p.seq,
-              },
-            });
-          }
+          if (payload.memberEvent) dispatch({ type: 'RECEIVE_EVENT', event: payload.memberEvent });
         },
       },
       streamFactory,

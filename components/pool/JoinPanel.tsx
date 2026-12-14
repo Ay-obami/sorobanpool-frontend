@@ -15,7 +15,6 @@ import { runAction, type Prepared } from '@/lib/tx';
 import { usePaymentLeaveGuard } from '@/lib/usePaymentLeaveGuard';
 import { NairaDeposit } from './NairaDeposit';
 import { FailureExplainer } from './FailureExplainer';
-import { UnitsStepper } from './UnitsStepper';
 import { RefundEstimate } from '@/components/money/RefundEstimate';
 import type { PoolView } from '@/lib/types';
 
@@ -221,15 +220,6 @@ export function JoinPanel({ pool, streamFactory }: { pool: PoolView; streamFacto
           </p>
         )}
       </div>
-      <UnitsStepper
-        id="units"
-        label={t('unitsLabel')}
-        value={clamped}
-        onChange={setUnits}
-        min={1}
-        max={Math.max(room, 1)}
-        helpText={mine > 0 ? t('youHave', { count: mine }) : undefined}
-      />
       {p && (
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between"><dt>{t('maxNow')}</dt><dd className="font-bold" data-testid="max-now">{naira(p.maxNow)}</dd></div>

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-this-alias -- this test a hand-written IndexedDB fake */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   calculateBackoff,
@@ -75,6 +76,7 @@ describe('Offline Queue (#73)', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     session.clear();
   });
 
@@ -239,14 +241,14 @@ describe('Offline Queue (#73)', () => {
 
     it('prevents two replayers from double-sending using Web Locks API', async () => {
       let lockHeld = true;
-      (globalThis as any).navigator = {
+      vi.stubGlobal('navigator', {
         locks: {
           request: vi.fn(async (_name: string, opts: any, callback: any) => {
             if (opts.ifAvailable && !lockHeld) return null;
             return callback({ name: _name });
           }),
         },
-      };
+      });
 
       vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })));
       await enqueueAction('save-language', { language: 'en' });

@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { useRequireAuth } from '@/lib/auth';
+import { useSession } from '@/lib/store';
 import { getSupplierReputation } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { SupplierReputation } from '@/lib/types';
@@ -40,15 +41,16 @@ function StatCard({ label, value, sub }: { label: string; value: string | number
 export default function SupplierReputationPage() {
   const locale = useLocale();
   const t = useTranslations('supplier.reputation');
-  const auth = useRequireAuth();
+  const { ready } = useRequireAuth();
+  const address = useSession((s) => s.me?.walletAddress ?? '');
 
   const { data, isLoading, error } = useQuery<SupplierReputation>({
-    queryKey: ['supplier-reputation', auth?.address],
-    queryFn: () => getSupplierReputation(auth!.address),
-    enabled: !!auth,
+    queryKey: ['supplier-reputation', address],
+    queryFn: () => getSupplierReputation(address),
+    enabled: ready && !!address,
   });
 
-  if (!auth) return null;
+  if (!ready) return null;
 
   if (isLoading) {
     return (
@@ -129,7 +131,7 @@ export default function SupplierReputationPage() {
                   </span>
                 </div>
                 {r.comment && (
-                  <p className="text-sm text-gray-700 dark:text-gray-300 italic">"{r.comment}"</p>
+                  <p className="text-sm text-gray-700 dark:text-gray-300 italic">&quot;{r.comment}&quot;</p>
                 )}
                 {r.itemName && (
                   <p className="text-xs text-gray-600 dark:text-gray-400">{r.itemName}</p>

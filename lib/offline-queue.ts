@@ -77,6 +77,7 @@ export const MONEY_MOVING_ROUTE_PATTERNS = [
   /\/dev\/anchor(\/.*)?$/,
   /\/dev\/faucet(\/.*)?$/,
   /\/arbiter\/.*\/resolve/,
+  /\/disputes\/.*\/resolve/,
   /\/disputes\/.*\/prepare/,
   /\/disputes\/prepare/,
   /\/evidence(\/.*)?$/,
@@ -254,7 +255,8 @@ export async function enqueueAction<T = unknown>(
     throw new Error(`SECURITY ERROR: Action "${actionType}" resolves to a deny-listed route: "${config.endpoint}"`);
   }
 
-  // 3. Payload Validation and Secret Stripping Check
+  // 3. Secret check on what the caller passed (refused, not silently stripped), then validation
+  assertNoSecrets(payload);
   const validatedPayload = config.validate(payload);
   assertNoSecrets(validatedPayload);
 

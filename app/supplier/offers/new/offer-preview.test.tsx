@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 vi.mock('@/lib/api', () => ({ createOffer: vi.fn() }));
-vi.mock('@/lib/auth', () => ({ useRequireAuth: vi.fn(() => ({ address: 'SUPPLIER' })) }));
+vi.mock('@/lib/auth', () => ({ useRequireAuth: vi.fn(() => ({ ready: true })) }));
 vi.mock('next/navigation', () => ({ useRouter: vi.fn(() => ({ push: vi.fn() })) }));
 
 const messages = {
@@ -77,7 +77,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 async function importPage() {
-  const { default: Page } = await import('./new-offer-page');
+  const { default: Page } = await import('./page');
   return Page;
 }
 
@@ -110,7 +110,7 @@ describe('NewOfferPage tabs', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Preview' }).closest('button') ?? screen.getAllByText('Preview')[0]);
     expect(screen.getByText('10+')).toBeInTheDocument();
-    expect(screen.getByText('₦45,000')).toBeInTheDocument();
+    expect(screen.getAllByText('₦45,000')).toHaveLength(2); // "from" price and the tier row
   });
 
   it('preview shows "Nationwide" when no delivery areas selected', async () => {

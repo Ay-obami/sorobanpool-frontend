@@ -29,28 +29,23 @@ const ACCELERATION_INTERVAL = 50; // ms between fast repeats after acceleration
  * direct entry, and clear limit enforcement.
  */
 export function UnitsStepper({ value, onChange, min, max, label, id, disabled, helpText }: UnitsStepperProps) {
-  const [displayValue, setDisplayValue] = useState(String(value));
+  // What the person is typing; null means "show the value prop".
+  const [draft, setDraft] = useState<string | null>(null);
+  const displayValue = draft ?? String(value);
   const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
   const repeatTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const isAcceleratedRef = useRef(false);
-  const directionRef = useRef<'increment' | 'decrement' | null>(null);
 
   // Update display when value prop changes externally
-  useEffect(() => {
-    setDisplayValue(String(value));
-  }, [value]);
 
   const clamp = useCallback((val: number) => Math.max(min, Math.min(max, val)), [min, max]);
 
-  const increment = useCallback(() => {
-    onChange(clamp(value + 1));
-  }, [value, onChange, clamp]);
+  // The repeat timers outlive the render that started them, so they read the value from a ref.
+  const valueRef = useRef(value);
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
 
-  const decrement = useCallback(() => {
-    onChange(clamp(value - 1));
-  }, [value, onChange, clamp]);
-
-  const clearTimers = () => {
+  const clearTimers = useCallback(() => {
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
@@ -59,90 +54,65 @@ export function UnitsStepper({ value, onChange, min, max, label, id, disabled, h
       clearInterval(repeatTimerRef.current);
       repeatTimerRef.current = null;
     }
-    isAcceleratedRef.current = false;
-    directionRef.current = null;
+  }, []);
+
+  const step = (delta: 1 | -1) => {
+    const next = clamp(valueRef.current + delta);
+    if (next === valueRef.current) {
+      clearTimers(); // at a limit
+      return;
+    }
+    valueRef.current = next;
+    setDraft(null);
+    onChange(next);
   };
 
-  const startRepeat = (direction: 'increment' | 'decrement') => {
-    const action = direction === 'increment' ? increment : decrement;
-    
-    // First action happens immediately
-    action();
-    
-    // Start long press timer for acceleration
+  /** One step from the current value. */
+  const nudge = (delta: 1 | -1) => {
+    valueRef.current = value;
+    step(delta);
+  };
+
+  // Pointer events cover mouse, touch and pen once each, so a tap is never counted twice.
+  const startRepeat = (delta: 1 | -1) => {
+    if (disabled) return;
+    clearTimers();
+    nudge(delta);
+    repeatTimerRef.current = setInterval(() => step(delta), REPEAT_INTERVAL);
     longPressTimerRef.current = setTimeout(() => {
-      isAcceleratedRef.current = true;
-      // Switch to faster interval
-      if (repeatTimerRef.current) {
-        clearInterval(repeatTimerRef.current);
-      }
-      repeatTimerRef.current = setInterval(action, ACCELERATION_INTERVAL);
+      if (repeatTimerRef.current) clearInterval(repeatTimerRef.current);
+      repeatTimerRef.current = setInterval(() => step(delta), ACCELERATION_INTERVAL);
     }, LONG_PRESS_THRESHOLD);
-    
-    // Start regular repeat
-    repeatTimerRef.current = setInterval(action, REPEAT_INTERVAL);
-    
-    directionRef.current = direction;
-  };
-
-  const handleMouseDown = (direction: 'increment' | 'decrement') => {
-    if (disabled) return;
-    startRepeat(direction);
-  };
-
-  const handleMouseUp = () => {
-    clearTimers();
-  };
-
-  const handleTouchStart = (direction: 'increment' | 'decrement') => {
-    if (disabled) return;
-    startRepeat(direction);
-  };
-
-  const handleTouchEnd = () => {
-    clearTimers();
   };
 
   // Clean up on unmount
-  useEffect(() => {
-    return () => clearTimers();
-  }, []);
+  useEffect(() => clearTimers, [clearTimers]);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
-    setDisplayValue(raw);
+    setDraft(raw);
     
     // Parse as number
     const parsed = parseInt(raw.replace(/\D/g, ''), 10);
     if (!isNaN(parsed)) {
       onChange(clamp(parsed));
-    } else if (raw === '') {
-      // Allow empty temporarily
-      setDisplayValue('');
     }
   };
 
   const handleInputBlur = () => {
-    // Restore valid value on blur
-    if (displayValue === '' || isNaN(parseInt(displayValue, 10))) {
-      setDisplayValue(String(value));
-    } else {
-      const parsed = parseInt(displayValue, 10);
-      const clamped = clamp(parsed);
-      setDisplayValue(String(clamped));
-      if (clamped !== value) {
-        onChange(clamped);
-      }
-    }
+    if (draft === null) return;
+    const parsed = parseInt(draft, 10);
+    setDraft(null); // back to showing the value
+    if (!isNaN(parsed) && clamp(parsed) !== value) onChange(clamp(parsed));
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowUp') {
       e.preventDefault();
-      increment();
+      nudge(1);
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      decrement();
+      nudge(-1);
     }
   };
 
@@ -159,11 +129,16 @@ export function UnitsStepper({ value, onChange, min, max, label, id, disabled, h
           type="button"
           aria-label="Decrease units"
           disabled={!canDecrement}
-          onMouseDown={() => handleMouseDown('decrement')}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          onTouchStart={() => handleTouchStart('decrement')}
-          onTouchEnd={handleTouchEnd}
+          onPointerDown={(e) => {
+            if (e.button === 0) startRepeat(-1);
+          }}
+          onPointerUp={clearTimers}
+          onPointerLeave={clearTimers}
+          onPointerCancel={clearTimers}
+          // Keyboard activation (Enter or Space) arrives as a click with no pointer presses.
+          onClick={(e) => {
+            if (e.detail === 0) nudge(-1);
+          }}
           className="size-12 min-h-[48px] min-w-[48px] rounded-lg border-2 border-neutral-400 text-2xl font-bold hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-40 disabled:hover:bg-transparent active:bg-neutral-100"
         >
           −
@@ -187,11 +162,16 @@ export function UnitsStepper({ value, onChange, min, max, label, id, disabled, h
           type="button"
           aria-label="Increase units"
           disabled={!canIncrement}
-          onMouseDown={() => handleMouseDown('increment')}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          onTouchStart={() => handleTouchStart('increment')}
-          onTouchEnd={handleTouchEnd}
+          onPointerDown={(e) => {
+            if (e.button === 0) startRepeat(1);
+          }}
+          onPointerUp={clearTimers}
+          onPointerLeave={clearTimers}
+          onPointerCancel={clearTimers}
+          // Keyboard activation (Enter or Space) arrives as a click with no pointer presses.
+          onClick={(e) => {
+            if (e.detail === 0) nudge(1);
+          }}
           className="size-12 min-h-[48px] min-w-[48px] rounded-lg border-2 border-neutral-400 text-2xl font-bold hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-40 disabled:hover:bg-transparent active:bg-neutral-100"
         >
           +

@@ -4,10 +4,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense, useState } from 'react';
-import { LOCALES, type Locale } from '@/i18n/request';
+import { LOCALES, type Locale } from '@/i18n/locales';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { FingerprintIcon, RefundIcon, ShieldIcon, TruckIcon } from '@/components/brand/icons';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
+import { writeLocaleCookie } from '@/lib/language';
 import { useSession } from '@/lib/store';
 import { NETWORK_PASSPHRASE, runAction, type Prepared } from '@/lib/tx';
 import { adoptPasskeyWallet, backupSecret, createWallet, loadWallet, signChallenge, signClassicTx } from '@/lib/wallet';
@@ -30,7 +31,7 @@ function Onboarding() {
   const router = useRouter();
 
   function switchLocale(l: Locale) {
-    document.cookie = `locale=${l}; path=/; max-age=31536000; samesite=lax`;
+    writeLocaleCookie(l);
     router.refresh();
   }
   const next = useSearchParams().get('next') ?? '/explore';
@@ -149,7 +150,12 @@ function Onboarding() {
   });
 
   const acceptTerms = () => run(async () => {
-    await api('/me/terms', { method: 'POST', body: { version: '1.0.0' } });
+    try {
+      await api('/me/terms', { method: 'POST', body: { version: '1.0.0' } });
+    } catch (e) {
+      // The backend does not record terms yet. A missing route must not stop someone signing up.
+      if (!(e instanceof ApiError && e.status === 404)) throw e;
+    }
     setStep('profile');
   });
 
@@ -205,7 +211,7 @@ function Onboarding() {
   }
 
   return (
-    <div className="page-enter grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
+    <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
       <div className="space-y-5 rounded-[1.75rem] border border-neutral-200 bg-white p-5 shadow-sm md:p-8">
         {step !== 'done' && (
           <div>

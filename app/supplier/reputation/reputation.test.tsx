@@ -8,7 +8,8 @@ const mockGetSupplierReputation = vi.fn();
 vi.mock('@/lib/api', () => ({
   getSupplierReputation: (...args: unknown[]) => mockGetSupplierReputation(...args),
 }));
-vi.mock('@/lib/auth', () => ({ useRequireAuth: vi.fn(() => ({ address: 'SUPPLIER123' })) }));
+vi.mock('@/lib/auth', () => ({ useRequireAuth: vi.fn(() => ({ ready: true })) }));
+vi.mock('@/lib/store', () => ({ useSession: (select: (s: unknown) => unknown) => select({ me: { walletAddress: 'SUPPLIER123' } }) }));
 
 const messages = {
   supplier: {
@@ -78,7 +79,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 async function importPage() {
-  const { default: Page } = await import('./reputation-page');
+  const { default: Page } = await import('./page');
   return Page;
 }
 
@@ -126,7 +127,7 @@ describe('SupplierReputationPage', () => {
     render(<Page />, { wrapper });
     await screen.findByText('Cooking Oil');
     expect(screen.getByText('Won')).toBeInTheDocument();
-    expect(screen.getByText('Refund')).toBeInTheDocument();
+    expect(screen.getByText(/Resolution: Refund/)).toBeInTheDocument();
   });
 
   it('shows "None" when there are no disputes', async () => {

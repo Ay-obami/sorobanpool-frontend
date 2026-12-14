@@ -21,6 +21,7 @@ export function useServiceWorkerUpdate(
 
     // If an active controller exists and a worker is waiting, an update is already downloaded
     if (registration.waiting && navigator.serviceWorker?.controller) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the registration once it exists; the browser fires no event for a worker already waiting
       setUpdateReady(true);
     }
 

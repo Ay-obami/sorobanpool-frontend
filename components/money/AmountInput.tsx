@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, useEffect, type ChangeEvent, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { formatNaira, groupDigits } from '@/lib/format';
 
 export interface AmountInputProps {
@@ -49,17 +49,9 @@ function formatForDisplay(value: bigint | null): string {
  * enforces min/max, and returns a BigInt safely.
  */
 export function AmountInput({ value, onChange, min, max, label, id, disabled, placeholder }: AmountInputProps) {
-  const [displayValue, setDisplayValue] = useState(formatForDisplay(value));
-  const [error, setError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [isFocused, setIsFocused] = useState(false);
-
-  // Update display when value prop changes externally
-  useEffect(() => {
-    if (!isFocused) {
-      setDisplayValue(formatForDisplay(value));
-    }
-  }, [value, isFocused]);
+  // What the person is typing; null means "show the value prop".
+  const [draft, setDraft] = useState<string | null>(null);
+  const displayValue = draft ?? formatForDisplay(value);
 
   const validate = (val: bigint | null): string | null => {
     if (val === null) return null;
@@ -76,8 +68,7 @@ export function AmountInput({ value, onChange, min, max, label, id, disabled, pl
     const raw = e.target.value;
     // Allow empty input
     if (raw === '') {
-      setDisplayValue('');
-      setError(null);
+      setDraft('');
       onChange(null);
       return;
     }
@@ -88,13 +79,7 @@ export function AmountInput({ value, onChange, min, max, label, id, disabled, pl
       return;
     }
 
-    // Update display with formatted value
-    const formatted = groupDigits(parsed);
-    setDisplayValue(formatted);
-    
-    // Validate and update
-    const validationError = validate(parsed);
-    setError(validationError);
+    setDraft(groupDigits(parsed));
     onChange(parsed);
   };
 
@@ -104,10 +89,7 @@ export function AmountInput({ value, onChange, min, max, label, id, disabled, pl
     const parsed = parseNaira(pasted);
     
     if (parsed !== null) {
-      const formatted = groupDigits(parsed);
-      setDisplayValue(formatted);
-      const validationError = validate(parsed);
-      setError(validationError);
+      setDraft(groupDigits(parsed));
       onChange(parsed);
     }
   };
@@ -127,17 +109,9 @@ export function AmountInput({ value, onChange, min, max, label, id, disabled, pl
     }
   };
 
-  const handleFocus = () => {
-    setIsFocused(true);
-  };
-
-  const handleBlur = () => {
-    setIsFocused(false);
-    // Reformat on blur
-    if (value !== null) {
-      setDisplayValue(formatForDisplay(value));
-    }
-  };
+  const handleBlur = () => setDraft(null);
+  // Derived from the value, so a value that arrives already out of range is flagged too.
+  const error = validate(value);
 
   return (
     <div className="space-y-1">
@@ -149,7 +123,6 @@ export function AmountInput({ value, onChange, min, max, label, id, disabled, pl
           ₦
         </span>
         <input
-          ref={inputRef}
           id={id}
           type="text"
           inputMode="numeric"
@@ -157,7 +130,6 @@ export function AmountInput({ value, onChange, min, max, label, id, disabled, pl
           onChange={handleChange}
           onPaste={handlePaste}
           onKeyDown={handleKeyDown}
-          onFocus={handleFocus}
           onBlur={handleBlur}
           disabled={disabled}
           placeholder={placeholder}

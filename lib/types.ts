@@ -42,7 +42,6 @@ export interface PoolView {
   members: number;
   membersList?: Array<Partial<PickupMember> & { displayName?: string | null; optedIn?: boolean }> | null;
   pickupMembers?: PickupMember[] | null;
-  membersList?: Array<{ displayName?: string | null; optedIn?: boolean }> | null;
   ngnPerUsd: number | null;
   filledAt: string | null;
   progressPct: number;
@@ -91,6 +90,9 @@ export interface DisputeView {
   msToSla?: number;
   /** Why the buyer opened the dispute (one of the report reasons). */
   reasonCode?: string;
+  poolTitle?: string;
+  outcome?: string;
+  outcomeDetail?: string;
 }
 
 export interface SupplierProfile {

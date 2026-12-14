@@ -7,6 +7,10 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { hoursLeft, evidenceTimeline } from '@/lib/disputes';
+import { useNow } from '@/lib/useNow';
+import { useConfirm } from '@/components/ConfirmDialog';
+import { runAction, type Prepared } from '@/lib/tx';
+import { uploadEvidence } from '@/lib/upload';
 import { formatDate } from '@/lib/format';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import type { DisputeView } from '@/lib/types';
@@ -21,7 +25,7 @@ interface Evidence {
 }
 
 interface DisputeDetail extends DisputeView {
-  evidence: Evidence[];
+  evidence?: Evidence[];
   supplierResponse?: string;
   arbiterNote?: string;
 }
@@ -35,6 +39,8 @@ export default function DisputeDetailPage() {
   const { ready } = useRequireAuth();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const { ask, dialog } = useConfirm();
+  const now = useNow();
 
   const q = useQuery({
     queryKey: ['disputes', id],
@@ -56,20 +62,16 @@ export default function DisputeDetailPage() {
   }
 
   const dispute = q.data!;
-  const now = Date.now();
-  const hours = dispute.msToSla ? hoursLeft(new Date(now + dispute.msToSla), now) : null;
-  const timeline = evidenceTimeline(dispute.evidence);
+  const hours = hoursLeft(dispute.slaDueAt, now);
+  const timeline = evidenceTimeline(dispute.evidence ?? []);
 
+  // Upload, then sign: the evidence only counts once its fingerprint is on chain.
   const addEvidence = async (file: File) => {
     setUploading(true);
     setError(null);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      await api(`/disputes/${id}/evidence`, {
-        method: 'POST',
-        body: formData as unknown as Record<string, unknown>,
-      });
+      const { evidenceId } = await uploadEvidence('DISPUTE', dispute.poolId, file);
+      await runAction(() => api<Prepared>(`/disputes/${id}/evidence/prepare`, { body: { evidenceIds: [evidenceId] } }), ask);
       await q.refetch();
     } catch (e) {
       setError(e);
@@ -91,7 +93,7 @@ export default function DisputeDetailPage() {
               {dispute.poolTitle || t('unknownItem')}
             </h1>
             <p className="mt-2 text-neutral-700">
-              {reasons(dispute.reasonCode)} · {t('claimedAmount', { amount: dispute.claimedAmount })}
+              {dispute.reasonCode && `${reasons(dispute.reasonCode)} · `}{t('claimedAmount', { amount: dispute.claimedAmount })}
             </p>
           </div>
           <div className="text-right">
@@ -113,7 +115,7 @@ export default function DisputeDetailPage() {
           </div>
         </div>
 
-        {dispute.state === 'OPEN' && hours !== null && (
+        {dispute.state === 'OPEN' && (
           <div className="mt-4 rounded-lg bg-amber-50 p-4">
             <p className="font-semibold text-amber-900">
               {hours > 0 ? t('sla', { hours }) : t('slaPassed')}
@@ -189,7 +191,8 @@ export default function DisputeDetailPage() {
             />
             {uploading ? t('uploading') : t('chooseFile')}
           </label>
-          {error && <ErrorExplainer error={error} />}
+          {error !== null && <ErrorExplainer error={error} />}
+          {dialog}
         </section>
       )}
     </div>

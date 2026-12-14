@@ -31,7 +31,7 @@ describe('RefundBreakdown', () => {
     );
     expect(screen.getByText('Refund Breakdown')).toBeInTheDocument();
     expect(screen.getByText('Price tier difference')).toBeInTheDocument();
-    expect(screen.getByText('$5.00')).toBeInTheDocument();
+    expect(screen.getAllByText('$5.00')).toHaveLength(2); // the line and the total
   });
 
   it('renders all refund types', () => {

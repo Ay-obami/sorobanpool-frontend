@@ -40,7 +40,7 @@ describe('admin parameter proposals', () => {
     fireEvent.change(await screen.findByLabelText('Platform fee'), { target: { value: '300' } });
     expect(screen.getByText('200 → 300 bps')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Prepare change' }));
-    expect(await screen.findByLabelText('Transaction XDR')).toHaveValue('AAAAxdr');
+    expect(await screen.findByRole('textbox', { name: 'Transaction XDR' })).toHaveValue('AAAAxdr');
     expect(screen.getByRole('button', { name: 'Download .xdr' })).toBeInTheDocument();
   });
 });
@@ -63,13 +63,13 @@ describe('admin category allow-list', () => {
     const calls: { path: string; body?: unknown }[] = [];
     handler = async (p, o) => {
       calls.push({ path: p, body: o?.body });
-      return { txXdr: 'BBBBxdr' };
+      return p === '/admin/categories' ? rows : { txXdr: 'BBBBxdr' };
     };
     wrap(<AdminCategories />);
     fireEvent.click(await screen.findByRole('button', { name: 'Enable' }));
     expect(screen.getByRole('dialog')).toHaveTextContent('Change Tomatoes?');
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    expect(await screen.findByLabelText('Transaction XDR')).toHaveValue('BBBBxdr');
+    expect(await screen.findByRole('textbox', { name: 'Transaction XDR' })).toHaveValue('BBBBxdr');
     expect(calls).toContainEqual({ path: '/admin/categories/c2/toggle/prepare', body: { enabled: true } });
   });
 });
@@ -103,7 +103,7 @@ describe('staff session idle timeout', () => {
 
   it('warns in the last minute, and "Stay signed in" resets the clock', () => {
     renderIntl(<SessionGuard />);
-    act(() => vi.advanceTimersByTime(14 * 60_000 + 1000));
+    act(() => vi.advanceTimersByTime(14 * 60_000));
     expect(screen.getByRole('dialog')).toHaveTextContent('60 seconds');
     fireEvent.click(screen.getByRole('button', { name: 'Stay signed in' }));
     expect(screen.queryByRole('dialog')).toBeNull();

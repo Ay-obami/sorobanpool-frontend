@@ -68,6 +68,8 @@ export function EvidenceCapture({
   const activeCountRef = useRef<number>(0);
   const queueRef = useRef<string[]>([]);
   const isMountedRef = useRef<boolean>(true);
+  /** The latest `processQueue`, for the retries it schedules on itself. */
+  const processQueueRef = useRef<() => void>(() => {});
 
   // Notify parent of items update
   useEffect(() => {
@@ -109,7 +111,7 @@ export function EvidenceCapture({
       const target = current.find((i) => i.id === nextId);
       if (!target || target.status === 'cancelled') {
         activeCountRef.current = Math.max(0, activeCountRef.current - 1);
-        setTimeout(processQueue, 0);
+        setTimeout(() => processQueueRef.current(), 0);
         return current;
       }
 
@@ -152,13 +154,17 @@ export function EvidenceCapture({
         } finally {
           abortControllersRef.current.delete(nextId);
           activeCountRef.current = Math.max(0, activeCountRef.current - 1);
-          setTimeout(processQueue, 0);
+          setTimeout(() => processQueueRef.current(), 0);
         }
       })();
 
       return current;
     });
   }, [concurrencyLimit, kind, poolId, compressOptions, updateItem]);
+
+  useEffect(() => {
+    processQueueRef.current = () => void processQueue();
+  }, [processQueue]);
 
   const handleFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;

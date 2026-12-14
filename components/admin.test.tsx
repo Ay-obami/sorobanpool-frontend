@@ -126,7 +126,7 @@ describe('admin audit log', () => {
     expect(await screen.findAllByTestId('audit-entry')).toHaveLength(2);
     fireEvent.change(screen.getByLabelText('Action'), { target: { value: 'OFFER_TAKEDOWN' } });
     expect(screen.getAllByTestId('audit-entry')).toHaveLength(1);
-    expect(screen.getByText('OFFER_TAKEDOWN')).toBeInTheDocument();
+    expect(within(screen.getByTestId('audit-entry')).getByText('OFFER_TAKEDOWN')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Action'), { target: { value: '' } });
     fireEvent.change(screen.getByLabelText('Actor'), { target: { value: 'nomatch' } });
     expect(screen.getByText('No entries match these filters.')).toBeInTheDocument();
@@ -270,7 +270,8 @@ describe('admin lists semantic table markup and accessibility', () => {
   it('exposes correct roles: table, columnheader, rowheader, cell and scope attributes in users list', async () => {
     handler = async () => sampleUsers;
     const { container } = wrap(<Users />);
-    const table = await screen.findByRole('table');
+    await screen.findAllByTestId('user-row'); // the table itself is already there while loading
+    const table = screen.getByRole('table');
     expect(table).toBeInTheDocument();
 
     // Caption present and named
@@ -359,18 +360,21 @@ describe('admin lists semantic table markup and accessibility', () => {
     const usersView = wrap(<Users />);
     await screen.findByRole('table');
     expect(await violations(usersView.container)).toEqual([]);
+    usersView.unmount();
 
     // 2. Suppliers list
     handler = async () => sampleSuppliers;
     const supView = wrap(<Suppliers />);
     await screen.findByRole('table');
     expect(await violations(supView.container)).toEqual([]);
+    supView.unmount();
 
     // 3. Offers list
     handler = async () => sampleOffers;
     const offersView = wrap(<AdminOffers />);
     await screen.findByRole('table');
     expect(await violations(offersView.container)).toEqual([]);
+    offersView.unmount();
 
     // 4. Audit list
     handler = async () => sampleAudit;

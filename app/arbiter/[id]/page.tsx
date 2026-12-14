@@ -51,12 +51,13 @@ export default function ArbiterWorkspace() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [hash, setHash] = useState('');
+  const [hashed, setHashed] = useState({ text: '', hash: '' });
+  // Only show a hash that belongs to the text currently in the box.
+  const hash = reasoning && hashed.text === reasoning ? hashed.hash : '';
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     let live = true;
-    if (!reasoning) setHash('');
-    else void sha256Hex(reasoning).then((h) => { if (live) setHash(h); });
+    if (reasoning) void sha256Hex(reasoning).then((h) => { if (live) setHashed({ text: reasoning, hash: h }); });
     return () => { live = false; };
   }, [reasoning]);
   if (!ready || q.isLoading) return <p>{common('loading')}</p>;

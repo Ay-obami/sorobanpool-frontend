@@ -93,9 +93,9 @@ describe('matchAcceptLanguage: first-visit locale from the Accept-Language heade
     expect(matchAcceptLanguage('en;q=0.5, pcm-NG;q=0.8')).toBe('pcm');
     expect(matchAcceptLanguage('pcm;q=0, en')).toBe('en');
   });
-  it('falls back to English for Hausa until a Hausa catalog ships, then picks it', () => {
-    expect(matchAcceptLanguage('ha')).toBe('en');
-    expect(matchAcceptLanguage('ha', ['en', 'pcm', 'ha'])).toBe('ha');
+  it('picks Hausa, Yoruba or Igbo now that their catalogs ship, and only supported languages', () => {
+    expect(matchAcceptLanguage('ha')).toBe('ha');
+    expect(matchAcceptLanguage('ha', ['en', 'pcm'])).toBe('en');
     expect(matchAcceptLanguage('fr-FR, yo;q=0.7, ig;q=0.9', ['en', 'pcm', 'ha', 'yo', 'ig'])).toBe('ig');
   });
   it('falls back to English for unknown, empty or malformed headers', () => {

@@ -22,7 +22,7 @@ export default async function Home() {
     { icon: TruckIcon, title: t('step3Title'), body: t('step3Body') },
   ];
   return (
-    <div className="page-enter space-y-12 md:space-y-16">
+    <div className="space-y-12 md:space-y-16">
       <section className="surface-dark relative isolate overflow-hidden rounded-[2rem] bg-emerald-950 px-6 py-10 text-white shadow-2xl shadow-emerald-950/10 md:px-12 md:py-14">
         <div aria-hidden="true" className="absolute -right-20 -top-24 -z-10 size-80 rounded-full bg-emerald-400/20 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-40 left-1/3 -z-10 size-80 rounded-full bg-amber-400/10 blur-3xl" />

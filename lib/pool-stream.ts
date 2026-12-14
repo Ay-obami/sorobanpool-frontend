@@ -2,6 +2,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { apiUrl } from './api';
+import type { PickupMemberEvent } from './types';
 
 /** Minimal EventSource surface, so tests can supply a fake. */
 export interface EventSourceLike {
@@ -18,6 +19,17 @@ export interface PoolStreamPayload {
   state?: string;
   seq?: number;
   timestamp?: number;
+  /** Present when one member confirmed (or un-confirmed) their pickup. */
+  memberEvent?: PickupMemberEvent;
+}
+
+function parseMemberEvent(raw: unknown): PickupMemberEvent | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { memberId, status, seq } = raw as Record<string, unknown>;
+  if (typeof memberId !== 'string' || memberId === '') return null;
+  if (status !== 'pending' && status !== 'collected') return null;
+  if (seq !== undefined && (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 0)) return null;
+  return { memberId, status, ...(seq !== undefined ? { seq } : {}) };
 }
 
 export interface NextBreakInfo {
@@ -54,9 +66,12 @@ export function parsePoolStreamPayload(raw: string): PoolStreamPayload | null {
     return null;
   }
 
+  const memberEvent = parseMemberEvent(obj.memberEvent);
+
   return {
     totalUnits,
     members,
+    ...(memberEvent ? { memberEvent } : {}),
     ...(state !== undefined ? { state } : {}),
     ...(seq !== undefined ? { seq } : {}),
     ...(timestamp !== undefined ? { timestamp } : {}),

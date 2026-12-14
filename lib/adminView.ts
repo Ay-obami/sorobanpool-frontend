@@ -94,7 +94,8 @@ export function disputeOverview(
   }
   const workload = [...byArbiter.entries()]
     .map(([arbiterId, open]) => ({ arbiterId, open }))
-    .sort((a, b) => b.open - a.open);
+    // Ties: unassigned work first (nobody is looking at it yet), then by id so the order is stable.
+    .sort((a, b) => b.open - a.open || Number(b.arbiterId === 'Unassigned') - Number(a.arbiterId === 'Unassigned') || a.arbiterId.localeCompare(b.arbiterId));
 
   return { total: inWindow.length, counts, breached, avgResolutionMs, workload };
 }

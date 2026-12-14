@@ -177,7 +177,7 @@ export default function ReceiptPage() {
           >
             {t('print')}
           </button>
-          {navigator.share && (
+          {typeof navigator !== 'undefined' && 'share' in navigator && (
             <button
               onClick={() => void handleShare()}
               className="flex-1 rounded-xl bg-emerald-800 px-4 py-3 font-semibold text-white hover:bg-emerald-900"

@@ -208,7 +208,7 @@ describe('ServiceWorker update banner component', () => {
     Object.defineProperty(navigator, 'onLine', { writable: true, configurable: true, value: true });
   });
 
-  it('renders update prompt with role="status", actionable button, and dismiss capability', () => {
+  it('renders update prompt with role="status", actionable button, and dismiss capability', async () => {
     const reg = createMockRegistration();
     const waitingWorker = createMockWorker('installed');
     reg.waiting = waitingWorker;
@@ -224,14 +224,13 @@ describe('ServiceWorker update banner component', () => {
       },
     });
 
-    const prevEnv = process.env.NODE_ENV;
-    process.env.NODE_ENV = 'production';
+    vi.stubEnv('NODE_ENV', 'production');
 
     try {
       renderIntl(<ServiceWorker />);
 
       // The banner renders with role="status"
-      const banner = screen.getByRole('status');
+      const banner = await screen.findByRole('status');
       expect(banner).toBeInTheDocument();
       expect(banner).toHaveTextContent(/A new version of SorobanPool is ready/i);
 
@@ -247,7 +246,7 @@ describe('ServiceWorker update banner component', () => {
       fireEvent.click(dismissBtn);
       expect(screen.queryByText(/A new version of SorobanPool is ready/i)).toBeNull();
     } finally {
-      process.env.NODE_ENV = prevEnv;
+      vi.unstubAllEnvs();
     }
   });
 });

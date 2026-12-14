@@ -6,7 +6,7 @@ import { NextIntlClientProvider } from 'next-intl';
 
 const messages = {
   supplier: {
-    reputation: 'Supplier reputation',
+    badgeTitle: 'Supplier reputation',
     whatIsThis: 'What does this mean?',
     settledPools: '{count} completed pools',
     disputeRate: 'dispute rate',
@@ -83,14 +83,14 @@ describe('SupplierBadge', () => {
     );
     
     // Explanation should not be visible initially
-    expect(screen.queryByText(/strong track record/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/strong track record/i)).not.toBeVisible();
     
     // Click to expand
     const summary = screen.getByText('What does this mean?');
     await user.click(summary);
     
     // Explanation should now be visible
-    expect(screen.getByText(/strong track record/i)).toBeInTheDocument();
+    expect(screen.getByText(/strong track record/i)).toBeVisible();
   });
 
   it('renders with partial data', () => {

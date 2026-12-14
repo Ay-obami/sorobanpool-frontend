@@ -187,7 +187,9 @@ export function usePaymentLeaveGuard(active: boolean): { dialog: ReactElement | 
 
   const openPrompt = useCallback((onProceed: () => void, trigger: HTMLElement | null) => {
     pendingProceedRef.current = onProceed;
-    previousFocusRef.current = trigger;
+    // Back pressed while the prompt is already open must not replace where focus started
+    // with one of the dialog's own buttons.
+    previousFocusRef.current ??= trigger;
     setPromptOpen(true);
   }, []);
 

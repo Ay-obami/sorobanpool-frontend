@@ -73,9 +73,9 @@ export function extractError(response: unknown): ServerError {
 
     // Try common error response formats
     return {
-      code: obj.code || obj.error_code || obj.errorCode,
-      message: obj.message || obj.error || obj.msg,
-      details: obj.details || obj.data,
+      code: (obj.code || obj.error_code || obj.errorCode) as ServerError['code'],
+      message: (obj.message || obj.error || obj.msg) as ServerError['message'],
+      details: (obj.details || obj.data) as ServerError['details'],
     };
   }
 

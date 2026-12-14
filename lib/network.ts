@@ -82,29 +82,21 @@ export function getOnlineStatus(): boolean {
 
 function subscribeOnline(callback: () => void) {
   listeners.add(callback);
-
-  const handleOnline = () => {
-    isManuallyOffline = false;
-    callback();
-  };
-
-  const handleOffline = () => {
-    isManuallyOffline = true;
-    callback();
-  };
-
-  if (typeof window !== 'undefined') {
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-  }
-
   return () => {
     listeners.delete(callback);
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    }
   };
+}
+
+// Listen from the start, so the status is right even before any component subscribes.
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    isManuallyOffline = false;
+    notify();
+  });
+  window.addEventListener('offline', () => {
+    isManuallyOffline = true;
+    notify();
+  });
 }
 
 /**

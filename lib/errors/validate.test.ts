@@ -14,23 +14,25 @@ describe('contract error message validation', () => {
     (errors as ErrorInfo[]).map((e) => [e.code, e]),
   );
 
+  const enMessages: Record<string, { what: string; todo: string } | undefined> = en;
+  const pcmMessages: Record<string, { what: string; todo: string } | undefined> = pcm;
   const enKeys = Object.keys(en).map(Number);
   const pcmKeys = Object.keys(pcm).map(Number);
 
   describe('errors.json synced with translations', () => {
     it('every error code in errors.json has English message', () => {
       for (const [code] of errorsByCode) {
-        expect(en[String(code)], `English message for error ${code}`).toBeDefined();
-        expect(en[String(code)].what).toBeTruthy();
-        expect(en[String(code)].todo).toBeTruthy();
+        expect(enMessages[String(code)], `English message for error ${code}`).toBeDefined();
+        expect(enMessages[String(code)]!.what).toBeTruthy();
+        expect(enMessages[String(code)]!.todo).toBeTruthy();
       }
     });
 
     it('every error code in errors.json has Pidgin message', () => {
       for (const [code] of errorsByCode) {
-        expect(pcm[String(code)], `Pidgin message for error ${code}`).toBeDefined();
-        expect(pcm[String(code)].what).toBeTruthy();
-        expect(pcm[String(code)].todo).toBeTruthy();
+        expect(pcmMessages[String(code)], `Pidgin message for error ${code}`).toBeDefined();
+        expect(pcmMessages[String(code)]!.what).toBeTruthy();
+        expect(pcmMessages[String(code)]!.todo).toBeTruthy();
       }
     });
 
@@ -84,7 +86,7 @@ describe('contract error message validation', () => {
             600: 'reputation',
             700: 'smart_wallet',
           }[hundreds];
-          expect(contract).toBe(expectedContract, `Error ${code} should belong to contract ${expectedContract}`);
+          expect(contract, `Error ${code} should belong to contract ${expectedContract}`).toBe(expectedContract);
         }
       }
     });
@@ -115,7 +117,7 @@ describe('contract error message validation', () => {
 
       for (const [contract, names] of namesByContract) {
         const unique = new Set(names);
-        expect(unique.size).toBe(names.length, `Duplicate error names in contract ${contract}`);
+        expect(unique.size, `Duplicate error names in contract ${contract}`).toBe(names.length);
       }
     });
   });

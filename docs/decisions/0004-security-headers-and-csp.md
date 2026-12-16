@@ -1,6 +1,6 @@
 # 0004 Security headers and Content Security Policy
 
-**Status:** accepted. The CSP starts in report-only mode.
+**Status:** accepted. The CSP is enforced in production and report-only in development.
 
 **Context.** The app had no security headers and no Content Security Policy. Users type text that other people see (display names, product titles, hub addresses, dispute notes). Photos are taken from the camera on a few routes.
 
@@ -13,7 +13,7 @@
 - `connect-src` and `img-src` allow only the API origin from `NEXT_PUBLIC_API_URL`. Uploads go to the same origin, so no separate bucket origin is needed.
 - `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`.
 
-The policy is sent as `Content-Security-Policy-Report-Only` by default. Violations appear in the browser console, and nothing is blocked. Set `CSP_ENFORCE=1` to enforce it. Enforce only after the core pages (home, pool, onboarding) show no violations.
+The policy is sent as `Content-Security-Policy` in production, so the browser blocks violations. In development it is sent as `Content-Security-Policy-Report-Only`, so local tooling is never blocked. `CSP_ENFORCE=0` forces report-only in production (use it to stage a rollout) and `CSP_ENFORCE=1` forces enforcing in development.
 
 *Other headers* (`next.config.ts`), applied to every route:
 
@@ -33,3 +33,9 @@ The policy is sent as `Content-Security-Policy-Report-Only` by default. Violatio
 - `style-src 'unsafe-inline'` is a deliberate concession. The CSP does not stop injected inline styles.
 - The `Permissions-Policy` override depends on how Next orders matching header rules. Check the header on `/pools/:id` and on a non-evidence route after the first deploy.
 - Enforcing the CSP will break any future inline script that does not use the nonce. That is intended.
+
+## User text and bundle secrets
+
+*User text.* Text one user types and another sees (names, titles, descriptions, dispute statements) is rendered through `UserText` (`components/ui/UserText.tsx`). React escapes markup, and `UserText` also strips bidirectional and control characters and caps the length. Do not render such text as a raw string.
+
+*Secrets in the bundle.* `pnpm check:secrets` (`scripts/check-bundle-secrets.mjs`) scans `.next/static` after the build for Stellar secret keys, private key blocks, live payment keys, AWS keys, GitHub and Slack tokens and JSON web tokens. CI runs it right after `pnpm build` and fails the job on a match. The patterns are narrow on purpose, so a minified library does not fail the build. The report names the file and the kind of secret, never the secret.

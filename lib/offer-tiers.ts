@@ -15,3 +15,15 @@ export function validateOfferTiers(tiers: readonly OfferTierInput[]): OfferTierV
   }
   return { valid: errors.length === 0, errors: [...new Set(errors)] };
 }
+
+/** Rows to mark invalid in the editor: a bad minimum or price, or a row that breaks the order of the one before. */
+export function invalidTierIndexes(tiers: readonly OfferTierInput[]): Set<number> {
+  const bad = new Set<number>();
+  tiers.forEach((tier, i) => {
+    const previous = tiers[i - 1];
+    if (!Number.isInteger(tier.minUnits) || tier.minUnits < 1 || (i === 0 && tier.minUnits !== 1)) bad.add(i);
+    if (!Number.isFinite(tier.priceNaira) || tier.priceNaira <= 0) bad.add(i);
+    if (previous && (tier.minUnits <= previous.minUnits || tier.priceNaira > previous.priceNaira)) bad.add(i);
+  });
+  return bad;
+}

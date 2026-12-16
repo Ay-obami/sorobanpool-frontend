@@ -8,7 +8,9 @@ import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
-import { outcomePreview, sha256Hex, type EvidenceItem, type OutcomeInput, type OutcomeKind } from '@/lib/disputes';
+import { CaseContext } from '@/components/dispute/CaseContext';
+import { UserText } from '@/components/ui/UserText';
+import { outcomePreview, sha256Hex, type CaseEvent, type CaseStatement, type CaseTerms, type EvidenceItem, type OutcomeInput, type OutcomeKind } from '@/lib/disputes';
 import { formatUsdc, toStroops } from '@/lib/format';
 import { runAction, type Prepared } from '@/lib/tx';
 import type { DisputeView } from '@/lib/types';
@@ -33,9 +35,12 @@ interface Workspace {
   dispute: DisputeView;
   pool: { id: string; state: string; totalUnits: number; finalUnitPrice: string | null } | null;
   evidence: EvidenceItem[];
+  terms?: CaseTerms | null;
+  timeline?: CaseEvent[];
+  statements?: CaseStatement[];
 }
 
-/** Evidence timeline, a payout preview that matches the contract's maths, a reasoning note (hashed on-chain), and a signed decision. */
+/** Terms, case timeline, statements, evidence, a payout preview that matches the contract's maths, a reasoning note (hashed on-chain), and a signed decision. */
 export default function ArbiterWorkspace() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations('arbiter');
@@ -94,8 +99,9 @@ export default function ArbiterWorkspace() {
   }
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">#{w.dispute.id}</h1>
+      <h1 className="text-2xl font-bold">#{w.dispute.id}{w.dispute.poolTitle && <> · <UserText value={w.dispute.poolTitle} /></>}</h1>
       <p><span className="text-sm text-neutral-700">{t('claimed')}: </span><strong>{w.dispute.claimedAmount} USD</strong></p>
+      <CaseContext terms={w.terms ?? (w.dispute.poolTitle ? { title: w.dispute.poolTitle, totalUnits: w.pool?.totalUnits, finalUnitPrice: w.pool?.finalUnitPrice } : null)} events={w.timeline} statements={w.statements} reasonCode={w.dispute.reasonCode} />
       <section aria-labelledby="ev-h" className="space-y-2"><h2 id="ev-h" className="font-semibold">{t('evidence')}</h2>
         <EvidenceGallery items={w.evidence} />
       </section>

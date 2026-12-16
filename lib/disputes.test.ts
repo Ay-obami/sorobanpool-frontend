@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hoursLeft, nairaToUsdcStroops, outcomePreview, sha256Hex, slaBreached, sortAndFilterQueue, type OutcomeInput } from './disputes';
+import { caseTimeline, deadlineMs, hoursLeft, nairaToUsdcStroops, outcomePreview, sha256Hex, slaBreached, sortAndFilterQueue, type OutcomeInput } from './disputes';
 import type { DisputeView } from './types';
 
 const A = 80_000_000n; // 8 USDC claimed
@@ -87,5 +87,32 @@ describe('arbiter queue', () => {
   it('does not mutate the input order', () => {
     sortAndFilterQueue(queue, { sort: 'value' });
     expect(queue.map((d) => d.id)).toEqual(['1', '2', '3']);
+  });
+});
+
+describe('queue deadline order', () => {
+  const now = Date.parse('2026-11-10T12:00:00Z');
+  const due = (id: string, slaDueAt: string, msToSla = 0): DisputeView => ({ id, poolId: 'p', opener: 'o', state: 'OPEN', claimedAmount: '1', openedAt: '', slaDueAt, msToSla }) as DisputeView;
+  it('uses the fixed deadline, not a time-left figure that may be stale', () => {
+    const rows = [due('late', '2026-11-12T12:00:00Z', 1), due('soon', '2026-11-10T13:00:00Z', 999_999_999)];
+    expect(sortAndFilterQueue(rows, { sort: 'sla' }, now).map((d) => d.id)).toEqual(['soon', 'late']);
+  });
+  it('puts passed deadlines first and breaks ties by id', () => {
+    const rows = [due('b', '2026-11-11T12:00:00Z'), due('a', '2026-11-11T12:00:00Z'), due('over', '2026-11-09T12:00:00Z')];
+    expect(sortAndFilterQueue(rows, { sort: 'sla' }, now).map((d) => d.id)).toEqual(['over', 'a', 'b']);
+  });
+  it('falls back to time left when there is no deadline', () => {
+    expect(deadlineMs({ slaDueAt: '', msToSla: 60_000 }, now)).toBe(now + 60_000);
+  });
+});
+
+describe('caseTimeline', () => {
+  it('orders events oldest first with a stable order for equal times', () => {
+    const events = [
+      { id: 'c', at: '2026-11-10T10:00:00Z', label: 'Dispute opened' },
+      { id: 'b', at: '2026-11-09T10:00:00Z', label: 'Delivered' },
+      { id: 'a', at: '2026-11-10T10:00:00Z', label: 'Evidence added' },
+    ];
+    expect(caseTimeline(events).map((e) => e.id)).toEqual(['b', 'a', 'c']);
   });
 });

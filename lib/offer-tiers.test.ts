@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateOfferTiers } from './offer-tiers';
+import { invalidTierIndexes, validateOfferTiers } from './offer-tiers';
 
 describe('validateOfferTiers', () => {
   it('accepts ordered decreasing price breaks', () => expect(validateOfferTiers([{ minUnits: 1, priceNaira: 1500 }, { minUnits: 100, priceNaira: 1400 }]).valid).toBe(true));
@@ -12,4 +12,15 @@ describe('validateOfferTiers', () => {
     expect(validateOfferTiers([]).valid).toBe(false);
     expect(validateOfferTiers([{ minUnits: 1, priceNaira: 0 }]).valid).toBe(false);
   });
+});
+
+describe('invalidTierIndexes', () => {
+  it('marks nothing for ordered tiers', () => expect(invalidTierIndexes([{ minUnits: 1, priceNaira: 1500 }, { minUnits: 100, priceNaira: 1400 }]).size).toBe(0));
+  it('marks a row priced above the one before it', () => {
+    expect([...invalidTierIndexes([{ minUnits: 1, priceNaira: 1500 }, { minUnits: 50, priceNaira: 1600 }])]).toEqual([1]);
+  });
+  it('marks a row whose minimum does not increase', () => {
+    expect([...invalidTierIndexes([{ minUnits: 1, priceNaira: 1500 }, { minUnits: 1, priceNaira: 1400 }])]).toEqual([1]);
+  });
+  it('marks a first tier that does not start at 1', () => expect(invalidTierIndexes([{ minUnits: 5, priceNaira: 1500 }]).has(0)).toBe(true));
 });

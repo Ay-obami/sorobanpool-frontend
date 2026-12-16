@@ -8,6 +8,7 @@
     "start": "next start",
     "analyze": "ANALYZE=true pnpm build",
     "lighthouse": "node scripts/lighthouse-budget.mjs",
+    "check:secrets": "node scripts/check-bundle-secrets.mjs",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

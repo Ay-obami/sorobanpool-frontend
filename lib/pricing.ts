@@ -50,3 +50,16 @@ export function payPreview(tiers: readonly Tier[], totalUnits: number, units: nu
     nextBreak: next ? { unitsToGo: next.minUnits - after, unitPrice: next.unitPrice } : null,
   };
 }
+
+/** Free bond (USDC base units, 7 decimals) below which the bond page suggests a top-up. Placeholder value. */
+export const LOW_FREE_BOND_THRESHOLD = BigInt(10 * 1e7);
+
+/** Amount to deposit to bring free bond back to the threshold, or null when free bond is enough. */
+export function bondTopUpSuggestion(
+  totalUnits: bigint,
+  reservedUnits: bigint,
+  minFreeUnits: bigint = LOW_FREE_BOND_THRESHOLD,
+): bigint | null {
+  const free = totalUnits - reservedUnits;
+  return free < minFreeUnits ? minFreeUnits - free : null;
+}

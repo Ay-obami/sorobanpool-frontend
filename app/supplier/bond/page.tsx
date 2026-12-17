@@ -8,6 +8,7 @@ import { useConfirm } from '@/components/ConfirmDialog';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { formatUsdc } from '@/lib/format';
+import { bondTopUpSuggestion, LOW_FREE_BOND_THRESHOLD } from '@/lib/pricing';
 import { runAction, type Prepared } from '@/lib/tx';
 import type { BondInfo } from '@/lib/types';
 
@@ -29,8 +30,10 @@ export default function BondPage() {
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [topUpDismissed, setTopUpDismissed] = useState(false);
 
   const info = bond.data;
+  const topUp = info ? bondTopUpSuggestion(BigInt(info.total), BigInt(info.reserved)) : null;
   const freeUsdc = info ? String(BigInt(info.total) - BigInt(info.reserved)) : null;
   const freeNum = freeUsdc ? Number(BigInt(freeUsdc)) / 1e7 : 0;
   const depositOk = /^\d+(\.\d{1,7})?$/.test(depositAmount) && Number(depositAmount) > 0;
@@ -100,6 +103,33 @@ export default function BondPage() {
         </dl>
         <p className="text-xs text-neutral-600">{t('reservedNote')}</p>
       </section>
+
+      {/* Top-up suggestion when free bond is below the minimum */}
+      {topUp !== null && !topUpDismissed && (
+        <section
+          aria-labelledby="bond-topup-h"
+          className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-2 text-sm text-amber-900"
+          data-testid="bond-topup"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <h2 id="bond-topup-h" className="font-semibold">Free bond is low</h2>
+            <button
+              type="button"
+              onClick={() => setTopUpDismissed(true)}
+              className="min-h-11 px-2 font-medium underline"
+            >
+              Dismiss
+            </button>
+          </div>
+          <p>
+            Deposit at least {formatUsdc(topUp.toString())} USD to bring free bond back to{' '}
+            {formatUsdc(LOW_FREE_BOND_THRESHOLD.toString())} USD.
+          </p>
+          <a href="#deposit-amt" className="inline-block min-h-11 font-medium underline">
+            Go to deposit
+          </a>
+        </section>
+      )}
 
       {/* Deposit */}
       <section aria-labelledby="bond-deposit-h" className="rounded-xl border border-neutral-200 bg-white p-4 space-y-3">

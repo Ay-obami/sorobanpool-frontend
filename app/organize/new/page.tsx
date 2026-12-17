@@ -2,13 +2,14 @@
 import { UserText } from '@/components/ui/UserText';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { ShareButton } from '@/components/pool/ShareButton';
 import { api } from '@/lib/api';
 import { formatDateTime, fromWatDateTimeInput, toWatDateTimeInput } from '@/lib/format';
 import { useRequireAuth } from '@/lib/auth';
+import { clearDraft, readDraft, writeDraft } from '@/lib/organize-draft';
 import { runAction, type Prepared } from '@/lib/tx';
 import type { OfferView } from '@/lib/types';
 
@@ -24,20 +25,27 @@ export default function NewPool() {
   const { ask, dialog } = useConfirm();
   const offers = useQuery({ queryKey: ['offers'], queryFn: () => api<OfferView[]>('/offers', { auth: false }), enabled: ready });
   const profile = useQuery({ queryKey: ['me-profile'], queryFn: () => api<{ cluster: string | null }>('/me/profile'), enabled: ready });
-  const [step, setStep] = useState(1);
-  const [offerId, setOfferId] = useState('');
+  // Restore the saved draft once, on mount (#24).
+  const [draft] = useState(() => readDraft());
+  const [step, setStep] = useState(() => draft?.step ?? 1);
+  const [offerId, setOfferId] = useState(draft?.offerId ?? '');
   // Clock reads happen once, in lazy initialisers: reading Date.now() during render is impure.
   const [limits] = useState(() => ({ min: toWatDateTimeInput(new Date()), max: toWatDateTimeInput(new Date(Date.now() + 7 * 86400_000)) }));
-  const [deadline, setDeadline] = useState(() => toWatDateTimeInput(new Date(Date.now() + 3 * 86400_000)));
-  const [address, setAddress] = useState('');
-  const [contact, setContact] = useState('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [feePct, setFeePct] = useState('0');
-  const [clusterOnly, setClusterOnly] = useState(false);
+  const [deadline, setDeadline] = useState(() => draft?.deadline || toWatDateTimeInput(new Date(Date.now() + 3 * 86400_000)));
+  const [address, setAddress] = useState(draft?.address ?? '');
+  const [contact, setContact] = useState(draft?.contact ?? '');
+  const [from, setFrom] = useState(draft?.from ?? '');
+  const [to, setTo] = useState(draft?.to ?? '');
+  const [feePct, setFeePct] = useState(draft?.feePct ?? '0');
+  const [clusterOnly, setClusterOnly] = useState(draft?.clusterOnly ?? false);
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<{ slug: string; live: boolean } | null>(null);
   const [error, setError] = useState<unknown>(null);
+
+  // Save on every change so a reload keeps the answers (#24).
+  useEffect(() => {
+    writeDraft({ offerId, deadline, address, contact, from, to, feePct, clusterOnly, step });
+  }, [offerId, deadline, address, contact, from, to, feePct, clusterOnly, step]);
 
   if (!ready || offers.isLoading) return <p>{common('loading')}</p>;
   const offer = offers.data?.find((o) => o.id === offerId);
@@ -56,6 +64,7 @@ export default function NewPool() {
         slug = p.shareSlug;
         return p;
       }, ask);
+      clearDraft();
       setCreated({ slug, live: false });
       // The public page appears once the indexer has seen the pool (a few seconds).
       for (let i = 0; i < 30; i++) {

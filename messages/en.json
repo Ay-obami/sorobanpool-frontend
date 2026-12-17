@@ -290,6 +290,7 @@
       "unitsHeader": "Allocated",
       "statusHeader": "Status",
       "statusCollected": "Collected",
+      "awaitingMember": "Waiting for {name} to confirm in the app. Only the member can record this pickup.",
       "statusPending": "Awaiting pickup",
       "emptyList": "No members in this group buy.",
       "livePaused": "Live updates paused. Reconnecting…",
@@ -447,6 +448,84 @@
     "tierS2Explain": "This supplier has a strong track record with low disputes and high ratings.",
     "tierS3Label": "Premium supplier",
     "tierS3Explain": "This supplier has exceptional performance with minimal disputes and excellent ratings.",
+    "viewStatus": "View status",
+    "acceptWindowClosed": "The time to accept has passed. The group is being refunded.",
+    "waybillRequired": "Add a photo of the waybill to dispatch.",
+    "onboarding": {
+      "intro": "Tell us about your business and its directors. We verify every supplier before offers go live.",
+      "progress": "Application progress",
+      "stepOf": "Step {current} of {total}: {name}",
+      "steps": {
+        "business": "Business",
+        "directors": "Directors",
+        "review": "Review"
+      },
+      "next": "Next",
+      "back": "Back",
+      "submit": "Submit for review",
+      "submitting": "Submitting…",
+      "business": {
+        "heading": "Business details",
+        "name": "Business name",
+        "cac": "CAC registration number",
+        "address": "Business address",
+        "state": "State",
+        "lga": "LGA",
+        "categories": "What you sell (separate with commas)"
+      },
+      "directors": {
+        "heading": "Director details",
+        "intro": "Add every director or owner. We check them before offers go live.",
+        "director": "Director {n}",
+        "fullName": "Full name",
+        "role": "Role",
+        "roleDirector": "Director",
+        "roleOwner": "Owner",
+        "email": "Email",
+        "phone": "Phone number (for example 08012345678)",
+        "add": "Add another director",
+        "remove": "Remove director {n}"
+      },
+      "review": {
+        "heading": "Check your details",
+        "note": "You cannot publish offers until we approve your details."
+      },
+      "errors": {
+        "required": "Enter this.",
+        "tooShort": "This looks too short.",
+        "email": "Enter a valid email address.",
+        "phone": "Enter a Nigerian phone number, for example 08012345678."
+      }
+    },
+    "kyb": {
+      "title": "Verification status",
+      "timeline": "Progress",
+      "stages": {
+        "none": "Not started",
+        "submitted": "Submitted",
+        "under_review": "Under review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "descriptions": {
+        "none": "You have not applied yet.",
+        "submitted": "We received your details. A reviewer will pick them up soon.",
+        "under_review": "A reviewer is checking your details. This usually takes 2 to 5 business days.",
+        "approved": "You are verified. You can publish offers.",
+        "rejected": "We could not approve your details."
+      },
+      "submittedAt": "Submitted {date}",
+      "reviewedAt": "Decided {date}",
+      "reason": "Reason",
+      "startOnboarding": "Start your application",
+      "goOffers": "Go to offers",
+      "resubmit": "Update and resubmit"
+    },
+    "gate": {
+      "title": "Suppliers only",
+      "body": "This area is for supplier accounts. Finish your application and verification first.",
+      "cta": "Go to supplier setup"
+    },
     "applyIntro": "Tell us about your business. We verify every supplier before offers go live.",
     "business": "Business name",
     "cac": "CAC registration number",

@@ -290,6 +290,7 @@
       "unitsHeader": "Allocated",
       "statusHeader": "Status",
       "statusCollected": "Dem don collect",
+      "awaitingMember": "We dey wait for {name} to confirm for the app. Na only the member fit record this pickup.",
       "statusPending": "Dey wait pickup",
       "emptyList": "No member dey this group buy.",
       "livePaused": "Live update don pause. Dey reconnect…",
@@ -447,6 +448,84 @@
     "tierS2Explain": "This supplier get strong track record with small disputes and high ratings.",
     "tierS3Label": "Premium supplier",
     "tierS3Explain": "This supplier get exceptional performance with very small disputes and excellent ratings.",
+    "viewStatus": "See status",
+    "acceptWindowClosed": "Time to accept don pass. We dey refund the group.",
+    "waybillRequired": "Add photo of the waybill before you dispatch.",
+    "onboarding": {
+      "intro": "Tell us about your business and the directors. We dey check every supplier before offers go live.",
+      "progress": "How your application dey go",
+      "stepOf": "Step {current} of {total}: {name}",
+      "steps": {
+        "business": "Business",
+        "directors": "Directors",
+        "review": "Check am"
+      },
+      "next": "Next",
+      "back": "Go back",
+      "submit": "Send am for review",
+      "submitting": "Dey send…",
+      "business": {
+        "heading": "Business details",
+        "name": "Business name",
+        "cac": "CAC registration number",
+        "address": "Business address",
+        "state": "State",
+        "lga": "LGA",
+        "categories": "Wetin you dey sell (use comma separate am)"
+      },
+      "directors": {
+        "heading": "Director details",
+        "intro": "Add every director or owner. We go check dem before offers go live.",
+        "director": "Director {n}",
+        "fullName": "Full name",
+        "role": "Role",
+        "roleDirector": "Director",
+        "roleOwner": "Owner",
+        "email": "Email",
+        "phone": "Phone number (like 08012345678)",
+        "add": "Add another director",
+        "remove": "Comot director {n}"
+      },
+      "review": {
+        "heading": "Check your details",
+        "note": "You no fit publish offers until we approve your details."
+      },
+      "errors": {
+        "required": "Enter this one.",
+        "tooShort": "This one short too much.",
+        "email": "Enter correct email address.",
+        "phone": "Enter Nigerian phone number, like 08012345678."
+      }
+    },
+    "kyb": {
+      "title": "Verification status",
+      "timeline": "How e dey go",
+      "stages": {
+        "none": "Never start",
+        "submitted": "Don send",
+        "under_review": "Dem dey check am",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "descriptions": {
+        "none": "You never apply yet.",
+        "submitted": "We don receive your details. Reviewer go soon look am.",
+        "under_review": "Reviewer dey check your details. E dey usually take 2 to 5 working days.",
+        "approved": "We don verify you. You fit publish offers.",
+        "rejected": "We no fit approve your details."
+      },
+      "submittedAt": "Sent {date}",
+      "reviewedAt": "Decision for {date}",
+      "reason": "Reason",
+      "startOnboarding": "Start your application",
+      "goOffers": "Go to offers",
+      "resubmit": "Update am and send again"
+    },
+    "gate": {
+      "title": "Na suppliers only",
+      "body": "This place na for supplier accounts. Finish your application and verification first.",
+      "cta": "Go to supplier setup"
+    },
     "applyIntro": "Tell us about your business. We dey verify every supplier before offers go live.",
     "business": "Business name",
     "cac": "CAC registration number",

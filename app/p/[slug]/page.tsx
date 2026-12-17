@@ -6,6 +6,9 @@ import { PoolSummary } from '@/components/pool/PoolSummary';
 import { ShareButton } from '@/components/pool/ShareButton';
 import { APP_NAME } from '@/lib/config';
 import type { PoolView } from '@/lib/types';
+import { SITE_URL } from '@/lib/config';
+import { FLAGS } from '@/lib/flags';
+import { buildPoolJsonLd, serializeJsonLd } from '@/lib/structuredData';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
 
@@ -30,8 +33,12 @@ export default async function PublicPool({ params }: PageProps<'/p/[slug]'>) {
   const pool = await load(slug);
   if (!pool) notFound();
   const t = await getTranslations('pool');
+  const jsonLd = FLAGS.poolStructuredData ? buildPoolJsonLd(pool, SITE_URL || undefined) : null;
   return (
     <div className="space-y-4">
+      {jsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+      )}
       <PoolSummary pool={pool} />
       {pool.state === 'Open' && (
         <Link href={`/pools/${pool.id}`} className="flex min-h-12 items-center justify-center rounded-xl bg-emerald-800 px-4 text-lg font-bold text-white">{t('join')}</Link>

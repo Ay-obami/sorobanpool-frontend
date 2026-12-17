@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatNaira, formatUsdNumber } from '@/lib/format';
-import { validateOfferTiers } from '@/lib/offer-tiers';
+import { invalidTierIndexes, validateOfferTiers } from '@/lib/offer-tiers';
 import { useRouter } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
-import { createOffer } from '@/lib/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiError, createOffer } from '@/lib/api';
+import { fetchFxQuote, hasDiverged, nairaToUsd, FX_DIVERGENCE_LIMIT } from '@/lib/fx';
+import { UserText } from '@/components/ui/UserText';
 import { useRequireAuth } from '@/lib/auth';
 import { AreaPicker } from '@/components/forms/AreaPicker';
 import { SelectedArea } from '@/lib/areas';
@@ -43,9 +45,13 @@ function OfferPreviewCard({
   maxPerMember: number;
   leadTimeHours: number;
   validDays: number;
-  ngnPerUsd: number;
+  ngnPerUsd: number | null;
 }) {
   const t = useTranslations('supplier.offer');
+  const usd = (naira: number) => {
+    const v = nairaToUsd(naira, ngnPerUsd);
+    return v === null ? t('fxUnavailableShort') : formatUsdNumber(v, locale);
+  };
   const locale = useLocale();
 
   const lowestTier = tiers.length > 0 ? Math.min(...tiers.map((t) => t.priceNaira)) : 0;
@@ -76,16 +82,16 @@ function OfferPreviewCard({
       <div className="bg-indigo-600 px-6 py-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-100">{category}</p>
-            <h2 className="mt-1 text-xl font-bold text-white">{title || t('preview.untitled')}</h2>
-            {brand && <p className="mt-0.5 text-sm text-indigo-100">{brand}</p>}
+            <UserText as="p" value={category} className="text-xs font-semibold uppercase tracking-wide text-indigo-100" />
+            <h2 className="mt-1 text-xl font-bold text-white">{title ? <UserText value={title} /> : t('preview.untitled')}</h2>
+            {brand && <UserText as="p" value={brand} className="mt-0.5 text-sm text-indigo-100" />}
           </div>
           {lowestTier > 0 && (
             <div className="text-right">
               <p className="text-xs text-indigo-100">{t('preview.priceFrom')}</p>
               <p className="text-2xl font-bold text-white">{formatNaira(lowestTier, locale)}</p>
-              <p className="text-xs text-indigo-100">≈ {formatUsdNumber(lowestTier / ngnPerUsd, locale)} (estimated)</p>
-              <p className="text-xs text-indigo-100">/{unitLabel || t('preview.unit')}</p>
+              <p className="text-xs text-indigo-100">≈ {usd(lowestTier)} (estimated)</p>
+              <p className="text-xs text-indigo-100">/{unitLabel ? <UserText value={unitLabel} /> : t('preview.unit')}</p>
             </div>
           )}
         </div>
@@ -93,7 +99,7 @@ function OfferPreviewCard({
 
       <div className="px-6 py-5 space-y-5">
         {description && (
-          <p className="text-sm text-gray-700 dark:text-gray-300">{description}</p>
+          <UserText as="p" value={description} className="whitespace-pre-line text-sm text-gray-700 dark:text-gray-300" />
         )}
 
         {tiers.length > 0 && (
@@ -120,7 +126,7 @@ function OfferPreviewCard({
                         {tier.minUnits}+
                       </td>
                       <td className="px-4 py-2 text-right font-semibold text-gray-900 dark:text-gray-100">
-                        <>{formatNaira(tier.priceNaira, locale)}<span className="block text-xs font-normal text-gray-500">≈ {formatUsdNumber(tier.priceNaira / ngnPerUsd, locale)}</span></>
+                        <>{formatNaira(tier.priceNaira, locale)}<span className="block text-xs font-normal text-gray-500">≈ {usd(tier.priceNaira)}</span></>
                       </td>
                     </tr>
                   ))}
@@ -198,8 +204,20 @@ export default function NewOfferPage() {
   const [validDays, setValidDays] = useState(7);
   const [tiers, setTiers] = useState<TierRow[]>([{ minUnits: 1, priceNaira: 0 }]);
   const [deliveryAreas, setDeliveryAreas] = useState<SelectedArea[]>([]);
-  const ngnPerUsd = Number(process.env.NEXT_PUBLIC_NGN_PER_USD ?? 1500);
+  const locale = useLocale();
+  // The live rate members see. Prices are shown in dollars, so the editor never falls back to a guessed rate.
+  const fx = useQuery({ queryKey: ['fx-quote'], queryFn: fetchFxQuote, refetchInterval: 60_000, staleTime: 30_000, enabled: ready });
+  const ngnPerUsd = fx.data?.ngnPerUsd ?? null;
+  // The rate the supplier last accepted. Publishing is blocked when the live rate moves too far from it.
+  const [acceptedRate, setAcceptedRate] = useState<number | null>(null);
+  if (acceptedRate === null && ngnPerUsd !== null) setAcceptedRate(ngnPerUsd);
+  const diverged = hasDiverged(acceptedRate, ngnPerUsd);
   const tierValidation = validateOfferTiers(tiers);
+  const badTiers = invalidTierIndexes(tiers);
+  const usdText = (naira: number) => {
+    const v = nairaToUsd(naira, ngnPerUsd);
+    return v === null ? null : formatUsdNumber(v, locale);
+  };
 
   if (!ready) return null;
 
@@ -224,6 +242,18 @@ export default function NewOfferPage() {
       setSubmitting(false);
       return;
     }
+    // Re-check the rate at the moment of publishing, not only on the last poll.
+    const latest = (await fx.refetch()).data?.ngnPerUsd ?? null;
+    if (latest === null) {
+      setError(t('fxUnavailable'));
+      setSubmitting(false);
+      return;
+    }
+    if (hasDiverged(acceptedRate, latest)) {
+      setError(t('fxBlockedPublish'));
+      setSubmitting(false);
+      return;
+    }
     try {
       await createOffer({
         title,
@@ -241,7 +271,8 @@ export default function NewOfferPage() {
       await queryClient.invalidateQueries({ queryKey: ['supplier-offers'] });
       router.push('/supplier');
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('submitError'));
+      // The server also refuses to publish when its own rate check fails.
+      setError(err instanceof ApiError && /FX|RATE|DIVERG/i.test(err.code) ? t('fxBlockedPublish') : err instanceof Error ? err.message : t('submitError'));
     } finally {
       setSubmitting(false);
     }
@@ -350,6 +381,7 @@ export default function NewOfferPage() {
                     type="number"
                     min={1}
                     value={tier.minUnits}
+                    aria-invalid={badTiers.has(idx) || undefined}
                     onChange={(e) => updateTier(idx, 'minUnits', Number(e.target.value))}
                     className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
                   />
@@ -360,9 +392,13 @@ export default function NewOfferPage() {
                     type="number"
                     min={0}
                     value={tier.priceNaira}
+                    aria-invalid={badTiers.has(idx) || undefined}
                     onChange={(e) => updateTier(idx, 'priceNaira', Number(e.target.value))}
                     className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
                   />
+                  <p className="mt-1 text-xs text-gray-600 dark:text-gray-400" data-testid={`tier-usd-${idx}`} aria-live="polite">
+                    {tier.priceNaira > 0 ? (usdText(tier.priceNaira) ? t('tierUsd', { usd: usdText(tier.priceNaira) ?? '' }) : t('fxUnavailableShort')) : '\u00a0'}
+                  </p>
                 </div>
                 {tiers.length > 1 && (
                   <button type="button" onClick={() => removeTier(idx)} className="text-red-700 text-sm pb-2">
@@ -371,6 +407,15 @@ export default function NewOfferPage() {
                 )}
               </div>
             ))}
+            <p className="text-xs text-gray-600 dark:text-gray-400" data-testid="fx-rate-line">
+              {fx.isLoading ? t('fxLoading') : ngnPerUsd === null ? t('fxUnavailable') : t('fxRateLine', { rate: formatNaira(ngnPerUsd, locale) })}
+            </p>
+            {diverged && ngnPerUsd !== null && acceptedRate !== null && (
+              <div role="alert" className="space-y-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+                <p>{t('fxDiverged', { shown: formatNaira(acceptedRate, locale), now: formatNaira(ngnPerUsd, locale), pct: Math.round(FX_DIVERGENCE_LIMIT * 100) })}</p>
+                <button type="button" onClick={() => setAcceptedRate(ngnPerUsd)} className="min-h-12 rounded-md border border-amber-800 px-3 font-medium">{t('fxAccept')}</button>
+              </div>
+            )}
             {!tierValidation.valid && <div role="alert" className="space-y-1 rounded-md bg-red-50 p-3 text-sm text-red-700">{tierValidation.errors.map((message) => <p key={message}>{message}</p>)}</div>}
             <button
               type="button"
@@ -433,7 +478,7 @@ export default function NewOfferPage() {
             </div>
           </fieldset>
 
-          {error && <p className="text-sm text-red-700 dark:text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
 
           <div className="flex gap-3">
             <button
@@ -445,7 +490,7 @@ export default function NewOfferPage() {
             </button>
             <button
               type="submit"
-              disabled={submitting || !tierValidation.valid}
+              disabled={submitting || !tierValidation.valid || ngnPerUsd === null || diverged}
               className="rounded-md bg-indigo-600 px-6 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               {submitting ? t('publishing') : t('publishButton')}

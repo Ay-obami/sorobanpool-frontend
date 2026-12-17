@@ -61,3 +61,7 @@ The margin is thin: the Stellar SDK is lazy-loaded at signing time and must stay
 - Accessible with aria-busy and sr-only loading messages
 - No layout shift when data arrives
 - Pure CSS animation (no JavaScript overhead)
+
+## Trader route budgets in CI
+
+`scripts/lighthouse-budget.mjs` runs in CI after the build against `/`, `/explore`, `/offline` and `/onboarding`. It fails when median JavaScript transferred (gzip as served) is over the route's budget: 170 KB, except `/onboarding` at 400 KB because it carries the passkey and Stellar libraries. It also gates Lighthouse performance score and Largest Contentful Paint (LCP) on an explicit throttled profile (`THROTTLED_MOBILE`: 4x CPU slowdown, 150 ms round trip, 1.6 Mbps down, simulated). Each route runs three times and the median is judged. Run it locally with `pnpm build && pnpm exec next start -p 3010`, then `node scripts/lighthouse-budget.mjs http://localhost:3010`.

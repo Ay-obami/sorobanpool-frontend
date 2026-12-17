@@ -1,9 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-vi.mock('@/lib/api', () => ({ createOffer: vi.fn() }));
+vi.mock('@/lib/api', () => ({ createOffer: vi.fn(), ApiError: class ApiError extends Error {} }));
+const fxQuote = vi.hoisted(() => ({ rate: 1500 as number | null }));
+vi.mock('@/lib/fx', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/fx')>('@/lib/fx');
+  return { ...actual, fetchFxQuote: vi.fn(async () => { if (fxQuote.rate === null) throw new Error('down'); return { ngnPerUsd: fxQuote.rate, sources: 2, at: '2026-11-08T12:00:00.000Z', ttlSeconds: 60 }; }) };
+});
 vi.mock('@/lib/auth', () => ({ useRequireAuth: vi.fn(() => ({ ready: true })) }));
 vi.mock('next/navigation', () => ({ useRouter: vi.fn(() => ({ push: vi.fn() })) }));
 
@@ -34,6 +39,14 @@ const messages = {
       publishButton: 'Publish',
       publishing: 'Publishing…',
       submitError: 'Failed to publish',
+      tierUsd: '≈ {usd} per unit',
+      fxLoading: 'Loading the dollar rate…',
+      fxUnavailable: 'The dollar rate is unavailable.',
+      fxUnavailableShort: 'Rate unavailable',
+      fxRateLine: 'Rate: {rate} per $1',
+      fxDiverged: 'Rate moved from {shown} to {now} (more than {pct}%).',
+      fxAccept: 'Use the new rate',
+      fxBlockedPublish: 'Publishing is blocked: the rate moved too far.',
       preview: {
         untitled: 'Untitled offer',
         priceFrom: 'from',
@@ -82,7 +95,7 @@ async function importPage() {
 }
 
 describe('NewOfferPage tabs', () => {
-  beforeEach(() => { vi.resetModules(); });
+  beforeEach(() => { vi.resetModules(); fxQuote.rate = 1500; });
 
   it('shows form tab by default', async () => {
     const Page = await importPage();
@@ -125,5 +138,34 @@ describe('NewOfferPage tabs', () => {
     render(<Page />, { wrapper });
     fireEvent.click(screen.getAllByText('Preview')[0]);
     expect(screen.getByText(/SorobanPool escrow/)).toBeInTheDocument();
+  });
+
+  it('shows a live dollar amount under each tier price from the rate endpoint', async () => {
+    const Page = await importPage();
+    render(<Page />, { wrapper });
+    await waitFor(() => expect(screen.getByTestId('fx-rate-line')).toHaveTextContent('₦1,500'));
+    fireEvent.change(screen.getAllByLabelText('Price (₦)')[0], { target: { value: '3000' } });
+    expect(screen.getByTestId('tier-usd-0')).toHaveTextContent('≈ $2.00 per unit');
+  });
+
+  it('marks a misordered tier invalid and blocks publishing', async () => {
+    const Page = await importPage();
+    render(<Page />, { wrapper });
+    await waitFor(() => expect(screen.getByTestId('fx-rate-line')).toHaveTextContent('₦1,500'));
+    fireEvent.change(screen.getAllByLabelText('Price (₦)')[0], { target: { value: '1500' } });
+    fireEvent.click(screen.getByText('Add tier'));
+    fireEvent.change(screen.getAllByLabelText('Min Units')[1], { target: { value: '10' } });
+    fireEvent.change(screen.getAllByLabelText('Price (₦)')[1], { target: { value: '1600' } });
+    expect(screen.getByText('Higher-volume tiers cannot cost more per unit.')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Price (₦)')[1]).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  });
+
+  it('blocks publishing and says why when the rate is unavailable', async () => {
+    fxQuote.rate = null;
+    const Page = await importPage();
+    render(<Page />, { wrapper });
+    await waitFor(() => expect(screen.getByTestId('fx-rate-line')).toHaveTextContent('The dollar rate is unavailable.'));
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
   });
 });

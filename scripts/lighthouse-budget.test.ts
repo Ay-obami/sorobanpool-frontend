@@ -5,6 +5,8 @@ import {
   formatSummary,
   parseBudgets,
   parseConfig,
+  THROTTLED_MOBILE,
+  TRADER_ROUTES,
 } from './lighthouse-budget.mjs';
 
 describe('calculateMedian', () => {
@@ -102,9 +104,15 @@ describe('parseBudgets', () => {
     expect(base).toBe('http://localhost:3000');
     expect(budgets).toEqual([
       { path: '/', maxKb: 170 },
-      { path: '/admin', maxKb: 250 },
-      { path: '/arbiter', maxKb: 250 },
+      { path: '/explore', maxKb: 170 },
+      { path: '/offline', maxKb: 170 },
+      { path: '/onboarding', maxKb: 400 },
     ]);
+  });
+
+  it('holds every trader route except onboarding to 170 KB', () => {
+    const { budgets } = parseBudgets(['http://localhost:3000', ...TRADER_ROUTES]);
+    expect(budgets.filter((b) => b.path !== '/onboarding').every((b) => b.maxKb <= 170)).toBe(true);
   });
 
   it('parses custom base URL and multiple budgets', () => {
@@ -272,5 +280,14 @@ describe('formatSummary', () => {
     expect(summary).toContain('Run #3: JS 161 KB | Perf 0.94 | LCP 1.90s');
     expect(summary).toContain('Median & Evaluation:');
     expect(summary).toContain('SOME ROUTES FAILED');
+  });
+});
+
+describe('THROTTLED_MOBILE', () => {
+  it('is an explicit slow-4G, 4x CPU slowdown mobile profile', () => {
+    expect(THROTTLED_MOBILE.formFactor).toBe('mobile');
+    expect(THROTTLED_MOBILE.throttlingMethod).toBe('simulate');
+    expect(THROTTLED_MOBILE.throttling).toMatchObject({ rttMs: 150, cpuSlowdownMultiplier: 4 });
+    expect(THROTTLED_MOBILE.throttling.throughputKbps).toBeLessThan(2000);
   });
 });

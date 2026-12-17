@@ -1,10 +1,29 @@
 // Usage: node scripts/lighthouse-budget.mjs <baseUrl> <path:maxJsKb>...   e.g. / :170 /onboarding:400
+// With no budgets given it checks the trader routes in TRADER_ROUTES on the throttled mobile profile in THROTTLED_MOBILE.
 // Measures JavaScript transfer size, Lighthouse Performance score, and Largest Contentful Paint (LCP)
 // across multiple runs (default: 3) and gates on the median values with configurable tolerances.
 import { launch } from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+/**
+ * Trader routes and their JavaScript budgets in KB (gzip as served). Members browse on slow networks with low-end phones,
+ * so a regression on these pages fails CI. `/onboarding` carries the passkey and Stellar libraries and keeps its own
+ * larger limit; see docs/decisions/0002-pwa-and-performance-budget.md.
+ */
+export const TRADER_ROUTES = ['/:170', '/explore:170', '/offline:170', '/onboarding:400'];
+
+/**
+ * The throttled profile every run uses, written out so the numbers do not depend on the installed Lighthouse default:
+ * a mid-range phone (4x CPU slowdown) on slow 4G (150 ms round trip, 1.6 Mbps down, 750 Kbps up), simulated.
+ */
+export const THROTTLED_MOBILE = {
+  formFactor: 'mobile',
+  screenEmulation: { mobile: true, width: 360, height: 640, deviceScaleFactor: 2, disabled: false },
+  throttlingMethod: 'simulate',
+  throttling: { rttMs: 150, throughputKbps: 1638.4, requestLatencyMs: 562.5, downloadThroughputKbps: 1474.56, uploadThroughputKbps: 675, cpuSlowdownMultiplier: 4 },
+};
 
 /**
  * Calculates the median value of a non-empty array of numbers.
@@ -73,7 +92,7 @@ export function parseConfig(env = process.env) {
  */
 export function parseBudgets(args = process.argv.slice(2)) {
   const [base = 'http://localhost:3000', ...rest] = args;
-  const budgetList = rest.length ? rest : ['/:170', '/admin:250', '/arbiter:250'];
+  const budgetList = rest.length ? rest : TRADER_ROUTES;
   const budgets = budgetList.map((a) => {
     const i = a.lastIndexOf(':');
     if (i === -1) {
@@ -194,6 +213,7 @@ async function runSingleLighthouse(url, port, maxRetries = 1) {
         output: 'json',
         onlyCategories: ['performance'],
         logLevel: 'error',
+        ...THROTTLED_MOBILE,
       });
       const lhr = r.lhr;
       const score = lhr.categories?.performance?.score;

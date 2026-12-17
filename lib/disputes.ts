@@ -45,11 +45,17 @@ export type QueueSort = 'sla' | 'value';
 /** The decision time has passed: msToSla is missing or not positive. */
 export const slaBreached = (d: Pick<DisputeView, 'msToSla'>): boolean => (d.msToSla ?? 0) <= 0;
 
+/** When a dispute must be decided, in epoch ms. Uses the fixed deadline, and falls back to the time left when only that is known. */
+export function deadlineMs(d: Pick<DisputeView, 'slaDueAt' | 'msToSla'>, now: number): number {
+  const due = d.slaDueAt ? Date.parse(d.slaDueAt) : Number.NaN;
+  return Number.isFinite(due) ? due : now + (d.msToSla ?? 0);
+}
+
 /**
- * Keep only the chosen reason (empty means all), then sort. `sla` puts the least time left first (breached first);
- * `value` puts the largest claim first.
+ * Keep only the chosen reason (empty means all), then sort. `sla` puts the nearest response deadline first (passed
+ * deadlines first); `value` puts the largest claim first. Sorting never changes the list passed in.
  */
-export function sortAndFilterQueue(items: readonly DisputeView[], o: { sort: QueueSort; reason?: string }): DisputeView[] {
+export function sortAndFilterQueue(items: readonly DisputeView[], o: { sort: QueueSort; reason?: string }, now = Date.now()): DisputeView[] {
   const rows = items.filter((d) => !o.reason || d.reasonCode === o.reason);
   if (o.sort === 'value') {
     return rows.sort((a, b) => {
@@ -58,7 +64,36 @@ export function sortAndFilterQueue(items: readonly DisputeView[], o: { sort: Que
       return va === vb ? 0 : va < vb ? 1 : -1;
     });
   }
-  return rows.sort((a, b) => (a.msToSla ?? 0) - (b.msToSla ?? 0));
+  return rows.sort((a, b) => deadlineMs(a, now) - deadlineMs(b, now) || a.id.localeCompare(b.id));
+}
+
+/** Terms of the group buy the dispute is about. */
+export interface CaseTerms {
+  title: string;
+  supplier?: string;
+  totalUnits?: number;
+  finalUnitPrice?: string | null;
+  deliveryTerms?: string;
+}
+
+/** One thing that happened in the case, with a ready-to-show label. */
+export interface CaseEvent {
+  id: string;
+  at: string;
+  label: string;
+}
+
+/** What one party wrote about the dispute. */
+export interface CaseStatement {
+  id: string;
+  party: 'opener' | 'supplier' | 'organizer';
+  at: string;
+  text: string;
+}
+
+/** Oldest first. Events with the same time keep a stable order by id. */
+export function caseTimeline(events: readonly CaseEvent[]): CaseEvent[] {
+  return [...events].sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || a.id.localeCompare(b.id));
 }
 
 /** One item of dispute evidence. `party` says whose submission it is (opener, supplier or organizer). */

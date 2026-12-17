@@ -50,7 +50,8 @@ const messages = {
     waybillRetake: 'Retake',
     waybillPreviewAlt: 'Waybill preview',
     dispatchWithWaybill: 'Dispatch with waybill',
-    dispatchSkipWaybill: 'Skip & dispatch',
+    waybillRequired: 'Add a photo of the waybill to dispatch.',
+    acceptWindowClosed: 'The time to accept has passed.',
     cancel: 'Cancel',
     accept: 'Accept',
     reject: 'Reject',
@@ -91,12 +92,15 @@ describe('PoolRow waybill capture (#127)', () => {
     expect(screen.getByTestId('waybill-capture')).toBeTruthy();
   });
 
-  it('dispatches without waybill when skip chosen', async () => {
+  it('offers no way to dispatch without a waybill photo', async () => {
     wrap();
     await waitFor(() => screen.getByText('Dispatch'));
     fireEvent.click(screen.getByText('Dispatch'));
-    fireEvent.click(screen.getByTestId('dispatch-skip-waybill'));
-    await waitFor(() => expect(runAction).toHaveBeenCalled());
+    expect(screen.queryByTestId('dispatch-skip-waybill')).toBeNull();
+    expect(screen.getByTestId('waybill-required')).toBeTruthy();
+    expect(screen.getByTestId('dispatch-with-waybill')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('dispatch-with-waybill'));
+    expect(runAction).not.toHaveBeenCalled();
     expect(uploadEvidence).not.toHaveBeenCalled();
   });
 
@@ -112,5 +116,35 @@ describe('PoolRow waybill capture (#127)', () => {
     fireEvent.click(screen.getByTestId('dispatch-with-waybill'));
     await waitFor(() => expect(uploadEvidence).toHaveBeenCalledWith('WAYBILL', 'pool-1', file));
     expect(runAction).toHaveBeenCalled();
+  });
+
+  it('blocks accept and reject once the accept window has passed', async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    vi.mocked(api).mockResolvedValue({ id: 'pool-1', state: 'Filled', totalUnits: 50, filledAt: new Date(Date.now() - 25 * 3_600_000).toISOString() });
+    render(
+      <QueryClientProvider client={qc}>
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <ul><PoolRow card={{ ...baseCard, state: 'Filled' }} /></ul>
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(screen.getByText('The time to accept has passed.')).toBeTruthy());
+    expect(screen.getByText('Accept')).toBeDisabled();
+    expect(screen.getByText('Reject')).toBeDisabled();
+  });
+
+  it('lets a supplier accept while the window is open', async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    vi.mocked(api).mockResolvedValue({ id: 'pool-1', state: 'Filled', totalUnits: 50, filledAt: new Date().toISOString() });
+    render(
+      <QueryClientProvider client={qc}>
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <ul><PoolRow card={{ ...baseCard, state: 'Filled' }} /></ul>
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(screen.getByText('Accept')).not.toBeDisabled());
+    fireEvent.click(screen.getByText('Accept'));
+    await waitFor(() => expect(runAction).toHaveBeenCalled());
   });
 });

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { ActivateRole } from '@/components/ActivateRole';
+import { OnboardingWizard } from '@/components/supplier/OnboardingWizard';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { Countdown } from '@/components/pool/Countdown';
@@ -12,44 +13,10 @@ import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { formatNaira, formatUsdc, stroopsToNairaCeil } from '@/lib/format';
 import { useSession } from '@/lib/store';
+import { useNow } from '@/lib/useNow';
 import { runAction, type Prepared } from '@/lib/tx';
 import { uploadEvidence } from '@/lib/upload';
 import type { PoolCard, PoolView, SupplierProfile } from '@/lib/types';
-
-const input = 'h-12 w-full rounded-lg border border-neutral-500 px-3 text-lg';
-
-function ApplyForm({ onDone }: { onDone: () => void }) {
-  const t = useTranslations('supplier');
-  const [f, setF] = useState({ businessName: '', cacNumber: '', address: '', state: 'FCT', lga: '', categories: '' });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
-  async function submit() {
-    setBusy(true);
-    setError(null);
-    try {
-      await api('/suppliers/apply', { body: { ...f, categories: f.categories.split(',').map((c) => c.trim()).filter(Boolean), deliveryAreas: [{ state: f.state }] } });
-      onDone();
-    } catch (e) {
-      setError(e);
-    } finally {
-      setBusy(false);
-    }
-  }
-  const ok = f.businessName.length > 1 && f.cacNumber.length > 4 && f.address.length > 4 && f.lga.length > 1 && f.categories.length > 1;
-  return (
-    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-      <p className="text-neutral-700">{t('applyIntro')}</p>
-      <label htmlFor="biz" className="block font-medium">{t('business')}</label><input id="biz" value={f.businessName} onChange={set('businessName')} className={input} />
-      <label htmlFor="cac" className="block font-medium">{t('cac')}</label><input id="cac" value={f.cacNumber} onChange={set('cacNumber')} className={input} />
-      <label htmlFor="addr" className="block font-medium">{t('address')}</label><input id="addr" value={f.address} onChange={set('address')} className={input} />
-      <div className="flex gap-3"><div className="flex-1"><label htmlFor="st" className="block text-sm font-medium">{t('state')}</label><input id="st" value={f.state} onChange={set('state')} className={input} /></div><div className="flex-1"><label htmlFor="lg" className="block text-sm font-medium">{t('lga')}</label><input id="lg" value={f.lga} onChange={set('lga')} className={input} /></div></div>
-      <label htmlFor="cat" className="block font-medium">{t('categories')}</label><input id="cat" value={f.categories} onChange={set('categories')} className={input} />
-      <button disabled={busy || !ok} className="min-h-12 w-full rounded-xl bg-emerald-800 text-lg font-bold text-white disabled:opacity-60">{t('apply')}</button>
-      {error !== null && <ErrorExplainer error={error} />}
-    </form>
-  );
-}
 
 /** A group buy waiting on this supplier: accept or decline within the window, then mark dispatched. */
 export function PoolRow({ card }: { card: PoolCard }) {
@@ -57,6 +24,7 @@ export function PoolRow({ card }: { card: PoolCard }) {
   const locale = useLocale();
   const qc = useQueryClient();
   const { ask, dialog } = useConfirm();
+  const now = useNow(30_000);
   const view = useQuery({ queryKey: ['pool', card.id], queryFn: () => api<PoolView>(`/pools/${card.id}`), refetchInterval: 8_000 });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -82,16 +50,14 @@ export function PoolRow({ card }: { card: PoolCard }) {
     }
   }
 
-  async function dispatchPool(withWaybill: boolean) {
+  /** Dispatch needs a photo of the waybill as proof. */
+  async function dispatchPool() {
     setBusy(true);
     setError(null);
     try {
-      let waybillHash: string | undefined;
-      if (withWaybill && waybillFile) {
-        const { sha256 } = await uploadEvidence('WAYBILL', card.id, waybillFile);
-        waybillHash = sha256;
-      }
-      await runAction(() => api<Prepared>(`/pools/${card.id}/dispatch/prepare`, { body: waybillHash ? { waybillHash } : {} }), ask);
+      if (!waybillFile) return;
+      const { sha256: waybillHash } = await uploadEvidence('WAYBILL', card.id, waybillFile);
+      await runAction(() => api<Prepared>(`/pools/${card.id}/dispatch/prepare`, { body: { waybillHash } }), ask);
       await qc.invalidateQueries({ queryKey: ['pool', card.id] });
       await qc.invalidateQueries({ queryKey: ['pools', 'mine'] });
       setShowWaybill(false);
@@ -118,6 +84,8 @@ export function PoolRow({ card }: { card: PoolCard }) {
   const btn = 'min-h-12 flex-1 rounded-xl font-bold disabled:opacity-60';
   // Accept window: use API-supplied value or fall back to 24 h (#128)
   const acceptWindowHours = p?.acceptWindowHours ?? 24;
+  const acceptDeadline = p?.filledAt ? new Date(p.filledAt).getTime() + acceptWindowHours * 3_600_000 : null;
+  const acceptClosed = acceptDeadline !== null && now >= acceptDeadline;
 
   return (
     <li className="space-y-2 rounded-xl border border-neutral-200 bg-white p-4" data-testid="supplier-pool">
@@ -137,9 +105,10 @@ export function PoolRow({ card }: { card: PoolCard }) {
             </p>
           )}
           {payout && <p className="text-sm font-medium">{t('payout', { amount: payout })}</p>}
+          {acceptClosed && <p role="status" className="rounded-lg bg-amber-50 p-2 text-sm">{t('acceptWindowClosed')}</p>}
           <div className="flex gap-2">
-            <button disabled={busy} onClick={() => void act('accept')} className={`${btn} bg-emerald-800 text-white`}>{t('accept')}</button>
-            <button disabled={busy} onClick={() => void act('reject')} className={`${btn} border border-neutral-500`}>{t('reject')}</button>
+            <button disabled={busy || acceptClosed} onClick={() => void act('accept')} className={`${btn} bg-emerald-800 text-white`}>{t('accept')}</button>
+            <button disabled={busy || acceptClosed} onClick={() => void act('reject')} className={`${btn} border border-neutral-500`}>{t('reject')}</button>
           </div>
         </>
       )}
@@ -157,22 +126,15 @@ export function PoolRow({ card }: { card: PoolCard }) {
           <button type="button" onClick={() => fileInputRef.current?.click()} className="min-h-12 w-full rounded-lg border-2 border-emerald-800 text-sm font-semibold text-emerald-900">
             {waybillFile ? t('waybillRetake') : t('waybillCapture')}
           </button>
+          {!waybillFile && <p className="text-xs text-neutral-700" data-testid="waybill-required">{t('waybillRequired')}</p>}
           <div className="flex gap-2">
             <button
               disabled={busy || !waybillFile}
-              onClick={() => void dispatchPool(true)}
-              className={`${btn} bg-emerald-800 text-white`}
+              onClick={() => void dispatchPool()}
+              className={`${btn} w-full bg-emerald-800 text-white`}
               data-testid="dispatch-with-waybill"
             >
               {t('dispatchWithWaybill')}
-            </button>
-            <button
-              disabled={busy}
-              onClick={() => void dispatchPool(false)}
-              className={`${btn} border border-neutral-500 text-sm`}
-              data-testid="dispatch-skip-waybill"
-            >
-              {t('dispatchSkipWaybill')}
             </button>
           </div>
           <button type="button" onClick={() => { setShowWaybill(false); setWaybillFile(null); setWaybillPreview(null); }} className="min-h-12 w-full text-sm text-neutral-600 hover:text-neutral-700">
@@ -218,11 +180,11 @@ export default function Supplier() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
-      {!status && <ApplyForm onDone={() => void qc.invalidateQueries({ queryKey: ['supplier'] })} />}
+      {!status && <OnboardingWizard onDone={() => void qc.invalidateQueries({ queryKey: ['supplier'] })} />}
       {/* Registering on-chain comes first: the attestor can only verify a supplier that exists in the registry. */}
       {(status === 'PENDING' || status === 'APPROVED') && <ActivateRole role="Supplier" ns="supplier" />}
-      {status === 'PENDING' && <p role="status" className="rounded-xl bg-amber-50 p-4">{t('pending')}</p>}
-      {status === 'REJECTED' && <p role="status" className="rounded-xl bg-red-50 p-4">{t('rejected')}</p>}
+      {status === 'PENDING' && <p role="status" className="rounded-xl bg-amber-50 p-4">{t('pending')} <Link href="/supplier/kyb" className="font-semibold underline">{t('viewStatus')}</Link></p>}
+      {status === 'REJECTED' && <p role="status" className="rounded-xl bg-red-50 p-4">{t('rejected')} <Link href="/supplier/kyb" className="font-semibold underline">{t('viewStatus')}</Link></p>}
       {status === 'APPROVED' && (
         <>
           <div className="grid gap-3 sm:grid-cols-2"><Link href="/supplier/offers" className="flex min-h-12 items-center justify-center rounded-xl border border-emerald-800 px-4 font-bold text-emerald-900">Manage offers</Link><Link href="/supplier/offers/new" className="flex min-h-12 items-center justify-center rounded-xl bg-emerald-800 px-4 font-bold text-white">{t('newOffer')}</Link></div>

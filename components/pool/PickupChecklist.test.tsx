@@ -77,6 +77,26 @@ describe('PickupChecklist (#112)', () => {
     expect(screen.getByText('Awaiting pickup')).toBeInTheDocument();
   });
 
+  it('blocks the organizer: a pending member stays pending until the member confirms in the app', () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    renderIntl(<PickupChecklist poolId="pool-1" initialMembers={mockMembers} totalExpectedUnits={13} />);
+
+    // The pending member says who has to act, and the collected one does not
+    expect(screen.getAllByText(/to confirm in the app/)).toHaveLength(1);
+    expect(screen.getByText(/Waiting for Babajide to confirm in the app/)).toBeInTheDocument();
+
+    // Every way an organizer might try to record it does nothing
+    const pending = screen.getByText('Babajide').closest('tr')!;
+    fireEvent.click(pending);
+    fireEvent.doubleClick(pending);
+    fireEvent.keyDown(pending, { key: 'Enter' });
+    fireEvent.keyDown(pending, { key: ' ' });
+    expect(screen.getByText('Awaiting pickup')).toBeInTheDocument();
+    expect(screen.getByText('1 of 2 collected (8 of 13 units)')).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
   it('updates member status when a live stream event arrives', () => {
     let fakeSource!: FakeSource;
     renderIntl(

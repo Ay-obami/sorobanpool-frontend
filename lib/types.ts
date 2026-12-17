@@ -98,6 +98,13 @@ export interface DisputeView {
 export interface SupplierProfile {
   businessName: string;
   kybStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  /** When the application was sent. */
+  submittedAt?: string;
+  /** Set once a reviewer has opened the application (a pending application is then "under review"). */
+  reviewStartedAt?: string;
+  /** When the decision was made. */
+  reviewedAt?: string;
+  rejectionReason?: string;
 }
 
 export interface RiskOverview {

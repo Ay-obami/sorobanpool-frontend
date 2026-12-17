@@ -304,6 +304,9 @@ export function PickupChecklist({
                           {statusLabel}
                         </span>
                       </div>
+                      {!isCollected && (
+                        <p className="mt-1 text-xs text-neutral-700">{t('awaitingMember', { name: displayName })}</p>
+                      )}
                     </td>
                   </tr>
                 );

@@ -168,6 +168,18 @@ The page is light only (`color-scheme: light`, light `--background`). The suppli
 `dark:` variants that pair dark text and dark panels with each other, and they are only checked here
 for the light theme. Do not add `dark:` text colours without a matching `dark:` background.
 
+## Images
+
+Every `<img>` and every `next/image` `<Image>` needs an `alt` prop. The `jsx-a11y/alt-text` rule is an error in
+[`eslint.config.mjs`](../eslint.config.mjs), so `pnpm lint` fails when an image has no `alt`.
+
+- Meaningful image: `alt` says what the image shows, for example `alt={`Preview of ${item.name}`}`.
+- Decorative image: `alt=""`. Use this when the text next to the image already gives the same information, such
+  as a thumbnail beside its title. Screen readers skip the image.
+- A fallback built in code, such as `alt || 'Product image'`, is a meaningful alt.
+
+The rule checks that the attribute is present, not that its text is useful. Review the text in code review.
+
 ## Tests
 
 | Test | What it covers | Run |

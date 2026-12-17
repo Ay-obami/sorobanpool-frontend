@@ -55,7 +55,7 @@ export default function Users() {
       <input id="user-q" value={q} onChange={(e) => setQ(e.target.value)} className="h-12 w-full rounded-lg border border-neutral-500 px-3 text-lg" />
       {list.error && <ErrorExplainer error={list.error} />}
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+      <div role="region" aria-label="Users list" tabIndex={0} className="overflow-x-auto rounded-xl border border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Users list</caption>
           <thead className="border-b border-neutral-200 bg-neutral-50">

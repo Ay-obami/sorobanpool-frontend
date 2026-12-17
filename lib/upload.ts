@@ -160,6 +160,49 @@ export function applyOrientationTransform(
  * - Throws an error on decode failure (never silently uploads huge uncompressed files).
  * - Honors AbortSignal between processing steps.
  */
+/**
+ * Runs decode and resize in a Web Worker so the main thread stays responsive.
+ * Resolves to null when workers or OffscreenCanvas are unavailable or the worker fails,
+ * so the caller falls back to the main-thread path. Rejects with AbortError when cancelled
+ * (the worker is terminated).
+ */
+export function compressImageInWorker(
+  file: File,
+  opts: { maxDimension: number; quality: number; outputType: string },
+  signal?: AbortSignal,
+): Promise<Blob | null> {
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') {
+    return Promise.resolve(null);
+  }
+  return new Promise((resolve, reject) => {
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL('./compress.worker.ts', import.meta.url));
+    } catch {
+      resolve(null);
+      return;
+    }
+    const cleanup = () => {
+      worker.terminate();
+      signal?.removeEventListener('abort', onAbort);
+    };
+    const onAbort = () => {
+      cleanup();
+      reject(new DOMException('Compression aborted', 'AbortError'));
+    };
+    worker.onmessage = (e: MessageEvent<{ blob?: Blob; error?: string }>) => {
+      cleanup();
+      resolve(e.data.blob ?? null);
+    };
+    worker.onerror = () => {
+      cleanup();
+      resolve(null);
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+    worker.postMessage({ file, ...opts });
+  });
+}
+
 export async function compressImage(
   file: File,
   optionsOrMaxSide?: CompressImageOptions | number,
@@ -196,6 +239,9 @@ export async function compressImage(
   if (typeof createImageBitmap === 'undefined' || typeof document === 'undefined') {
     return file;
   }
+
+  const workerBlob = await compressImageInWorker(file, { maxDimension, quality, outputType }, signal);
+  if (workerBlob) return workerBlob;
 
   // Read EXIF orientation before bitmap decoding
   let orientation = 1;

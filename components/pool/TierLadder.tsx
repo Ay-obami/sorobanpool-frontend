@@ -9,6 +9,7 @@ export function TierLadder({ tiers, totalUnits, ngnPerUsd }: { tiers: Tier[]; to
   const locale = useLocale();
   const current = tierIndex(tiers.map((x) => ({ minUnits: x.minUnits, unitPrice: BigInt(x.unitPrice) })), totalUnits);
   const price = (s: string) => (ngnPerUsd ? formatNaira(stroopsToNairaCeil(BigInt(s), ngnPerUsd), locale) : '—');
+  const next = tiers[current === null ? 0 : current + 1];
   return (
     <section aria-labelledby="tiers-h" className="rounded-xl border border-neutral-200 bg-white p-4">
       <h2 id="tiers-h" className="mb-3 text-base font-semibold">{t('tiers')}</h2>
@@ -36,6 +37,11 @@ export function TierLadder({ tiers, totalUnits, ngnPerUsd }: { tiers: Tier[]; to
           );
         })}
       </ol>
+      {next && (
+        <p className="mt-3 text-sm font-semibold" data-testid="tier-next">
+          {t('toNext', { count: next.minUnits - totalUnits, price: price(next.unitPrice) })}
+        </p>
+      )}
     </section>
   );
 }

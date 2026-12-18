@@ -64,6 +64,18 @@ describe('TierLadder', () => {
     renderIntl(<TierLadder tiers={tiers} totalUnits={0} ngnPerUsd={null} />);
     expect(screen.getAllByTestId('tier')[0]).toHaveTextContent('—');
   });
+  it('says how many units are needed for the next price break', () => {
+    renderIntl(<TierLadder tiers={tiers} totalUnits={250} ngnPerUsd={1500} />);
+    expect(screen.getByTestId('tier-next')).toHaveTextContent('150 more units for ₦1,200 per unit');
+  });
+  it('counts down to the first break before the minimum is reached', () => {
+    renderIntl(<TierLadder tiers={tiers} totalUnits={10} ngnPerUsd={1500} />);
+    expect(screen.getByTestId('tier-next')).toHaveTextContent('90 more units for ₦1,500 per unit');
+  });
+  it('drops the next-break line once the lowest price is reached', () => {
+    renderIntl(<TierLadder tiers={tiers} totalUnits={500} ngnPerUsd={1500} />);
+    expect(screen.queryByTestId('tier-next')).toBeNull();
+  });
 });
 
 describe('ProgressToMoq', () => {

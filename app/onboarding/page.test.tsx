@@ -53,7 +53,7 @@ describe('onboarding back navigation', () => {
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '08031234567' } });
     fireEvent.submit(screen.getByRole('button', { name: /send code/i }).closest('form')!);
 
-    await waitFor(() => expect(screen.getByLabelText(/verification/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText(/6-digit code/i)).toBeInTheDocument());
     expect(screen.getByRole('button', { name: /back/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /back/i }));
@@ -69,7 +69,7 @@ describe('onboarding back navigation', () => {
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '08031234567' } });
     fireEvent.submit(screen.getByRole('button', { name: /send code/i }).closest('form')!);
 
-    await waitFor(() => expect(screen.getByLabelText(/verification/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText(/6-digit code/i)).toBeInTheDocument());
     const back = screen.getByRole('button', { name: /back/i });
     back.focus();
     expect(document.activeElement).toBe(back);

@@ -30,7 +30,8 @@
     "refreshToUpdate": "Refresh to update am",
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
-    "error": "Something don spoil. Abeg try again."
+    "error": "Something don spoil. Abeg try again.",
+    "helpLink": "Help"
   },
   "trust": {
     "message": "Your money dey safe. Supplier go only collect pay after goods don reach. If people no join reach target, we go return all your money back by itself."

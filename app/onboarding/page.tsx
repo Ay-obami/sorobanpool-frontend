@@ -17,6 +17,8 @@ type Step = 'phone' | 'code' | 'terms' | 'profile' | 'wallet' | 'money' | 'backu
 /** Position shown to the person: account, profile, wallet, money. */
 const STEP_NO: Record<Step, number> = { phone: 1, code: 1, terms: 1, profile: 2, wallet: 3, money: 4, backup: 4, done: 4 };
 const TOTAL_STEPS = 4;
+/** Back-navigation target for each step. Steps without an entry have no back button. */
+const BACK_STEP: Partial<Record<Step, Step>> = { code: 'phone', terms: 'phone', profile: 'terms', wallet: 'profile' };
 const TESTNET = process.env.NEXT_PUBLIC_STELLAR_NETWORK !== 'mainnet';
 
 const input = 'h-12 w-full rounded-lg border border-neutral-500 px-3 text-lg';
@@ -216,7 +218,19 @@ function Onboarding() {
         {step !== 'done' && (
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-emerald-800">{t('stepOf', { step: STEP_NO[step], total: TOTAL_STEPS })}</p>
+              <div className="flex items-center gap-2">
+                {BACK_STEP[step] && (
+                  <button
+                    type="button"
+                    aria-label={common('back')}
+                    onClick={() => setStep(BACK_STEP[step]!)}
+                    className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
+                  >
+                    <svg aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                  </button>
+                )}
+                <p className="text-sm font-semibold text-emerald-800">{t('stepOf', { step: STEP_NO[step], total: TOTAL_STEPS })}</p>
+              </div>
               {step === 'phone' && (
                 <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Language">
                   {LOCALES.map((l) => (

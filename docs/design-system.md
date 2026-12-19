@@ -157,3 +157,20 @@ Sheets are full width on phones and become centred on larger screens:
   and add it to `lib/contrast.test.ts`.
 - Label every control and use semantic elements (`button`, `a`, `h1`–`h3`)
   before adding ARIA.
+
+## Component gallery
+
+A dev-only gallery route lives at `/gallery` (issue #298). It renders each
+component in its common states so you can inspect them without navigating to
+the screens that use them.
+
+The route is redirected to `/not-found` in production (`next.config.ts`), so
+it never ships to end-users. To view it:
+
+```
+pnpm dev
+# then open http://localhost:3000/gallery
+```
+
+Add a new `<Section>` block to `app/gallery/page.tsx` whenever you build a
+component that has multiple distinct states worth documenting.

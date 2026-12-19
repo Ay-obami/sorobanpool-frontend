@@ -30,7 +30,8 @@
     "refreshToUpdate": "Refresh to update",
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "helpLink": "Help"
   },
   "trust": {
     "message": "Your money is held safely. The supplier is paid only after the goods arrive. If the group doesn't fill, you get everything back automatically."

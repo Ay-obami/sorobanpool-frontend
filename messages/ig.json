@@ -30,7 +30,8 @@
     "refreshToUpdate": "Refresh to update",
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "helpLink": "Help"
   },
   "trust": {
     "message": "E debere ego gị na nchekwa. A na-akwụ onye na-ebubata ngwaahịa ụgwọ naanị mgbe ngwaahịa ruru. Ọ bụrụ na otu ahụ ejupụtaghị, a na-eweghachiri gị ego gị niile ozugbo."

@@ -30,7 +30,8 @@
     "refreshToUpdate": "Refresh to update",
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "helpLink": "Help"
   },
   "trust": {
     "message": "Kudi na cikin aminci. Ana biyan mai samarwa ne kawai idan kaya sun iso. Idan rukunin bai cika ba, ana mayar muku da kudaden ku kai tsaye."

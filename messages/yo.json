@@ -30,7 +30,8 @@
     "refreshToUpdate": "Refresh to update",
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "helpLink": "Help"
   },
   "trust": {
     "message": "A fi owó rẹ pamọ́ láìléwu. A máa sanwó fún olùpèsè lẹ́yìn tí ẹrù bá dé nìkan. Tí àwọn ènìyàn kò bá pé, a máa dá gbogbo owó rẹ padà láìdúró."

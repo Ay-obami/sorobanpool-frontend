@@ -16,6 +16,7 @@ import { usePaymentLeaveGuard } from '@/lib/usePaymentLeaveGuard';
 import { NairaDeposit } from './NairaDeposit';
 import { FailureExplainer } from './FailureExplainer';
 import { RefundEstimate } from '@/components/money/RefundEstimate';
+import { ContextualHelpLink } from '@/components/ContextualHelpLink';
 import type { PoolView } from '@/lib/types';
 
 /** Units -> "most you pay now" and "refund if more people join" -> approve on the device. */
@@ -123,6 +124,7 @@ export function JoinPanel({ pool, streamFactory }: { pool: PoolView; streamFacto
   return (
     <section aria-labelledby="join-h" onTouchStart={handleTouchIntent} className="space-y-4 rounded-xl border border-neutral-300 bg-white p-4">
       <h2 id="join-h" className="text-lg font-bold">{mine > 0 ? t('addMore') : t('join')}</h2>
+      <ContextualHelpLink section="how-it-works" />
 
       {/* Live pool progress block with reserved min-height to prevent layout shift */}
       <div

@@ -29,6 +29,13 @@ export default function HelpPage() {
 
   return (
     <div className="page-enter mx-auto max-w-3xl space-y-6">
+      {/* Anchor targets for contextual help links from other screens */}
+      <span id="how-it-works" />
+      <span id="payment" />
+      <span id="refund" />
+      <span id="disputes" />
+      <span id="pickup" />
+      <span id="passkey" />
       <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
       <p className="text-lg text-neutral-700">{t('intro')}</p>
 

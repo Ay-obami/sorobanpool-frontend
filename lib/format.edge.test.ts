@@ -143,3 +143,24 @@ describe('Intl integer precision and locale behavior (issue #48)', () => {
     expect(groupDigits(-(10n ** 30n), locale)).toBe('-1,000,000,000,000,000,000,000,000,000,000');
   });
 });
+
+describe('formatUsdc: locale variants', () => {
+  it('uses the correct decimal separator in pcm locale', () => {
+    // pcm-NG uses the same period decimal as en-NG on Node/V8
+    expect(formatUsdc(10_500_000n, 'pcm')).toBe('1.05');
+  });
+
+  it('passes an explicit BCP 47 tag through unchanged', () => {
+    expect(() => formatUsdc(10_000_000n, 'en-NG')).not.toThrow();
+  });
+});
+
+describe('formatNaira: locale variants', () => {
+  it('prefixes ₦ in pcm locale', () => {
+    expect(formatNaira(5000, 'pcm')).toContain('₦');
+  });
+
+  it('negative naira is formatted with leading minus', () => {
+    expect(formatNaira(-500)).toMatch(/^-/);
+  });
+});

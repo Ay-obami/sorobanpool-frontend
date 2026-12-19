@@ -75,7 +75,25 @@ const nextConfig: NextConfig = {
         : []),
     ],
   },
-  async headers() {
+  async redirects() {
+    if (process.env.NODE_ENV !== "development") {
+      return [
+        {
+          source: "/gallery",
+          destination: "/not-found",
+          permanent: false,
+        },
+        {
+          source: "/gallery/:path*",
+          destination: "/not-found",
+          permanent: false,
+        },
+      ];
+    }
+    return [];
+  },
+
+    async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       {

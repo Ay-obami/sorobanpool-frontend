@@ -163,7 +163,7 @@ lib/            api client, wallet and passkey signer, signing guard (verify), p
 messages/       en.json, pcm.json, contract error texts (errors.*.json)
 public/         manifest, icons, service worker
 tests/e2e/      Playwright suites and helpers (virtual WebAuthn authenticator)
-docs/           decisions (ADRs), screenshots
+docs/           decisions (ADRs), screenshots, browser support policy
 ```
 
 ## Contributing
@@ -176,5 +176,7 @@ Great first contributions: Hausa, Yoruba and Igbo translations (add `messages/ha
 |---|---|
 | ✅ Done | trader, organizer, supplier, arbiter and admin apps; passkey smart wallet; signing guard; live updates over SSE with polling fallback; PWA with offline shell; EN + Pidgin; WCAG 2.1 AA scans; JS budget in CI |
 | ⏳ Left | wallet recovery when every passkey is lost, Pidgin review by native speakers, more languages, a real naira provider (the app talks to the backend's mock anchor), testing on real low-end devices |
+
+Browser support policy (supported browsers, Android WebView notes, testing matrix): [docs/browser-support.md](docs/browser-support.md).
 
 Licensed under Apache-2.0.

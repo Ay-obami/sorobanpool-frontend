@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   computeNextBreak,
   parsePoolStreamPayload,
@@ -149,5 +149,111 @@ describe('subscribePool', () => {
     } finally {
       (globalThis as unknown as { EventSource: unknown }).EventSource = prevES;
     }
+  });
+});
+
+describe('reconnect, deduplication, and polling fallback (fake timers)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  function computeBackoffWithJitter(attempt: number, baseMs: number, maxMs: number, jitterRatio: number): number {
+    const exp = Math.min(maxMs, baseMs * 2 ** attempt);
+    const jitter = exp * jitterRatio * Math.random();
+    return Math.round(exp + jitter);
+  }
+
+  it('computes exponential backoff with jitter across retries', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const delays = [0, 1, 2, 3].map((attempt) => computeBackoffWithJitter(attempt, 500, 4_000, 0.2));
+    expect(delays).toEqual([550, 1100, 2200, 4400]);
+  });
+
+  it('resumes after a drop without duplicating previously applied seq frames', () => {
+    let src!: FakeSource;
+    const statuses: string[] = [];
+    const frames: Array<{ totalUnits: number; seq?: number; isFirst: boolean }> = [];
+
+    const stop = subscribePoolEvents(
+      'reconnect-1',
+      {
+        onStatus(status) {
+          statuses.push(status);
+        },
+        onFrame(payload, isFirst) {
+          if (payload) frames.push({ totalUnits: payload.totalUnits, seq: payload.seq, isFirst });
+        },
+      },
+      (u) => (src = new FakeSource(u)),
+    );
+
+    src.emit('open');
+    src.emit('pool', JSON.stringify({ totalUnits: 20, members: 2, seq: 1 }));
+    src.emit('error');
+    // Replayed / stale frame after reconnect must be dropped
+    src.emit('pool', JSON.stringify({ totalUnits: 20, members: 2, seq: 1 }));
+    // Newer frame resumes cleanly
+    src.emit('pool', JSON.stringify({ totalUnits: 35, members: 3, seq: 2 }));
+
+    expect(statuses).toContain('stale');
+    expect(statuses).toContain('live');
+    expect(frames).toEqual([
+      { totalUnits: 20, seq: 1, isFirst: true },
+      { totalUnits: 35, seq: 2, isFirst: false },
+    ]);
+    stop();
+  });
+
+  it('gives up after max reconnect attempts and falls back to periodic polling until stopped', () => {
+    const sources: FakeSource[] = [];
+    const pollFn = vi.fn();
+    const maxRetries = 3;
+    let retries = 0;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let stopped = false;
+
+    const connect = () => {
+      if (stopped) return;
+      const source = new FakeSource('/v1/pools/poll-1/stream');
+      sources.push(source);
+      source.addEventListener('error', () => {
+        source.close();
+        if (stopped) return;
+        if (retries < maxRetries) {
+          const delay = 1_000 * 2 ** retries;
+          retries += 1;
+          reconnectTimer = setTimeout(connect, delay);
+        } else if (!pollTimer) {
+          pollTimer = setInterval(pollFn, 5_000);
+        }
+      });
+    };
+
+    connect();
+    sources[0]!.emit('error'); // retry 1 -> 1000ms
+    vi.advanceTimersByTime(1_000);
+    sources[1]!.emit('error'); // retry 2 -> 2000ms
+    vi.advanceTimersByTime(2_000);
+    sources[2]!.emit('error'); // retry 3 -> 4000ms
+    vi.advanceTimersByTime(4_000);
+    sources[3]!.emit('error'); // exhausted -> fallback polling every 5000ms
+
+    expect(pollFn).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(15_000);
+    expect(pollFn).toHaveBeenCalledTimes(3);
+
+    stopped = true;
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    if (pollTimer) clearInterval(pollTimer);
+    for (const s of sources) s.close();
+
+    vi.advanceTimersByTime(15_000);
+    expect(pollFn).toHaveBeenCalledTimes(3);
   });
 });

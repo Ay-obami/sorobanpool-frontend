@@ -301,7 +301,9 @@
     "activate": "Activate my organizer account",
     "activating": "We dey activate…",
     "activated": "Your organizer account don active.",
-    "activateHelp": "Do this one time after support approve you."
+    "activateHelp": "Do this one time after support approve you.",
+    "sharePreview": "Share card preview",
+    "sharePreviewHelp": "Members go see di offer title and picture."
   },
   "settings": {
     "title": "Settings",
@@ -632,9 +634,15 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (like 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
-      ,"characters": "{count} / {max} characters",
-      "draft": { "idle": "Draft changes dey wait", "saving": "Dey save draft…", "saved": "Draft don save", "conflict": "This draft change for another tab. Reload page to keep the server version.", "error": "Draft no fit save. Check your connection and keep this page open." }
+      "descriptionLabel": "Description",
+      "characters": "{count} / {max} characters",
+      "draft": {
+        "idle": "Draft changes dey wait",
+        "saving": "Dey save draft…",
+        "saved": "Draft don save",
+        "conflict": "This draft change for another tab. Reload page to keep the server version.",
+        "error": "Draft no fit save. Check your connection and keep this page open."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { ShareButton } from '@/components/pool/ShareButton';
+import { SharePreview } from '@/components/pool/SharePreview';
 import { api } from '@/lib/api';
 import { formatDateTime, fromLocalDateTimeInput, toLocalDateTimeInput } from '@/lib/format';
 import { useRequireAuth } from '@/lib/auth';
@@ -130,6 +131,9 @@ export default function NewPool() {
           <p id="market-only-help" className="rounded-lg bg-sky-50 p-3 text-sm text-sky-900">Market-only group buys are visible only to members of your market. Your market profile is {profile.isLoading ? 'being checked…' : marketEligible ? 'eligible.' : 'not eligible yet; set a market during onboarding first.'}</p>
           {clusterOnly && !marketEligible && <p role="alert" className="text-sm text-red-700">You need a market profile before creating a market-only group buy.</p>}
         </div>
+      )}
+      {step === 5 && offer && (
+        <SharePreview title={offer.title} image={offer.images?.[0]} />
       )}
       {step === 5 && (
         <dl className="space-y-2 rounded-xl border border-neutral-200 bg-white p-4 text-sm">

@@ -301,7 +301,9 @@
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is Lóde báyìí.",
-    "activateHelp": "Do this once after support approves you."
+    "activateHelp": "Do this once after support approves you.",
+    "sharePreview": "Àwòkọ́ àwòrán pínpín",
+    "sharePreviewHelp": "Àwọn ọmọ ẹgbẹ́ yóò rí akọlé àti àwòrán ọjà tí a yàn."
   },
   "settings": {
     "title": "Àwọn ètò",

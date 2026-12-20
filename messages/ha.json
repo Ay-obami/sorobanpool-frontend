@@ -301,7 +301,9 @@
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is Mai aiki.",
-    "activateHelp": "Do this once after support approves you."
+    "activateHelp": "Do this once after support approves you.",
+    "sharePreview": "Samfurin katin rabawa",
+    "sharePreviewHelp": "Membobi za su ga sunan da hoton tayin da aka zaɓa."
   },
   "settings": {
     "title": "Saituna",

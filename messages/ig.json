@@ -301,7 +301,9 @@
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is Na-arụ ọrụ.",
-    "activateHelp": "Do this once after support approves you."
+    "activateHelp": "Do this once after support approves you.",
+    "sharePreview": "Nhụchalụ kaadị nkekọrịta",
+    "sharePreviewHelp": "Ndị otu ga-ahụ aha na foto onyinye ahọpụtara."
   },
   "settings": {
     "title": "Ntọala",

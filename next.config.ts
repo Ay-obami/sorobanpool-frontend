@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { buildCspHeader } from "./lib/csp-config";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin({
@@ -49,6 +50,18 @@ const securityHeaders = [
 const EVIDENCE_ROUTES = ["/organize/:id/delivery", "/supplier/offers/new", "/pools/:id"];
 
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000");
+const isDev = process.env.NODE_ENV === "development";
+const cspEnforce =
+  process.env.CSP_ENFORCE === "1"
+    ? true
+    : process.env.CSP_ENFORCE === "0"
+      ? false
+      : !isDev;
+const cspHeader = buildCspHeader({
+  apiOrigin: apiOrigin.origin,
+  isDevelopment: isDev,
+  enforce: cspEnforce,
+});
 
 const nextConfig: NextConfig = {
   generateBuildId: async () => currentBuildId,
@@ -95,7 +108,7 @@ const nextConfig: NextConfig = {
 
     async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers: [...securityHeaders, cspHeader] },
       {
         source: "/sw.js",
         headers: [

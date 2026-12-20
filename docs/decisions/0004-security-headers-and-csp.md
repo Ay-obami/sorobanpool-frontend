@@ -39,3 +39,13 @@ The policy is sent as `Content-Security-Policy` in production, so the browser bl
 *User text.* Text one user types and another sees (names, titles, descriptions, dispute statements) is rendered through `UserText` (`components/ui/UserText.tsx`). React escapes markup, and `UserText` also strips bidirectional and control characters and caps the length. Do not render such text as a raw string.
 
 *Secrets in the bundle.* `pnpm check:secrets` (`scripts/check-bundle-secrets.mjs`) scans `.next/static` after the build for Stellar secret keys, private key blocks, live payment keys, AWS keys, GitHub and Slack tokens and JSON web tokens. CI runs it right after `pnpm build` and fails the job on a match. The patterns are narrow on purpose, so a minified library does not fail the build. The report names the file and the kind of secret, never the secret.
+
+## Third-party asset inventory and SRI equivalents
+
+| Resource | Origin / Env | SRI Support | Equivalent Control |
+| --- | --- | --- | --- |
+| SorobanPool API | `NEXT_PUBLIC_API_URL` | No (dynamic JSON/API) | Scoped `connect-src` and `next/image` `remotePatterns` |
+| Stellar Expert Explorer | `https://stellar.expert` | No (external link) | Outbound anchor only; omitted from `script-src` and `connect-src` |
+| WhatsApp Share Intent | `https://wa.me` | No (external link) | User-initiated link only; omitted from `script-src` and `connect-src` |
+
+Static HTML `integrity` attributes are not applied to Next.js App Router bundles because chunk hashes are managed by the bundler and verified via lockfile + `pnpm check:secrets` + CSP directives in `lib/csp-config.ts`.

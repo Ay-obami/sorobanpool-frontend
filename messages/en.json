@@ -633,6 +633,8 @@
       "unitLabel": "Unit (for example 50kg bag)",
       "categoryLabel": "Category",
       "descriptionLabel": "Description"
+      ,"characters": "{count} / {max} characters",
+      "draft": { "idle": "Draft changes pending", "saving": "Saving draft…", "saved": "Draft saved", "conflict": "This draft changed in another tab. Reload the page to keep the server version.", "error": "Draft could not be saved. Check your connection and keep this page open." }
     },
     "statementLink": "Payout statement",
     "disputes": {

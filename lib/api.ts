@@ -188,6 +188,14 @@ export function createOffer(form: NewOfferForm) {
   });
 }
 
+/** Autosaves an offer draft using a server revision to detect concurrent edits. */
+export function saveOfferDraft(form: NewOfferForm, revision?: string) {
+  return api<{ id: string; revision: string }>('/offers/drafts', {
+    body: { ...form, revision },
+  });
+}
+export const deleteOfferDraft = (id: string) => api<void>(`/offers/drafts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
 // The backend does not serve the next three routes yet; until it does, these screens show their load error.
 export interface SupplierDispute {
   id: string;

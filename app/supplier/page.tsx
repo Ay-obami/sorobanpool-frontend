@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { ActivateRole } from '@/components/ActivateRole';
+import { NotificationsInbox } from '@/components/supplier/NotificationsInbox';
 import { OnboardingWizard } from '@/components/supplier/OnboardingWizard';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -185,6 +186,7 @@ export default function Supplier() {
       {(status === 'PENDING' || status === 'APPROVED') && <ActivateRole role="Supplier" ns="supplier" />}
       {status === 'PENDING' && <p role="status" className="rounded-xl bg-amber-50 p-4">{t('pending')} <Link href="/supplier/kyb" className="font-semibold underline">{t('viewStatus')}</Link></p>}
       {status === 'REJECTED' && <p role="status" className="rounded-xl bg-red-50 p-4">{t('rejected')} <Link href="/supplier/kyb" className="font-semibold underline">{t('viewStatus')}</Link></p>}
+      {status && <NotificationsInbox enabled={ready && Boolean(status)} />}
       {status === 'APPROVED' && (
         <>
           <div className="grid gap-3 sm:grid-cols-2"><Link href="/supplier/offers" className="flex min-h-12 items-center justify-center rounded-xl border border-emerald-800 px-4 font-bold text-emerald-900">Manage offers</Link><Link href="/supplier/offers/new" className="flex min-h-12 items-center justify-center rounded-xl bg-emerald-800 px-4 font-bold text-white">{t('newOffer')}</Link></div>

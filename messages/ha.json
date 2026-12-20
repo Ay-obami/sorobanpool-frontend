@@ -632,7 +632,26 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (for example 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
+      "descriptionLabel": "Description",
+      "bondSection": "Buƙatar jingina",
+      "bondRequiredLabel": "Jinginar da ake buƙata (10% na iyaka)",
+      "bondFreeLabel": "Jinginar ka mai samuwa",
+      "bondLoading": "Ana duba adadin jingina…",
+      "bondUnavailable": "Sanya iyaka, farashi, da ƙima don ƙididdige jingina",
+      "bondFreeUnavailable": "Ba a iya loda jinginar da ke samuwa ba",
+      "bondSufficient": "Jinginar ka mai samuwa ta isa wannan tayin.",
+      "bondInsufficient": "Jingina ba ta isa ba: kana buƙatar ƙarin {shortfall} kafin wallafa wannan tayin.",
+      "bondInsufficientError": "Jinginar ka ba ta isa wannan tayin ba. Ƙara jingina kafin wallafawa.",
+      "bondManageLink": "Sarrafa jingina",
+      "bondTopUpLink": "Ƙara jingina",
+      "characters": "{count} / {max} haruffa",
+      "draft": {
+        "idle": "Canje-canjen daftari suna jira",
+        "saving": "Ana ajiye daftari…",
+        "saved": "An ajiye daftari",
+        "conflict": "An canza wannan daftarin a wani shafi. Sake loda shafin don riƙe sabon sigar.",
+        "error": "Ba a iya ajiye daftari ba. Duba haɗinka kuma bar wannan shafin a buɗe."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -674,7 +693,20 @@
     "waybillNote": "Take a photo of the waybill to attach it to this delivery.",
     "waybillCapture": "Take photo",
     "waybillRetake": "Retake",
-    "waybillPreviewAlt": "Waybill preview"
+    "waybillPreviewAlt": "Waybill preview",
+    "notifications": {
+      "title": "Sanarwa",
+      "unreadBadge": "{count, plural, =0 {0 ba a karanta ba} one {# ba a karanta ba} other {# ba a karanta ba}}",
+      "unreadLabel": "Ba a karanta ba",
+      "readLabel": "An karanta",
+      "markRead": "Alama an karanta",
+      "markingRead": "Ana yi…",
+      "markAllRead": "Alama duk an karanta",
+      "empty": "Babu sanarwa tukuna.",
+      "loading": "Ana loda sanarwa…",
+      "openAction": "Duba",
+      "allRead": "An karanta duka"
+    }
   },
   "dispute": {
     "report": "Report a problem",
@@ -1108,6 +1140,8 @@
     "withdrawNote": "You can withdraw up to {free} USD.",
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
-    "withdrawBtn": "Withdraw"
+    "withdrawBtn": "Withdraw",
+    "offerRequirementNote": "Sabbin tayi suna buƙatar jingina daidai da kashi 10% na mafi girman darajar pool.",
+    "createOfferLink": "Ƙirƙiri sabon tayi"
   }
 }

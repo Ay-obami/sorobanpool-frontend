@@ -216,3 +216,11 @@ export const submitDisputeResponse = (
 ) => api<void>(`/disputes/${encodeURIComponent(disputeId)}/response`, { body });
 export const getSupplierReputation = (address: string) =>
   api<import('./types').SupplierReputation>(`/suppliers/${encodeURIComponent(address)}/reputation`);
+export const getSupplierNotifications = () =>
+  api<import('./types').SupplierNotification[]>('/suppliers/me/notifications');
+
+export const markSupplierNotificationRead = (id: string) =>
+  api<void>(`/suppliers/me/notifications/${encodeURIComponent(id)}/read`, { method: 'POST', body: {} });
+
+export const markAllSupplierNotificationsRead = () =>
+  api<void>('/suppliers/me/notifications/read-all', { method: 'POST', body: {} });

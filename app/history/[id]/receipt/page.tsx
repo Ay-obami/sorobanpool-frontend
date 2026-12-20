@@ -6,6 +6,7 @@ import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { api } from '@/lib/api';
 import { formatDate, formatUsdNumber, formatUsdStroops } from '@/lib/format';
 import { useRequireAuth } from '@/lib/auth';
+import { shareReceipt } from '@/lib/receipt-share';
 import type { PoolView } from '@/lib/types';
 
 export default function ReceiptPage() {
@@ -44,18 +45,18 @@ export default function ReceiptPage() {
   };
 
   const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: t('shareTitle'),
-          text: t('shareText', { product: pool.offer?.title || '' }),
-          url: window.location.href,
-        });
-      } catch (err) {
-        // User cancelled or share failed
-        console.error('Share failed:', err);
-      }
-    }
+    await shareReceipt({
+      receiptId: pool.id,
+      productTitle: pool.offer?.title || t('unknownProduct'),
+      dateLabel: pool.filledAt ? formatDate(pool.filledAt, locale) : '—',
+      units: mine.units,
+      unitPrice: formatUsdStroops(pool.finalUnitPriceUsdc || pool.currentUnitPriceUsdc, locale),
+      totalPaid: formatUsdStroops(mine.paid, locale),
+      totalRefund: totalRefund > 0 ? formatUsdNumber(totalRefund, locale) : undefined,
+      url: window.location.href,
+      shareTitle: t('shareTitle'),
+      shareText: t('shareText', { product: pool.offer?.title || '' }),
+    });
   };
 
   return (
@@ -177,14 +178,12 @@ export default function ReceiptPage() {
           >
             {t('print')}
           </button>
-          {typeof navigator !== 'undefined' && 'share' in navigator && (
-            <button
-              onClick={() => void handleShare()}
-              className="flex-1 rounded-xl bg-emerald-800 px-4 py-3 font-semibold text-white hover:bg-emerald-900"
-            >
-              {t('share')}
-            </button>
-          )}
+          <button
+            onClick={() => void handleShare()}
+            className="flex-1 rounded-xl bg-emerald-800 px-4 py-3 font-semibold text-white hover:bg-emerald-900"
+          >
+            {t('share')}
+          </button>
         </div>
       </div>
 

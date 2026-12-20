@@ -1,10 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api, ApiError, session } from './api';
+import { api, ApiError, session, saveOfferDraft } from './api';
 
 const respond = (status: number, body: string) => vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status })));
 afterEach(() => { vi.unstubAllGlobals(); session.clear(); });
 
 describe('api client', () => {
+  it('saves offer drafts with the server revision for conflict detection', async () => {
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+      expect(init.method).toBe('POST');
+      expect(JSON.parse(String(init.body))).toMatchObject({ title: 'Rice', revision: 'r1' });
+      return new Response('{"id":"d1","revision":"r2"}', { status: 200 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const saved = await saveOfferDraft({ title: 'Rice', brand: '', unitLabel: 'bag', category: 'food', description: '', maxUnits: 0, maxPerMember: 0, leadTimeHours: 0, validDays: 7, tiers: [], deliveryAreas: [] }, 'r1');
+    expect(saved).toEqual({ id: 'd1', revision: 'r2' });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
   it('returns null for an empty 200 (the API\'s way of saying "nothing yet"), not an empty object', async () => {
     respond(200, '');
     expect(await api('/suppliers/me')).toBeNull();

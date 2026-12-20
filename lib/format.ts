@@ -152,6 +152,20 @@ export function fromWatDateTimeInput(value: string): Date {
   return date;
 }
 
+/** Convert a datetime-local control value using the browser's local time zone. */
+export function fromLocalDateTimeInput(value: string): Date {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) throw new Error('invalid local date and time');
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime()) || toLocalDateTimeInput(date) !== value) throw new Error('invalid local date and time');
+  return date;
+}
+
+export function toLocalDateTimeInput(value: Date | string | number): string {
+  const date = new Date(value);
+  const part = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${part(date.getMonth() + 1)}-${part(date.getDate())}T${part(date.getHours())}:${part(date.getMinutes())}`;
+}
+
 /** Naira estimate for a stroop amount at `ngnPerUsd`, rounded up (never understate what someone pays). */
 export function stroopsToNairaCeil(stroops: bigint, ngnPerUsd: number): bigint {
   const scaled = BigInt(Math.round(ngnPerUsd * 1_000_000));

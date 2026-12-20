@@ -49,6 +49,7 @@ const mockData = {
   users: new Map<string, { walletAddress: string; passkeys: string[] }>(),
   refreshTokens: new Map<string, { accessToken: string; expiresAt: number }>(),
   passkeyIds: new Set<string>(),
+  offerDrafts: new Map<string, { revision: string; data: Record<string, unknown> }>(),
 };
 
 /** Generate mock access token */
@@ -84,6 +85,21 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
   const route = path.slice(API_PREFIX.length);
   const method = req.method || 'GET';
   const body = method === 'GET' ? {} : await parseBody(req);
+
+  if (route === '/offers/drafts' && method === 'POST') {
+    const id = typeof body.id === 'string' ? body.id : 'draft-1';
+    const current = mockData.offerDrafts.get(id);
+    if (current && body.revision !== current.revision) { sendError(res, 409, 'Draft revision conflict'); return; }
+    const revision = String(Number(current?.revision ?? '0') + 1);
+    mockData.offerDrafts.set(id, { revision, data: body });
+    sendJson(res, 200, { id, revision });
+    return;
+  }
+  const draftDelete = /^\/offers\/drafts\/([^/]+)$/.exec(route);
+  if (draftDelete && method === 'DELETE') {
+    mockData.offerDrafts.delete(decodeURIComponent(draftDelete[1]!));
+    res.writeHead(204, { 'Access-Control-Allow-Origin': '*' }); res.end(); return;
+  }
 
   // Mock routes
   if (route === '/auth/refresh' && method === 'POST') {

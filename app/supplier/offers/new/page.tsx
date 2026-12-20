@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatNaira, formatUsdNumber } from '@/lib/format';
 import { invalidTierIndexes, validateOfferTiers } from '@/lib/offer-tiers';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, createOffer } from '@/lib/api';
+import { ApiError, createOffer, deleteOfferDraft, saveOfferDraft, type NewOfferForm } from '@/lib/api';
+import { OFFER_TEXT_LIMITS } from '@/lib/config';
 import { fetchFxQuote, hasDiverged, nairaToUsd, FX_DIVERGENCE_LIMIT } from '@/lib/fx';
 import { UserText } from '@/components/ui/UserText';
 import { useRequireAuth } from '@/lib/auth';
@@ -204,6 +205,27 @@ export default function NewOfferPage() {
   const [validDays, setValidDays] = useState(7);
   const [tiers, setTiers] = useState<TierRow[]>([{ minUnits: 1, priceNaira: 0 }]);
   const [deliveryAreas, setDeliveryAreas] = useState<SelectedArea[]>([]);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'conflict' | 'error'>('idle');
+  const revision = useRef<string | undefined>(undefined);
+  const draftId = useRef<string | undefined>(undefined);
+  const snapshot: NewOfferForm = { title, brand, unitLabel, category, description, maxUnits, maxPerMember, leadTimeHours, validDays, tiers, deliveryAreas };
+  useEffect(() => {
+    if (![title, brand, unitLabel, category, description].some((value) => value.trim()) && tiers.length === 1 && tiers[0]?.priceNaira === 0) return;
+    let active = true;
+    setSaveState('idle');
+    const timer = setTimeout(async () => {
+      setSaveState('saving');
+      try {
+        const result = await saveOfferDraft(snapshot, revision.current);
+        if (active) { revision.current = result.revision; draftId.current = result.id; setSaveState('saved'); }
+      } catch (err) {
+        if (active) setSaveState(err instanceof ApiError && err.status === 409 ? 'conflict' : 'error');
+      }
+    }, 700);
+    return () => { active = false; clearTimeout(timer); };
+  // The fields are the intended debounce dependencies; snapshot is reconstructed each render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title, brand, unitLabel, category, description, maxUnits, maxPerMember, leadTimeHours, validDays, tiers, deliveryAreas]);
   const locale = useLocale();
   // The live rate members see. Prices are shown in dollars, so the editor never falls back to a guessed rate.
   const fx = useQuery({ queryKey: ['fx-quote'], queryFn: fetchFxQuote, refetchInterval: 60_000, staleTime: 30_000, enabled: ready });
@@ -268,6 +290,7 @@ export default function NewOfferPage() {
         tiers,
         deliveryAreas,
       });
+      if (draftId.current) await deleteOfferDraft(draftId.current).catch(() => undefined);
       await queryClient.invalidateQueries({ queryKey: ['supplier-offers'] });
       router.push('/supplier');
     } catch (err) {
@@ -317,6 +340,10 @@ export default function NewOfferPage() {
           ngnPerUsd={ngnPerUsd}
         />
       ) : (
+        <>
+        <p role="status" aria-live="polite" className="text-sm text-gray-600">{t(`draft.${saveState}` as 'draft.saved')}</p>
+        {saveState === 'conflict' && <p role="alert" className="text-sm text-amber-800">{t('draft.conflict')}</p>}
+        {saveState === 'error' && <p role="alert" className="text-sm text-red-700">{t('draft.error')}</p>}
         <form onSubmit={handleSubmit} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t('productSection')}</legend>
@@ -325,6 +352,7 @@ export default function NewOfferPage() {
               <label htmlFor="offer-title" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('titleLabel')}</label>
               <input id="offer-title"
                 required
+                maxLength={OFFER_TEXT_LIMITS.title}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
@@ -336,6 +364,7 @@ export default function NewOfferPage() {
                 <label htmlFor="offer-brand" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('brandLabel')}</label>
                 <input id="offer-brand"
                   value={brand}
+                  maxLength={OFFER_TEXT_LIMITS.brand}
                   onChange={(e) => setBrand(e.target.value)}
                   className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
                 />
@@ -344,6 +373,7 @@ export default function NewOfferPage() {
                 <label htmlFor="offer-unit" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('unitLabel')}</label>
                 <input id="offer-unit"
                   value={unitLabel}
+                  maxLength={OFFER_TEXT_LIMITS.unitLabel}
                   onChange={(e) => setUnitLabel(e.target.value)}
                   placeholder="kg, pcs, bag…"
                   className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
@@ -355,6 +385,7 @@ export default function NewOfferPage() {
               <label htmlFor="offer-category" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('categoryLabel')}</label>
               <input id="offer-category"
                 value={category}
+                maxLength={OFFER_TEXT_LIMITS.category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
               />
@@ -364,10 +395,12 @@ export default function NewOfferPage() {
               <label htmlFor="offer-description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('descriptionLabel')}</label>
               <textarea id="offer-description"
                 rows={3}
+                maxLength={OFFER_TEXT_LIMITS.description}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full rounded-md border border-gray-500 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
               />
+              <p className="text-xs text-gray-600" aria-live={description.length >= OFFER_TEXT_LIMITS.description - 100 ? 'polite' : undefined}>{t('characters', { count: description.length, max: OFFER_TEXT_LIMITS.description })}</p>
             </div>
           </fieldset>
 
@@ -497,6 +530,7 @@ export default function NewOfferPage() {
             </button>
           </div>
         </form>
+        </>
       )}
     </main>
   );

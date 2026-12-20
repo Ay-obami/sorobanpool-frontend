@@ -11,3 +11,5 @@ export const VITALS_ENABLED = process.env.NEXT_PUBLIC_VITALS_ENABLED !== 'false'
 
 /** Public origin used for absolute URLs in the sitemap and JSON-LD (#331, #332). Empty when unset. */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? '';
+/** Character limits shared by offer editors and API payloads. */
+export const OFFER_TEXT_LIMITS = { title: 120, brand: 80, unitLabel: 40, category: 60, description: 2000 } as const;

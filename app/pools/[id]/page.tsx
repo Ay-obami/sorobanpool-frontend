@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useEffect } from 'react';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { JoinPanel } from '@/components/pool/JoinPanel';
@@ -19,6 +20,9 @@ import { useRequireAuth } from '@/lib/auth';
 import { useOnlineStatus } from '@/lib/network';
 import { runAction, type Prepared } from '@/lib/tx';
 import type { PoolView } from '@/lib/types';
+import { useNow } from '@/lib/useNow';
+import { countdown } from '@/lib/format';
+import { APP_NAME } from '@/lib/config';
 
 const FINAL = ['Expired', 'Failed', 'Cancelled', 'Settled'];
 
@@ -36,6 +40,15 @@ export default function PoolPage() {
   const [busy, setBusy] = useState<'pickup' | 'refund' | null>(null);
   const [done, setDone] = useState<'pickup' | 'refund' | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const now = useNow(60_000);
+  const deadline = q.data?.fillDeadline;
+  useEffect(() => {
+    if (!deadline) return;
+    const remaining = countdown(deadline, now);
+    const short = remaining.done ? 'ended' : remaining.days > 0 ? `${remaining.days}d ${remaining.hours}h` : remaining.hours > 0 ? `${remaining.hours}h ${remaining.minutes}m` : `${remaining.minutes}m`;
+    document.title = `${remaining.done ? 'Ended' : short} · ${q.data?.offer?.title ?? 'Pool'} · ${APP_NAME}`;
+    return () => { document.title = APP_NAME; };
+  }, [deadline, now, q.data?.offer?.title]);
 
   if (q.error) return <ErrorExplainer error={q.error} onRetry={() => void q.refetch()} />;
   

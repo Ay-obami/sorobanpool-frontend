@@ -9,7 +9,7 @@ import { OnboardingWizard } from '@/components/supplier/OnboardingWizard';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { Countdown } from '@/components/pool/Countdown';
-import { api } from '@/lib/api';
+import { api, getSupplierPerformance, type OfferPerformanceRange, type OfferPerformanceSummary } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { formatNaira, formatUsdc, stroopsToNairaCeil } from '@/lib/format';
 import { useSession } from '@/lib/store';
@@ -148,6 +148,71 @@ export function PoolRow({ card }: { card: PoolCard }) {
   );
 }
 
+const PERFORMANCE_RANGES: OfferPerformanceRange[] = ['7d', '30d', '90d', 'all'];
+
+/** Summary of pools created from this supplier's offers, filled, and failed across a chosen time range. */
+export function OfferPerformanceCard() {
+  const t = useTranslations('supplier.performance');
+  const [range, setRange] = useState<OfferPerformanceRange>('30d');
+  const q = useQuery({
+    queryKey: ['supplier', 'performance', range],
+    queryFn: () => getSupplierPerformance(range),
+  });
+
+  const data: OfferPerformanceSummary | undefined = q.data ?? undefined;
+  const empty = data !== undefined && data.created === 0;
+
+  return (
+    <section aria-labelledby="perf-h" className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4" data-testid="offer-performance">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="perf-h" className="font-semibold">{t('title')}</h2>
+        <div role="group" aria-label={t('rangeLabel')} className="flex flex-wrap gap-1.5">
+          {PERFORMANCE_RANGES.map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              aria-pressed={range === opt}
+              onClick={() => setRange(opt)}
+              className={`min-h-9 rounded-lg border px-2.5 text-xs font-medium ${range === opt ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50'}`}
+            >
+              {t(`ranges.${opt}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {q.isLoading && <p className="text-sm text-neutral-600">…</p>}
+      {q.error && <ErrorExplainer error={q.error} onRetry={() => void q.refetch()} />}
+
+      {empty && (
+        <div className="space-y-2 rounded-lg bg-neutral-50 p-4 text-center" data-testid="offer-performance-empty">
+          <p className="text-sm text-neutral-700">{t('empty')}</p>
+          <Link href="/supplier/offers/new" className="inline-flex min-h-10 items-center justify-center rounded-lg bg-emerald-800 px-3 text-sm font-semibold text-white">
+            {t('emptyCta')}
+          </Link>
+        </div>
+      )}
+
+      {data && !empty && (
+        <dl className="grid grid-cols-3 gap-3 text-center">
+          <div className="rounded-lg bg-neutral-50 p-3">
+            <dt className="text-xs text-neutral-600">{t('created')}</dt>
+            <dd className="mt-1 text-xl font-bold tabular-nums text-neutral-900" data-testid="perf-created">{data.created}</dd>
+          </div>
+          <div className="rounded-lg bg-emerald-50 p-3">
+            <dt className="text-xs text-emerald-900">{t('filled')}</dt>
+            <dd className="mt-1 text-xl font-bold tabular-nums text-emerald-900" data-testid="perf-filled">{data.filled}</dd>
+          </div>
+          <div className="rounded-lg bg-red-50 p-3">
+            <dt className="text-xs text-red-900">{t('failed')}</dt>
+            <dd className="mt-1 text-xl font-bold tabular-nums text-red-900" data-testid="perf-failed">{data.failed}</dd>
+          </div>
+        </dl>
+      )}
+    </section>
+  );
+}
+
 function BondPanel() {
   const t = useTranslations('supplier');
   const bond = useQuery({ queryKey: ['bond'], queryFn: () => api<{ total: string; reserved: string }>('/bonds/me') });
@@ -188,6 +253,7 @@ export default function Supplier() {
       {status === 'APPROVED' && (
         <>
           <div className="grid gap-3 sm:grid-cols-2"><Link href="/supplier/offers" className="flex min-h-12 items-center justify-center rounded-xl border border-emerald-800 px-4 font-bold text-emerald-900">Manage offers</Link><Link href="/supplier/offers/new" className="flex min-h-12 items-center justify-center rounded-xl bg-emerald-800 px-4 font-bold text-white">{t('newOffer')}</Link></div>
+          <OfferPerformanceCard />
           <section aria-labelledby="sp-h" className="space-y-3">
             <h2 id="sp-h" className="font-semibold">{t('pools')}</h2>
             {pools.data?.filter((p) => p.supplier === me?.walletAddress).length === 0 && <p className="text-neutral-700">{t('noPools')}</p>}

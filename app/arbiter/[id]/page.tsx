@@ -10,7 +10,7 @@ import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
 import { CaseContext } from '@/components/dispute/CaseContext';
 import { UserText } from '@/components/ui/UserText';
-import { outcomePreview, sha256Hex, type CaseEvent, type CaseStatement, type CaseTerms, type EvidenceItem, type OutcomeInput, type OutcomeKind } from '@/lib/disputes';
+import { clearArbiterDraft, outcomePreview, readArbiterDraft, sha256Hex, writeArbiterDraft, type CaseEvent, type CaseStatement, type CaseTerms, type EvidenceItem, type OutcomeInput, type OutcomeKind } from '@/lib/disputes';
 import { formatUsdc, toStroops } from '@/lib/format';
 import { runAction, type Prepared } from '@/lib/tx';
 import type { DisputeView } from '@/lib/types';
@@ -56,10 +56,48 @@ export default function ArbiterWorkspace() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [hydratedId, setHydratedId] = useState<string | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
   const [hashed, setHashed] = useState({ text: '', hash: '' });
   // Only show a hash that belongs to the text currently in the box.
   const hash = reasoning && hashed.text === reasoning ? hashed.hash : '';
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    const saved = readArbiterDraft(id);
+    if (saved) {
+      if (saved.kind) setKind(saved.kind);
+      if (typeof saved.units === 'number') setUnits(saved.units);
+      if (typeof saved.pct === 'number') setPct(saved.pct);
+      if (typeof saved.reasoning === 'string') setReasoning(saved.reasoning);
+      const hasContent =
+        Boolean(saved.reasoning) ||
+        (saved.kind !== undefined && saved.kind !== 'ReleaseToSupplier') ||
+        (saved.units !== undefined && saved.units !== 1) ||
+        (saved.pct !== undefined && saved.pct !== 50);
+      setDraftRestored(hasContent);
+      setDraftSavedAt(typeof saved.updatedAt === 'number' ? saved.updatedAt : null);
+    } else {
+      setDraftRestored(false);
+      setDraftSavedAt(null);
+    }
+    setHydratedId(id);
+  }, [id]);
+
+  useEffect(() => {
+    if (hydratedId !== id || done) return;
+    const isDefault =
+      reasoning === '' && kind === 'ReleaseToSupplier' && units === 1 && pct === 50;
+    if (isDefault) {
+      clearArbiterDraft(id);
+      setDraftSavedAt(null);
+      return;
+    }
+    const updatedAt = Date.now();
+    writeArbiterDraft(id, { kind, units, pct, reasoning, updatedAt });
+    setDraftSavedAt(updatedAt);
+  }, [id, hydratedId, kind, units, pct, reasoning, done]);
+
   useEffect(() => {
     let live = true;
     if (reasoning) void sha256Hex(reasoning).then((h) => { if (live) setHashed({ text: reasoning, hash: h }); });
@@ -83,12 +121,25 @@ export default function ArbiterWorkspace() {
     }
   }
 
+  function discardDraft() {
+    clearArbiterDraft(id);
+    setKind('ReleaseToSupplier');
+    setUnits(1);
+    setPct(50);
+    setReasoning('');
+    setDraftRestored(false);
+    setDraftSavedAt(null);
+  }
+
   async function resolve() {
     setBusy(true);
     setError(null);
     try {
       const reasoningHash = await sha256Hex(reasoning);
       await runAction(() => api<Prepared>(`/arbiter/disputes/${id}/resolve/prepare`, { body: { outcome, reasoning, reasoningHash } }), ask);
+      clearArbiterDraft(id);
+      setDraftRestored(false);
+      setDraftSavedAt(null);
       setDone(true);
       setTimeout(() => router.replace('/arbiter'), 2000);
     } catch (e) {
@@ -122,9 +173,22 @@ export default function ArbiterWorkspace() {
       </fieldset>
       {kind === 'RefundMember' && <><label htmlFor="u" className="block font-medium">{t('unitsToRefund')}</label><input id="u" inputMode="numeric" value={units} onChange={(e) => setUnits(Number(e.target.value.replace(/\D/g, '')) || 0)} className="h-12 w-24 rounded-lg border border-neutral-500 px-3 text-center text-lg" /></>}
       {kind === 'Split' && <><label htmlFor="p" className="block font-medium">{t('memberShare')}</label><input id="p" type="range" min={0} max={100} value={pct} onChange={(e) => setPct(Number(e.target.value))} className="w-full" /><p>{pct}%</p></>}
+      {draftRestored && !done && (
+        <div role="status" data-testid="arbiter-draft-restored" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          <span>{t('draftRestored')}</span>
+          <button type="button" onClick={discardDraft} className="min-h-9 rounded-lg border border-amber-700 px-3 text-xs font-semibold">
+            {t('draftDiscard')}
+          </button>
+        </div>
+      )}
       <label htmlFor="why" className="block font-medium">{t('reasoning')}</label>
       <textarea id="why" rows={4} value={reasoning} onChange={(e) => setReasoning(e.target.value)} aria-describedby="why-count why-hash" className="w-full rounded-lg border border-neutral-500 p-3 text-lg" />
-      <p id="why-count" className="text-sm text-neutral-700">{t('chars', { count: reasoning.length })}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p id="why-count" className="text-sm text-neutral-700">{t('chars', { count: reasoning.length })}</p>
+        {draftSavedAt !== null && !done && (
+          <p role="status" data-testid="arbiter-draft-saved" className="text-xs text-emerald-800">{t('draftSaved')}</p>
+        )}
+      </div>
       <div id="why-hash" className="space-y-1">
         <p className="text-sm font-medium">{t('hashLabel')}</p>
         <div className="flex flex-wrap items-center gap-2">

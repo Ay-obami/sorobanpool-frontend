@@ -4,17 +4,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderIntl } from '@/tests/render';
 import type { CategoryRow, RiskOverview } from '@/lib/types';
 
-let handler: (path: string, opts?: { body?: unknown }) => Promise<unknown>;
+let handler: (path: string, opts?: { method?: string; body?: unknown }) => Promise<unknown>;
 const signOut = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/api', async (orig) => ({
   ...(await orig<typeof import('@/lib/api')>()),
-  api: vi.fn((p: string, o?: { body?: unknown }) => handler(p, o)),
+  api: vi.fn((p: string, o?: { method?: string; body?: unknown }) => handler(p, o)),
 }));
 vi.mock('@/lib/store', () => ({ useSession: { getState: () => ({ signOut }) } }));
 vi.mock('next/link', () => ({ default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a> }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }), usePathname: () => '/admin' }));
 
+import AdminAudit from '@/app/admin/audit/page';
 import AdminParams from '@/app/admin/params/page';
 import AdminCategories from '@/app/admin/categories/page';
 import Risk from '@/app/admin/page';
@@ -116,5 +117,97 @@ describe('staff session idle timeout', () => {
     renderIntl(<SessionGuard />);
     act(() => vi.advanceTimersByTime(15 * 60_000 + 1000));
     expect(signOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('admin parameter change history (#270)', () => {
+  const params = [{ key: 'fee', label: 'Platform fee', value: 200, min: 0, max: 500, unit: 'bps' }];
+
+  it('renders a timeline with diffs and links to proposals', async () => {
+    handler = async (p) => {
+      if (p === '/admin/params') return { params };
+      if (p === '/admin/params/history') {
+        return [
+          {
+            id: 'h-old',
+            proposalId: 'prop-10',
+            status: 'EXECUTED',
+            actor: 'GADMINOLD123456',
+            changedAt: '2026-10-01T10:00:00Z',
+            changes: [{ key: 'fee', from: 100, to: 150 }],
+          },
+          {
+            id: 'h-new',
+            proposalId: 'prop-11',
+            proposalUrl: 'https://governance.example/proposals/11',
+            status: 'PROPOSED',
+            actor: 'GADMINNEW123456',
+            changedAt: '2026-10-12T10:00:00Z',
+            changes: [{ key: 'fee', from: 150, to: 200 }],
+          },
+        ];
+      }
+      return { txXdr: 'AAAAxdr' };
+    };
+    wrap(<AdminParams />);
+    const items = await screen.findAllByTestId('param-history-entry');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('150 → 200 bps');
+    expect(items[0]).toHaveTextContent('+50 bps');
+    expect(items[1]).toHaveTextContent('100 → 150 bps');
+    expect(screen.getByRole('link', { name: 'Proposal #prop-11' })).toHaveAttribute('href', 'https://governance.example/proposals/11');
+    expect(screen.getByRole('link', { name: 'Proposal #prop-10' })).toHaveAttribute('href', '/admin/params/proposals/prop-10');
+  });
+});
+
+describe('admin audit log export (#269)', () => {
+  afterEach(() => {
+    sessionStorage.clear();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const auditRows = [
+    { id: 'a1', actorId: 'GADMIN111111', action: 'PARAM_UPDATE', target: 'fee', at: '2026-11-10T10:00:00Z', data: { fee: 200, secretKey: 'shh' } },
+    { id: 'a2', actorId: 'GMOD222222', action: 'KYB_APPROVE', target: 'sup-1', at: '2026-11-11T10:00:00Z', data: { status: 'APPROVED' } },
+  ];
+
+  it('exports only filtered rows as CSV, audits the export, and enforces rate limits', async () => {
+    const calls: { path: string; method?: string; body?: unknown }[] = [];
+    handler = async (p, o) => {
+      calls.push({ path: p, method: o?.method, body: o?.body });
+      if (p.startsWith('/admin/audit?')) return auditRows;
+      if (p === '/admin/audit/export') return { ok: true };
+      return {};
+    };
+
+    const createObjectURL = vi.fn(() => 'blob:mock-csv');
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    wrap(<AdminAudit />);
+    await screen.findByText('PARAM_UPDATE');
+
+    fireEvent.change(screen.getByLabelText('Action'), { target: { value: 'PARAM_UPDATE' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+
+    await waitFor(() => expect(screen.getByTestId('audit-export-status')).toHaveTextContent('Exported 1 audit entries.'));
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(calls).toContainEqual(
+      expect.objectContaining({
+        path: '/admin/audit/export',
+        method: 'POST',
+        body: expect.objectContaining({ filters: { actor: undefined, action: 'PARAM_UPDATE', from: undefined }, rowCount: 1 }),
+      }),
+    );
+
+    for (let i = 0; i < 4; i += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+      await waitFor(() => expect(clickSpy).toHaveBeenCalledTimes(i + 2));
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+    expect(await screen.findByTestId('audit-rate-limit')).toHaveTextContent(/Export rate limit reached/);
+    expect(clickSpy).toHaveBeenCalledTimes(5);
   });
 });

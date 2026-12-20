@@ -674,7 +674,22 @@
     "waybillNote": "Take a photo of the waybill to attach it to this delivery.",
     "waybillCapture": "Take photo",
     "waybillRetake": "Retake",
-    "waybillPreviewAlt": "Waybill preview"
+    "waybillPreviewAlt": "Waybill preview",
+    "performance": {
+      "title": "Aikin tayi",
+      "rangeLabel": "Tsawon lokaci",
+      "ranges": {
+        "7d": "Kwanaki 7",
+        "30d": "Kwanaki 30",
+        "90d": "Kwanaki 90",
+        "all": "Duka lokaci"
+      },
+      "created": "Kungiyoyin da aka kirkira",
+      "filled": "Kungiyoyin da suka cika",
+      "failed": "Kungiyoyin da suka gaza",
+      "empty": "Babu kungiyoyi daga tayinka a wannan lokacin tukuna.",
+      "emptyCta": "Kirkiri tayinka na farko"
+    }
   },
   "dispute": {
     "report": "Report a problem",
@@ -805,7 +820,10 @@
     "resolve": "Record decision",
     "resolved": "Decision recorded.",
     "needWallet": "Bind your wallet in onboarding first.",
-    "notArbiter": "This area is for arbiters. Ask support if you should have access."
+    "notArbiter": "This area is for arbiters. Ask support if you should have access.",
+    "draftRestored": "An dawo da daftarin shawararka da ba a adana ba daga wannan na'urar.",
+    "draftSaved": "An adana daftarin shawara ta atomatik a na'ura.",
+    "draftDiscard": "Zubar da daftari"
   },
   "admin": {
     "title": "Admin console",
@@ -865,7 +883,13 @@
       "noChanges": "No changes yet.",
       "change": "{from} → {to} {unit}",
       "prepare": "Prepare change",
-      "preparing": "Preparing…"
+      "preparing": "Preparing…",
+      "history": {
+        "title": "Tarihin canjin ma'auni",
+        "empty": "Ba a rubuta canjin ma'auni tukuna ba.",
+        "proposalLink": "Shawarar #{id}",
+        "byActor": "Daga {actor}"
+      }
     },
     "categories": {
       "help": "Only enabled categories can be used for new pools. Each change is prepared as a transaction that signers must approve on chain.",
@@ -888,6 +912,12 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "audit": {
+      "exportCsv": "Fitar da CSV",
+      "exporting": "Ana fitarwa…",
+      "exported": "An fitar da bayanan bincike {count}.",
+      "rateLimited": "An kai iyakar fitarwa. Sake gwadawa bayan {seconds}s."
     }
   },
   "statement": {

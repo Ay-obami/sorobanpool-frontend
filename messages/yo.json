@@ -674,7 +674,22 @@
     "waybillNote": "Take a photo of the waybill to attach it to this delivery.",
     "waybillCapture": "Take photo",
     "waybillRetake": "Retake",
-    "waybillPreviewAlt": "Waybill preview"
+    "waybillPreviewAlt": "Waybill preview",
+    "performance": {
+      "title": "Iṣẹ́ àwọn ìfilọ̀",
+      "rangeLabel": "Àkókò",
+      "ranges": {
+        "7d": "Ọjọ́ 7",
+        "30d": "Ọjọ́ 30",
+        "90d": "Ọjọ́ 90",
+        "all": "Gbogbo ìgbà"
+      },
+      "created": "Àwọn adágún tí a dá",
+      "filled": "Àwọn adágún tí ó kún",
+      "failed": "Àwọn adágún tí ó kùnà",
+      "empty": "Kò sí adágún láti inú ìfilọ̀ rẹ ní àsìkò yìí síbẹ̀.",
+      "emptyCta": "Ṣẹ̀dá ìfilọ̀ àkọ́kọ́ rẹ"
+    }
   },
   "dispute": {
     "report": "Report a problem",
@@ -805,7 +820,10 @@
     "resolve": "Record decision",
     "resolved": "Decision recorded.",
     "needWallet": "Bind your wallet in onboarding first.",
-    "notArbiter": "This area is for arbiters. Ask support if you should have access."
+    "notArbiter": "This area is for arbiters. Ask support if you should have access.",
+    "draftRestored": "A ti dá àkọsílẹ̀ ìpinnu rẹ padà láti orí ẹ̀rọ yìí.",
+    "draftSaved": "Àkọsílẹ̀ ìpinnu ti fipamọ́ fúnra rẹ̀ lórí ẹ̀rọ.",
+    "draftDiscard": "Pa àkọsílẹ̀ rẹ́"
   },
   "admin": {
     "title": "Admin console",
@@ -865,7 +883,13 @@
       "noChanges": "No changes yet.",
       "change": "{from} → {to} {unit}",
       "prepare": "Prepare change",
-      "preparing": "Preparing…"
+      "preparing": "Preparing…",
+      "history": {
+        "title": "Ìtàn àyípadà àwọn ààlà",
+        "empty": "Kò sí àyípadà ààlà tí a ti kọ sílẹ̀ síbẹ̀.",
+        "proposalLink": "Àbá #{id}",
+        "byActor": "Láti ọwọ́ {actor}"
+      }
     },
     "categories": {
       "help": "Only enabled categories can be used for new pools. Each change is prepared as a transaction that signers must approve on chain.",
@@ -888,6 +912,12 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "audit": {
+      "exportCsv": "Gbe CSV jáde",
+      "exporting": "Ń gbe jáde…",
+      "exported": "Ti gbe àwọn àkọsílẹ̀ àyẹ̀wò {count} jáde.",
+      "rateLimited": "Ààlà ìgbéjáde ti pé. Gbìyànjú lẹ́ẹ̀kan síi ní {seconds}s."
     }
   },
   "statement": {

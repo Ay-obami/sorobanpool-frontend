@@ -632,9 +632,15 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (like 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
-      ,"characters": "{count} / {max} characters",
-      "draft": { "idle": "Draft changes dey wait", "saving": "Dey save draft…", "saved": "Draft don save", "conflict": "This draft change for another tab. Reload page to keep the server version.", "error": "Draft no fit save. Check your connection and keep this page open." }
+      "descriptionLabel": "Description",
+      "characters": "{count} / {max} characters",
+      "draft": {
+        "idle": "Draft changes dey wait",
+        "saving": "Dey save draft…",
+        "saved": "Draft don save",
+        "conflict": "This draft change for another tab. Reload page to keep the server version.",
+        "error": "Draft no fit save. Check your connection and keep this page open."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -676,7 +682,22 @@
     "waybillNote": "Snap the waybill make e follow this delivery.",
     "waybillCapture": "Snap photo",
     "waybillRetake": "Snap am again",
-    "waybillPreviewAlt": "Waybill preview"
+    "waybillPreviewAlt": "Waybill preview",
+    "performance": {
+      "title": "How your offers dey perform",
+      "rangeLabel": "Time range",
+      "ranges": {
+        "7d": "7 days",
+        "30d": "30 days",
+        "90d": "90 days",
+        "all": "All time"
+      },
+      "created": "Pools wey dem create",
+      "filled": "Pools wey full",
+      "failed": "Pools wey fail",
+      "empty": "No pool from your offers for dis period yet.",
+      "emptyCta": "Create your first offer"
+    }
   },
   "dispute": {
     "report": "Report problem",
@@ -807,7 +828,10 @@
     "resolve": "Record decision",
     "resolved": "Dem don record the decision.",
     "needWallet": "Bind your wallet for onboarding first.",
-    "notArbiter": "This place na for arbiters. Ask support if you suppose get access."
+    "notArbiter": "This place na for arbiters. Ask support if you suppose get access.",
+    "draftRestored": "We don bring back your saved decision draft from dis phone.",
+    "draftSaved": "Decision draft don autosave for dis device.",
+    "draftDiscard": "Clear draft"
   },
   "admin": {
     "title": "Admin console",
@@ -867,7 +891,13 @@
       "noChanges": "Nothing dey change yet.",
       "change": "{from} → {to} {unit}",
       "prepare": "Prepare di change",
-      "preparing": "Dey prepare…"
+      "preparing": "Dey prepare…",
+      "history": {
+        "title": "Parameter change history",
+        "empty": "No parameter change dem don record yet.",
+        "proposalLink": "Proposal #{id}",
+        "byActor": "By {actor}"
+      }
     },
     "categories": {
       "help": "Na only enabled categories fit dey used for new pools. Each change dey prepared as transaction wey signers must approve for chain.",
@@ -890,6 +920,12 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "audit": {
+      "exportCsv": "Export CSV",
+      "exporting": "Dey export…",
+      "exported": "Don export {count} audit entries.",
+      "rateLimited": "Export limit don reach. Try again after {seconds}s."
     }
   },
   "statement": {

@@ -674,7 +674,22 @@
     "waybillNote": "Take a photo of the waybill to attach it to this delivery.",
     "waybillCapture": "Take photo",
     "waybillRetake": "Retake",
-    "waybillPreviewAlt": "Waybill preview"
+    "waybillPreviewAlt": "Waybill preview",
+    "performance": {
+      "title": "Arụmọrụ onyinye",
+      "rangeLabel": "Oge nhọrọ",
+      "ranges": {
+        "7d": "Ụbọchị 7",
+        "30d": "Ụbọchị 30",
+        "90d": "Ụbọchị 90",
+        "all": "Oge niile"
+      },
+      "created": "Ọdọ mmiri e mepụtara",
+      "filled": "Ọdọ mmiri juru",
+      "failed": "Ọdọ mmiri dara",
+      "empty": "Enwebeghị ọdọ mmiri sitere n'onyinye gị n'oge a.",
+      "emptyCta": "Mepụta onyinye mbụ gị"
+    }
   },
   "dispute": {
     "report": "Report a problem",
@@ -805,7 +820,10 @@
     "resolve": "Record decision",
     "resolved": "Decision recorded.",
     "needWallet": "Bind your wallet in onboarding first.",
-    "notArbiter": "This area is for arbiters. Ask support if you should have access."
+    "notArbiter": "This area is for arbiters. Ask support if you should have access.",
+    "draftRestored": "E weghachiri mkpebi gị echekwara na ngwaọrụ a.",
+    "draftSaved": "Echekwara mkpebi gị na ngwaọrụ a.",
+    "draftDiscard": "Tụfuo ndepụta"
   },
   "admin": {
     "title": "Admin console",
@@ -865,7 +883,13 @@
       "noChanges": "No changes yet.",
       "change": "{from} → {to} {unit}",
       "prepare": "Prepare change",
-      "preparing": "Preparing…"
+      "preparing": "Preparing…",
+      "history": {
+        "title": "Akụkọ mgbanwe paramita",
+        "empty": "Enwebeghị mgbanwe paramita e dekọrọ.",
+        "proposalLink": "Atụmatụ #{id}",
+        "byActor": "Site na {actor}"
+      }
     },
     "categories": {
       "help": "Only enabled categories can be used for new pools. Each change is prepared as a transaction that signers must approve on chain.",
@@ -888,6 +912,12 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "audit": {
+      "exportCsv": "Bupụ CSV",
+      "exporting": "Na-ebupụ…",
+      "exported": "E bupụrụ ndekọ nyocha {count}.",
+      "rateLimited": "E ruru oke mbupụ. Nwaa ọzọ n'ime {seconds}s."
     }
   },
   "statement": {

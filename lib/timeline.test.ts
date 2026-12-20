@@ -1,90 +1,138 @@
 import { describe, expect, it } from 'vitest';
-import { TIMELINE_STEPS, timelineStatus, FINAL_STATES } from './timeline';
+import {
+  FINAL_STATES,
+  organizerNextAction,
+  TIMELINE_STEPS,
+  timelineStatus,
+} from './timeline';
 import type { PoolState } from './types';
 
-describe('timeline state mapping', () => {
+describe('timeline state mapping (table tests)', () => {
   describe('timelineStatus', () => {
-    it('maps Open state to joining step', () => {
-      expect(timelineStatus('Open', false)).toEqual({ step: 0, failed: false });
-      expect(timelineStatus('Open', true)).toEqual({ step: 0, failed: false });
-    });
-
-    it('maps Filled state to filled step', () => {
-      expect(timelineStatus('Filled', false)).toEqual({ step: 1, failed: false });
-      expect(timelineStatus('Filled', true)).toEqual({ step: 1, failed: false });
-    });
-
-    it('maps Accepted state to accepted step', () => {
-      expect(timelineStatus('Accepted', false)).toEqual({ step: 2, failed: false });
-      expect(timelineStatus('Accepted', true)).toEqual({ step: 2, failed: false });
-    });
-
-    it('maps Dispatched state to onTheWay step', () => {
-      expect(timelineStatus('Dispatched', false)).toEqual({ step: 3, failed: false });
-      expect(timelineStatus('Dispatched', true)).toEqual({ step: 3, failed: false });
-    });
-
-    it('maps Delivered state to arrived or collected depending on iCollected', () => {
-      expect(timelineStatus('Delivered', false)).toEqual({ step: 4, failed: false });
-      expect(timelineStatus('Delivered', true)).toEqual({ step: 5, failed: false });
-    });
-
-    it('maps Settled state to done step', () => {
-      expect(timelineStatus('Settled', false)).toEqual({ step: 6, failed: false });
-      expect(timelineStatus('Settled', true)).toEqual({ step: 6, failed: false });
-    });
-
-    it('maps failed states to failed status', () => {
-      const failedStates: PoolState[] = ['Expired', 'Failed', 'Cancelled'];
-      for (const state of failedStates) {
-        expect(timelineStatus(state, false)).toEqual({ step: -1, failed: true });
-        expect(timelineStatus(state, true)).toEqual({ step: -1, failed: true });
-      }
+    it.each<{
+      caseName: string;
+      state: PoolState | string;
+      iCollected: boolean;
+      expected: { step: number; failed: boolean };
+    }>([
+      { caseName: 'Open (not collected)', state: 'Open', iCollected: false, expected: { step: 0, failed: false } },
+      { caseName: 'Open (collected)', state: 'Open', iCollected: true, expected: { step: 0, failed: false } },
+      { caseName: 'Filled (not collected)', state: 'Filled', iCollected: false, expected: { step: 1, failed: false } },
+      { caseName: 'Filled (collected)', state: 'Filled', iCollected: true, expected: { step: 1, failed: false } },
+      { caseName: 'Accepted (not collected)', state: 'Accepted', iCollected: false, expected: { step: 2, failed: false } },
+      { caseName: 'Accepted (collected)', state: 'Accepted', iCollected: true, expected: { step: 2, failed: false } },
+      { caseName: 'Dispatched (not collected)', state: 'Dispatched', iCollected: false, expected: { step: 3, failed: false } },
+      { caseName: 'Dispatched (collected)', state: 'Dispatched', iCollected: true, expected: { step: 3, failed: false } },
+      { caseName: 'Delivered (not collected)', state: 'Delivered', iCollected: false, expected: { step: 4, failed: false } },
+      { caseName: 'Delivered (collected)', state: 'Delivered', iCollected: true, expected: { step: 5, failed: false } },
+      { caseName: 'Settled (not collected)', state: 'Settled', iCollected: false, expected: { step: 6, failed: false } },
+      { caseName: 'Settled (collected)', state: 'Settled', iCollected: true, expected: { step: 6, failed: false } },
+      { caseName: 'Expired (not collected)', state: 'Expired', iCollected: false, expected: { step: -1, failed: true } },
+      { caseName: 'Expired (collected)', state: 'Expired', iCollected: true, expected: { step: -1, failed: true } },
+      { caseName: 'Failed (not collected)', state: 'Failed', iCollected: false, expected: { step: -1, failed: true } },
+      { caseName: 'Failed (collected)', state: 'Failed', iCollected: true, expected: { step: -1, failed: true } },
+      { caseName: 'Cancelled (not collected)', state: 'Cancelled', iCollected: false, expected: { step: -1, failed: true } },
+      { caseName: 'Cancelled (collected)', state: 'Cancelled', iCollected: true, expected: { step: -1, failed: true } },
+      { caseName: 'Disputed-like unknown state', state: 'Disputed', iCollected: false, expected: { step: -1, failed: true } },
+      { caseName: 'Unknown state fallback', state: 'MysteryState', iCollected: true, expected: { step: -1, failed: true } },
+    ])('maps $caseName', ({ state, iCollected, expected }) => {
+      expect(timelineStatus(state as PoolState, iCollected)).toEqual(expected);
     });
   });
 
-  describe('TIMELINE_STEPS', () => {
-    it('has correct order and length', () => {
-      expect(TIMELINE_STEPS).toEqual(['joining', 'filled', 'accepted', 'onTheWay', 'arrived', 'collected', 'done']);
-      expect(TIMELINE_STEPS).toHaveLength(7);
+  describe('organizerNextAction', () => {
+    const allStates: PoolState[] = [
+      'Open',
+      'Filled',
+      'Accepted',
+      'Dispatched',
+      'Delivered',
+      'Settled',
+      'Expired',
+      'Failed',
+      'Cancelled',
+    ];
+
+    it.each<{
+      caseName: string;
+      state: PoolState;
+      needsAction: boolean;
+    }>([
+      { caseName: 'Open', state: 'Open', needsAction: true },
+      { caseName: 'Filled', state: 'Filled', needsAction: false },
+      { caseName: 'Accepted', state: 'Accepted', needsAction: true },
+      { caseName: 'Dispatched', state: 'Dispatched', needsAction: true },
+      { caseName: 'Delivered', state: 'Delivered', needsAction: false },
+      { caseName: 'Settled', state: 'Settled', needsAction: false },
+      { caseName: 'Expired', state: 'Expired', needsAction: false },
+      { caseName: 'Failed', state: 'Failed', needsAction: false },
+      { caseName: 'Cancelled', state: 'Cancelled', needsAction: false },
+    ])('returns expected needsAction flag for $caseName', ({ state, needsAction }) => {
+      expect(organizerNextAction(state).needsAction).toBe(needsAction);
     });
 
-    it('contains no duplicates', () => {
-      const unique = new Set(TIMELINE_STEPS);
-      expect(unique.size).toBe(TIMELINE_STEPS.length);
-    });
-  });
-
-  describe('FINAL_STATES', () => {
-    it('contains only terminal pool states', () => {
-      expect(FINAL_STATES).toEqual(['Settled', 'Expired', 'Failed', 'Cancelled']);
-      expect(FINAL_STATES).toHaveLength(4);
-    });
-
-    it('contains no duplicates', () => {
-      const unique = new Set(FINAL_STATES);
-      expect(unique.size).toBe(FINAL_STATES.length);
-    });
-
-    it('all final states map to failed status', () => {
-      for (const state of FINAL_STATES) {
-        const result = timelineStatus(state, false);
-        expect(result.failed).toBe(state !== 'Settled');
-        if (state === 'Settled') {
-          expect(result.step).toBe(6);
+    it('matches snapshot of organizer labels across all pool states', () => {
+      const labelMap = Object.fromEntries(
+        allStates.map((state) => [state, organizerNextAction(state)]),
+      );
+      expect(labelMap).toMatchInlineSnapshot(`
+        {
+          "Accepted": {
+            "label": "Confirm delivery when goods arrive",
+            "needsAction": true,
+          },
+          "Cancelled": {
+            "label": "Closed — member refunds apply",
+            "needsAction": false,
+          },
+          "Delivered": {
+            "label": "Waiting for members to collect",
+            "needsAction": false,
+          },
+          "Dispatched": {
+            "label": "Confirm delivery when goods arrive",
+            "needsAction": true,
+          },
+          "Expired": {
+            "label": "Closed — member refunds apply",
+            "needsAction": false,
+          },
+          "Failed": {
+            "label": "Closed — member refunds apply",
+            "needsAction": false,
+          },
+          "Filled": {
+            "label": "Waiting for supplier acceptance",
+            "needsAction": false,
+          },
+          "Open": {
+            "label": "Share this group buy to invite members",
+            "needsAction": true,
+          },
+          "Settled": {
+            "label": "Completed",
+            "needsAction": false,
+          },
         }
-      }
+      `);
     });
   });
 
-  describe('step indices match TIMELINE_STEPS array', () => {
-    it('all non-failed states map to indices within TIMELINE_STEPS bounds', () => {
-      const happyPathStates: PoolState[] = ['Open', 'Filled', 'Accepted', 'Dispatched', 'Delivered', 'Settled'];
-      for (const state of happyPathStates) {
-        const result = timelineStatus(state, false);
-        expect(result.step).toBeGreaterThanOrEqual(0);
-        expect(result.step).toBeLessThan(TIMELINE_STEPS.length);
-      }
+  describe('TIMELINE_STEPS and FINAL_STATES invariants', () => {
+    it('has unique ordered steps and terminal states', () => {
+      expect(TIMELINE_STEPS).toEqual([
+        'joining',
+        'filled',
+        'accepted',
+        'onTheWay',
+        'arrived',
+        'collected',
+        'done',
+      ]);
+      expect(new Set(TIMELINE_STEPS).size).toBe(TIMELINE_STEPS.length);
+
+      expect(FINAL_STATES).toEqual(['Settled', 'Expired', 'Failed', 'Cancelled']);
+      expect(new Set(FINAL_STATES).size).toBe(FINAL_STATES.length);
     });
   });
 });

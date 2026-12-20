@@ -1,5 +1,6 @@
 'use client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
@@ -88,7 +89,9 @@ export default function Users() {
             {sortedData.map((u) => (
               <tr key={u.id} className="hover:bg-neutral-50/50" data-testid="user-row">
                 <th scope="row" className="py-3 px-3 font-semibold text-neutral-900 align-top">
-                  {u.displayName ?? u.phone}
+                  <Link href={`/admin/users/${encodeURIComponent(u.id)}`} className="underline hover:text-emerald-800">
+                    {u.displayName ?? u.phone}
+                  </Link>
                 </th>
                 <td className="py-3 px-3 text-neutral-700 align-top">{u.phone}</td>
                 <td className="py-3 px-3 text-neutral-700 align-top">
@@ -97,6 +100,12 @@ export default function Users() {
                 </td>
                 <td className="py-3 px-3 align-top">
                   <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/admin/users/${encodeURIComponent(u.id)}`}
+                      className="inline-flex min-h-12 items-center rounded-lg border border-emerald-800 px-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-50"
+                    >
+                      {t('viewDetails')}
+                    </Link>
                     {(['ORGANIZER', 'ARBITER'] as const).map((role) => (
                       <button key={role} className={btn} onClick={() => void run(`/admin/users/${u.id}/roles`, { role })}>
                         {t('grant', { role })}

@@ -115,3 +115,40 @@ export async function sha256Hex(text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+export type DisputeSlaState = 'on_time' | 'due_soon' | 'overdue';
+
+export interface DisputeSlaReminder {
+  state: DisputeSlaState;
+  hoursRemaining: number;
+  dueAtMs: number;
+}
+
+/**
+ * Classifies a dispute's response deadline into `on_time`, `due_soon`, or `overdue`.
+ * Respects an explicit non-positive `msToSla` from the server as well as elapsed `slaDueAt`.
+ */
+export function disputeSlaStatus(
+  d: Pick<DisputeView, 'slaDueAt' | 'msToSla'>,
+  now: number = Date.now(),
+  dueSoonHours: number = 12,
+): DisputeSlaReminder {
+  const dueAtMs = deadlineMs(d, now);
+  const explicitBreach = d.msToSla !== undefined && d.msToSla <= 0;
+  if (explicitBreach || dueAtMs <= now) {
+    return { state: 'overdue', hoursRemaining: 0, dueAtMs };
+  }
+  const hoursRemaining = hoursLeft(new Date(dueAtMs), now);
+  const state: DisputeSlaState = hoursRemaining <= dueSoonHours ? 'due_soon' : 'on_time';
+  return { state, hoursRemaining, dueAtMs };
+}
+
+/** Returns OPEN disputes ordered by nearest or most-overdue response deadline first. */
+export function openDisputeReminders<T extends Pick<DisputeView, 'id' | 'state' | 'slaDueAt' | 'msToSla'>>(
+  disputes: readonly T[],
+  now: number = Date.now(),
+): T[] {
+  return disputes
+    .filter((d) => d.state === 'OPEN')
+    .sort((a, b) => deadlineMs(a, now) - deadlineMs(b, now) || a.id.localeCompare(b.id));
+}

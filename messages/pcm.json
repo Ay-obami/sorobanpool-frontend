@@ -632,9 +632,15 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (like 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
-      ,"characters": "{count} / {max} characters",
-      "draft": { "idle": "Draft changes dey wait", "saving": "Dey save draft…", "saved": "Draft don save", "conflict": "This draft change for another tab. Reload page to keep the server version.", "error": "Draft no fit save. Check your connection and keep this page open." }
+      "descriptionLabel": "Description",
+      "characters": "{count} / {max} characters",
+      "draft": {
+        "idle": "Draft changes dey wait",
+        "saving": "Dey save draft…",
+        "saved": "Draft don save",
+        "conflict": "This draft change for another tab. Reload page to keep the server version.",
+        "error": "Draft no fit save. Check your connection and keep this page open."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -664,7 +670,15 @@
       "slaHours": "{hrs}h left",
       "stateOPEN": "Open",
       "stateRESOLVED": "Resolved",
-      "stateTIMED_OUT": "Time don pass"
+      "stateTIMED_OUT": "Time don pass",
+      "slaOnTime": "E dey on time · {hrs}h remain",
+      "slaDueSoon": "Time don near · {hrs}h remain",
+      "slaOverdue": "Time don pass",
+      "slaDeadline": "Last time to answer: {deadline}",
+      "slaRemindersTitle": "Dispute answer reminders",
+      "slaRemindersHint": "Answer before time finish so your supplier name go stay clean.",
+      "viewDispute": "See dispute",
+      "manageDisputes": "Handle disputes"
     },
     "badgeTitle": "Supplier reputation",
     "bondFree": "Free: {free}",
@@ -848,7 +862,8 @@
       "grant": "Make {role}",
       "attest": "Verify as {role}",
       "saved": "E don save.",
-      "roles": "Roles"
+      "roles": "Roles",
+      "viewDetails": "See full info"
     },
     "offers": {
       "takedown": "Take down",
@@ -890,6 +905,37 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "userDetail": {
+      "backToUsers": "Go back to users",
+      "unnamedUser": "User no get name",
+      "userIdLabel": "User ID: {id}",
+      "statusACTIVE": "Active",
+      "statusSUSPENDED": "Suspended",
+      "statusLOCKED": "Locked",
+      "maskedPhoneLabel": "Phone (hidden)",
+      "maskedEmailLabel": "Email (hidden)",
+      "accountIdLabel": "Account ID",
+      "suspendUser": "Suspend user",
+      "reactivateUser": "Reactivate user",
+      "rolesTitle": "Roles",
+      "noRoles": "No role yet.",
+      "grantRole": "Give {role}",
+      "revokeRole": "Comot {role}",
+      "sessionsTitle": "Sessions",
+      "noSessions": "No session dey.",
+      "sessionActive": "Active",
+      "sessionRevoked": "Don comot",
+      "sessionLastActive": "Last active {date}",
+      "revokeSession": "End session",
+      "revokeAllSessions": "End all sessions",
+      "approvalTitle": "Approve action: {action}",
+      "approvalNote": "We go save this change for audit log. Talk why you dey do am.",
+      "approvalReasonLabel": "Reason for approval (must put)",
+      "approvalReasonRequired": "Put reason before you continue.",
+      "confirmApproval": "Approve and do am",
+      "approving": "E dey approve…",
+      "actionApproved": "Action don approve and save."
     }
   },
   "statement": {

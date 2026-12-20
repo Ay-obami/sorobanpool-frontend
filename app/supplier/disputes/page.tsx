@@ -1,13 +1,14 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useNow } from '@/lib/useNow';
 import { useLocale, useTranslations } from 'next-intl';
-import { formatNumber } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRequireAuth } from '@/lib/auth';
 import { getSupplierDisputes, submitDisputeResponse, type SupplierDispute } from '@/lib/api';
-import { hoursLeft, slaBreached } from '@/lib/disputes';
+import { disputeSlaStatus, openDisputeReminders, type DisputeSlaState } from '@/lib/disputes';
 import { useSession } from '@/lib/store';
 import { uploadEvidence } from '@/lib/upload';
 
@@ -21,24 +22,95 @@ interface ResponseFormState {
   evidenceFile: File | null;
 }
 
+const SLA_STYLES: Record<DisputeSlaState, string> = {
+  on_time: 'border border-emerald-300 bg-emerald-100 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-900 dark:text-emerald-200',
+  due_soon: 'border border-amber-400 bg-amber-100 text-amber-900 dark:border-amber-700 dark:bg-amber-900 dark:text-amber-200',
+  overdue: 'border border-red-400 bg-red-100 text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-200',
+};
+
 function SlaChip({ slaDueAt, msToSla, state }: { slaDueAt: string; msToSla: number; state: DisputeState }) {
   const t = useTranslations('supplier.disputes');
   const now = useNow();
   if (state !== 'OPEN') return null;
-  const hrs = hoursLeft(slaDueAt, now);
-  const breached = slaBreached({ msToSla });
+  const sla = disputeSlaStatus({ slaDueAt, msToSla }, now);
+
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
-        breached
-          ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
-          : hrs <= 12
-          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300'
-          : 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-      }`}
+      data-sla-state={sla.state}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${SLA_STYLES[sla.state]}`}
     >
-      {breached ? t('slaBreached') : t('slaHours', { hrs })}
+      {sla.state === 'overdue' ? (
+        <>
+          <span>{t('slaOverdue')}</span>
+          <span aria-hidden="true">·</span>
+          <span>{t('slaBreached')}</span>
+        </>
+      ) : sla.state === 'due_soon' ? (
+        t('slaDueSoon', { hrs: sla.hoursRemaining })
+      ) : (
+        t('slaOnTime', { hrs: sla.hoursRemaining })
+      )}
     </span>
+  );
+}
+
+function SlaRemindersBanner({ disputes }: { disputes: DisputeItem[] }) {
+  const t = useTranslations('supplier.disputes');
+  const locale = useLocale();
+  const now = useNow();
+  const open = openDisputeReminders(disputes, now);
+  if (open.length === 0) return null;
+
+  return (
+    <section
+      aria-labelledby="sla-reminders-heading"
+      className="rounded-xl border border-amber-300 bg-amber-50/70 p-4 space-y-3 dark:border-amber-800 dark:bg-amber-950/40"
+    >
+      <div className="space-y-1">
+        <h2 id="sla-reminders-heading" className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+          {t('slaRemindersTitle')}
+        </h2>
+        <p className="text-xs text-neutral-700 dark:text-neutral-300">{t('slaRemindersHint')}</p>
+      </div>
+      <ul className="space-y-2">
+        {open.map((dispute) => {
+          const sla = disputeSlaStatus({ slaDueAt: dispute.slaDueAt, msToSla: dispute.msToSla }, now);
+          return (
+            <li
+              key={dispute.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-900"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
+                  {dispute.itemName ?? t('unknownItem')}
+                </p>
+                <p className="text-xs text-gray-700 dark:text-gray-300">
+                  {t('slaDeadline', { deadline: formatDate(dispute.slaDueAt, locale) })}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  data-sla-state={sla.state}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${SLA_STYLES[sla.state]}`}
+                >
+                  {sla.state === 'overdue'
+                    ? t('slaOverdue')
+                    : sla.state === 'due_soon'
+                      ? t('slaDueSoon', { hrs: sla.hoursRemaining })
+                      : t('slaOnTime', { hrs: sla.hoursRemaining })}
+                </span>
+                <Link
+                  href={`/disputes/${encodeURIComponent(dispute.id)}`}
+                  className="inline-flex min-h-11 items-center rounded-md border border-emerald-800 px-3 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-200"
+                >
+                  {t('viewDispute')}
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -163,7 +235,7 @@ function DisputeCard({ dispute }: { dispute: DisputeItem }) {
   const [responding, setResponding] = useState(false);
 
   return (
-    <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm p-5 space-y-3">
+    <div id={`dispute-${dispute.id}`} className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm p-5 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
@@ -173,7 +245,7 @@ function DisputeCard({ dispute }: { dispute: DisputeItem }) {
             {t('openedBy', { opener: dispute.opener.slice(0, 8) + '…' })}
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <SlaChip slaDueAt={dispute.slaDueAt} msToSla={dispute.msToSla} state={dispute.state} />
           <span
             className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
@@ -193,15 +265,29 @@ function DisputeCard({ dispute }: { dispute: DisputeItem }) {
         {t('claimedAmount', { amount: formatNumber(dispute.claimedAmount, locale) })}
       </p>
 
-      {dispute.state === 'OPEN' && !responding && (
-        <button
-          type="button"
-          onClick={() => setResponding(true)}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-        >
-          {t('respondButton')}
-        </button>
+      {dispute.state === 'OPEN' && (
+        <p className="text-xs text-gray-700 dark:text-gray-300">
+          {t('slaDeadline', { deadline: formatDate(dispute.slaDueAt, locale) })}
+        </p>
       )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        {dispute.state === 'OPEN' && !responding && (
+          <button
+            type="button"
+            onClick={() => setResponding(true)}
+            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            {t('respondButton')}
+          </button>
+        )}
+        <Link
+          href={`/disputes/${encodeURIComponent(dispute.id)}`}
+          className="inline-flex min-h-11 items-center rounded-md border border-gray-500 px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200"
+        >
+          {t('viewDispute')}
+        </Link>
+      </div>
 
       {responding && (
         <ResponseForm
@@ -250,6 +336,8 @@ export default function SupplierDisputesPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 space-y-8">
       <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('title')}</h1>
+
+      <SlaRemindersBanner disputes={disputes} />
 
       {open.length === 0 && closed.length === 0 && (
         <p className="text-gray-600 dark:text-gray-400">{t('empty')}</p>

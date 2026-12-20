@@ -632,9 +632,15 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (for example 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
-      ,"characters": "{count} / {max} characters",
-      "draft": { "idle": "Draft changes pending", "saving": "Saving draft…", "saved": "Draft saved", "conflict": "This draft changed in another tab. Reload the page to keep the server version.", "error": "Draft could not be saved. Check your connection and keep this page open." }
+      "descriptionLabel": "Description",
+      "characters": "{count} / {max} characters",
+      "draft": {
+        "idle": "Draft changes pending",
+        "saving": "Saving draft…",
+        "saved": "Draft saved",
+        "conflict": "This draft changed in another tab. Reload the page to keep the server version.",
+        "error": "Draft could not be saved. Check your connection and keep this page open."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -664,7 +670,15 @@
       "slaHours": "{hrs}h left",
       "stateOPEN": "Open",
       "stateRESOLVED": "Resolved",
-      "stateTIMED_OUT": "Timed out"
+      "stateTIMED_OUT": "Timed out",
+      "slaOnTime": "On time · {hrs}h left",
+      "slaDueSoon": "Due soon · {hrs}h left",
+      "slaOverdue": "Overdue",
+      "slaDeadline": "Response deadline: {deadline}",
+      "slaRemindersTitle": "Dispute response reminders",
+      "slaRemindersHint": "Respond before the deadline to protect your supplier reputation.",
+      "viewDispute": "View dispute",
+      "manageDisputes": "Manage disputes"
     },
     "badgeTitle": "Supplier reputation",
     "bondFree": "Free: {free}",
@@ -848,7 +862,8 @@
       "grant": "Make {role}",
       "attest": "Verify as {role}",
       "saved": "Saved.",
-      "roles": "Roles"
+      "roles": "Roles",
+      "viewDetails": "View details"
     },
     "offers": {
       "takedown": "Take down",
@@ -890,6 +905,37 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "userDetail": {
+      "backToUsers": "Back to users",
+      "unnamedUser": "Unnamed user",
+      "userIdLabel": "User ID: {id}",
+      "statusACTIVE": "Active",
+      "statusSUSPENDED": "Suspended",
+      "statusLOCKED": "Locked",
+      "maskedPhoneLabel": "Phone (masked)",
+      "maskedEmailLabel": "Email (masked)",
+      "accountIdLabel": "Account ID",
+      "suspendUser": "Suspend user",
+      "reactivateUser": "Reactivate user",
+      "rolesTitle": "Roles",
+      "noRoles": "No roles assigned.",
+      "grantRole": "Grant {role}",
+      "revokeRole": "Revoke {role}",
+      "sessionsTitle": "Sessions",
+      "noSessions": "No active or recent sessions.",
+      "sessionActive": "Active",
+      "sessionRevoked": "Revoked",
+      "sessionLastActive": "Last active {date}",
+      "revokeSession": "Revoke session",
+      "revokeAllSessions": "Revoke all sessions",
+      "approvalTitle": "Approve action: {action}",
+      "approvalNote": "This change is recorded in the audit log. Explain why you are making it.",
+      "approvalReasonLabel": "Approval reason (required)",
+      "approvalReasonRequired": "Enter an approval reason before continuing.",
+      "confirmApproval": "Approve and run",
+      "approving": "Approving…",
+      "actionApproved": "Action approved and recorded."
     }
   },
   "statement": {

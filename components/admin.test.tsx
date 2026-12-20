@@ -18,6 +18,7 @@ import SupplierReview from '@/app/admin/suppliers/[id]/page';
 import Audit from '@/app/admin/audit/page';
 import AdminOffers from '@/app/admin/offers/page';
 import AdminDisputes from '@/app/admin/disputes/page';
+import AdminUserDetail from '@/app/admin/users/[id]/page';
 
 const wrap = (ui: React.ReactElement) => renderIntl(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 const overview: RiskOverview = {
@@ -381,5 +382,84 @@ describe('admin lists semantic table markup and accessibility', () => {
     const auditView = wrap(<Audit />);
     await screen.findByRole('table');
     expect(await violations(auditView.container)).toEqual([]);
+  });
+});
+
+describe('admin user detail page', () => {
+  const userDetail = {
+    id: 'u1',
+    phone: '+2348011119876',
+    email: 'musa@example.com',
+    displayName: 'Alhaji Musa',
+    status: 'ACTIVE' as const,
+    walletAddress: 'GADMINACCOUNTAAAA1111',
+    roles: [{ role: 'ORGANIZER', level: 1, grantedAt: '2026-10-01T10:00:00Z' }],
+    sessions: [
+      { id: 'sess-1', device: 'Chrome on Android', ipMasked: '102.89.•••.12', createdAt: '2026-10-01T10:00:00Z', lastActiveAt: '2026-10-10T10:00:00Z', active: true },
+      { id: 'sess-2', device: 'Safari on iOS', createdAt: '2026-09-15T10:00:00Z', lastActiveAt: '2026-09-20T10:00:00Z', active: false },
+    ],
+  };
+
+  it('shows roles, status, sessions, and masked contact details without exposing raw phone/email', async () => {
+    handler = async () => userDetail;
+    const { container } = wrap(<AdminUserDetail />);
+    expect(await screen.findByText('Alhaji Musa')).toBeInTheDocument();
+    expect(screen.getByText('Active')).toBeInTheDocument();
+    expect(screen.getByText('ORGANIZER')).toBeInTheDocument();
+    expect(screen.getByText('Chrome on Android')).toBeInTheDocument();
+    expect(screen.getByTestId('masked-phone')).toHaveTextContent('+234 •••• 9876');
+    expect(screen.getByTestId('masked-email')).toHaveTextContent('m••••@example.com');
+    expect(screen.queryByText('+2348011119876')).toBeNull();
+    expect(screen.queryByText('musa@example.com')).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it('requires explicit approval with a reason before executing sensitive actions', async () => {
+    const calls: { path: string; body?: unknown }[] = [];
+    handler = async (p, o) => {
+      if (p.includes('/status') || p.includes('/roles') || p.includes('/revoke')) {
+        calls.push({ path: p, body: o?.body });
+        return { ok: true };
+      }
+      return userDetail;
+    };
+    wrap(<AdminUserDetail />);
+    await screen.findByText('Alhaji Musa');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend user' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Approve action: Suspend user');
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and run' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter an approval reason before continuing.');
+    expect(calls).toEqual([]);
+
+    fireEvent.change(screen.getByLabelText(/Approval reason/), { target: { value: 'Confirmed fraud report' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and run' }));
+    expect(await screen.findByText('Action approved and recorded.')).toBeInTheDocument();
+    expect(calls).toContainEqual({
+      path: '/admin/users/u1/status',
+      body: { status: 'SUSPENDED', reason: 'Confirmed fraud report' },
+    });
+  });
+
+  it('revokes an individual session only after approval', async () => {
+    const calls: { path: string; body?: unknown }[] = [];
+    handler = async (p, o) => {
+      if (p.includes('/revoke')) {
+        calls.push({ path: p, body: o?.body });
+        return { ok: true };
+      }
+      return userDetail;
+    };
+    wrap(<AdminUserDetail />);
+    await screen.findByText('Chrome on Android');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Revoke session' }));
+    fireEvent.change(screen.getByLabelText(/Approval reason/), { target: { value: 'User lost device' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and run' }));
+    expect(await screen.findByText('Action approved and recorded.')).toBeInTheDocument();
+    expect(calls).toContainEqual({
+      path: '/admin/users/u1/sessions/sess-1/revoke',
+      body: { reason: 'User lost device' },
+    });
   });
 });

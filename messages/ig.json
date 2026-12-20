@@ -662,7 +662,15 @@
       "slaHours": "{hrs}h left",
       "stateOPEN": "Mepee",
       "stateRESOLVED": "E doziegoro",
-      "stateTIMED_OUT": "Timed out"
+      "stateTIMED_OUT": "Timed out",
+      "slaOnTime": "N'oge · {hrs}h fọdụrụ",
+      "slaDueSoon": "Oge eruola nso · {hrs}h fọdụrụ",
+      "slaOverdue": "Oge agafeela",
+      "slaDeadline": "Oge njedebe nzaghachi: {deadline}",
+      "slaRemindersTitle": "Ncheta nzaghachi esemokwu",
+      "slaRemindersHint": "Zaghachi tupu oge agwụ iji chebe aha onye na-ebubata ngwaahịa gị.",
+      "viewDispute": "Lee esemokwu",
+      "manageDisputes": "Jikwaa esemokwu"
     },
     "badgeTitle": "Supplier reputation",
     "bondFree": "Free: {free}",
@@ -846,7 +854,8 @@
       "grant": "Make {role}",
       "attest": "Verify as {role}",
       "saved": "Saved.",
-      "roles": "Roles"
+      "roles": "Roles",
+      "viewDetails": "Lee nkọwa"
     },
     "offers": {
       "takedown": "Take down",
@@ -888,6 +897,37 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "userDetail": {
+      "backToUsers": "Laghachi n'aka ndị ọrụ",
+      "unnamedUser": "Onye ọrụ enweghị aha",
+      "userIdLabel": "ID onye ọrụ: {id}",
+      "statusACTIVE": "Na-arụ ọrụ",
+      "statusSUSPENDED": "Akwụsịla",
+      "statusLOCKED": "Akpọchiri",
+      "maskedPhoneLabel": "Ekwentị (ezoro ezo)",
+      "maskedEmailLabel": "Email (ezoro ezo)",
+      "accountIdLabel": "ID akaụntụ",
+      "suspendUser": "Kwụsị onye ọrụ",
+      "reactivateUser": "Maliteghachi onye ọrụ",
+      "rolesTitle": "Ọrụ",
+      "noRoles": "Enweghị ọrụ e nyere.",
+      "grantRole": "Nye {role}",
+      "revokeRole": "Wepụ {role}",
+      "sessionsTitle": "Oge nnọkọ",
+      "noSessions": "Enweghị oge nnọkọ.",
+      "sessionActive": "Na-arụ ọrụ",
+      "sessionRevoked": "Ewepụrụ",
+      "sessionLastActive": "Rụrụ ọrụ ikpeazụ {date}",
+      "revokeSession": "Kwụsị oge nnọkọ",
+      "revokeAllSessions": "Kwụsị oge nnọkọ niile",
+      "approvalTitle": "Kwado omume: {action}",
+      "approvalNote": "A ga-edekọ mgbanwe a. Kọwaa ihe kpatara ya.",
+      "approvalReasonLabel": "Ihe kpatara nkwado (dị mkpa)",
+      "approvalReasonRequired": "Tinye ihe kpatara nkwado tupu ịga n'ihu.",
+      "confirmApproval": "Kwado ma mee ya",
+      "approving": "Na-akwado…",
+      "actionApproved": "E kwadoro ma dekọọ omume ahụ."
     }
   },
   "statement": {

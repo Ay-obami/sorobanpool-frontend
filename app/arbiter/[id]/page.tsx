@@ -1,16 +1,19 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
+import { ArbiterShortcutsHelp } from '@/components/arbiter/ArbiterShortcutsHelp';
 import { useConfirm } from '@/components/ConfirmDialog';
-import { api } from '@/lib/api';
-import { useRequireAuth } from '@/lib/auth';
 import { CaseContext } from '@/components/dispute/CaseContext';
+import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { UserText } from '@/components/ui/UserText';
-import { outcomePreview, sha256Hex, type CaseEvent, type CaseStatement, type CaseTerms, type EvidenceItem, type OutcomeInput, type OutcomeKind } from '@/lib/disputes';
+import { api } from '@/lib/api';
+import { isEditableTarget } from '@/lib/arbiter-shortcuts';
+import { useRequireAuth } from '@/lib/auth';
+import { outcomePreview, sha256Hex, sortAndFilterQueue, type CaseEvent, type CaseStatement, type CaseTerms, type EvidenceItem, type OutcomeInput, type OutcomeKind } from '@/lib/disputes';
 import { formatUsdc, toStroops } from '@/lib/format';
 import { runAction, type Prepared } from '@/lib/tx';
 import type { DisputeView } from '@/lib/types';
@@ -49,6 +52,7 @@ export default function ArbiterWorkspace() {
   const { ready } = useRequireAuth();
   const { ask, dialog } = useConfirm();
   const q = useQuery({ queryKey: ['arbiter', id], queryFn: () => api<Workspace>(`/arbiter/disputes/${id}`), enabled: ready });
+  const queueQuery = useQuery({ queryKey: ['arbiter', 'queue'], queryFn: () => api<DisputeView[]>('/arbiter/queue'), enabled: ready });
   const [kind, setKind] = useState<OutcomeKind>('ReleaseToSupplier');
   const [units, setUnits] = useState(1);
   const [pct, setPct] = useState(50);
@@ -57,14 +61,52 @@ export default function ArbiterWorkspace() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [hashed, setHashed] = useState({ text: '', hash: '' });
+  const [helpOpen, setHelpOpen] = useState(false);
   // Only show a hash that belongs to the text currently in the box.
   const hash = reasoning && hashed.text === reasoning ? hashed.hash : '';
   const [copied, setCopied] = useState(false);
+
+  const sortedQueue = queueQuery.data ? sortAndFilterQueue(queueQuery.data, { sort: 'sla' }) : [];
+  const currentIndex = sortedQueue.findIndex((d) => d.id === id);
+  const prevDispute = currentIndex > 0 ? sortedQueue[currentIndex - 1] : null;
+  const nextDispute = currentIndex >= 0 && currentIndex < sortedQueue.length - 1 ? sortedQueue[currentIndex + 1] : null;
+
   useEffect(() => {
     let live = true;
     if (reasoning) void sha256Hex(reasoning).then((h) => { if (live) setHashed({ text: reasoning, hash: h }); });
     return () => { live = false; };
   }, [reasoning]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isEditableTarget(e.target)) return;
+
+      if (e.key === '?') {
+        e.preventDefault();
+        setHelpOpen((prev) => !prev);
+        return;
+      }
+
+      if (helpOpen) return;
+
+      if (e.key === 'j' || e.key === 'J') {
+        if (nextDispute) {
+          e.preventDefault();
+          router.push(`/arbiter/${nextDispute.id}`);
+        }
+      } else if (e.key === 'k' || e.key === 'K') {
+        if (prevDispute) {
+          e.preventDefault();
+          router.push(`/arbiter/${prevDispute.id}`);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [helpOpen, nextDispute, prevDispute, router]);
+
   if (!ready || q.isLoading) return <p>{common('loading')}</p>;
   if (q.error) return <ErrorExplainer error={q.error} onRetry={() => void q.refetch()} />;
   const w = q.data!;
@@ -99,6 +141,40 @@ export default function ArbiterWorkspace() {
   }
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href="/arbiter" className="inline-flex min-h-10 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4">
+          {t('shortcuts.backToQueue')}
+        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={!prevDispute}
+            onClick={() => prevDispute && router.push(`/arbiter/${prevDispute.id}`)}
+            aria-keyshortcuts="k"
+            className="min-h-10 rounded-lg border border-neutral-400 bg-white px-3 text-sm font-semibold text-neutral-900 hover:bg-neutral-50 disabled:opacity-50"
+          >
+            {t('shortcuts.previousButton')}
+          </button>
+          <button
+            type="button"
+            disabled={!nextDispute}
+            onClick={() => nextDispute && router.push(`/arbiter/${nextDispute.id}`)}
+            aria-keyshortcuts="j"
+            className="min-h-10 rounded-lg border border-neutral-400 bg-white px-3 text-sm font-semibold text-neutral-900 hover:bg-neutral-50 disabled:opacity-50"
+          >
+            {t('shortcuts.nextButton')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            aria-keyshortcuts="?"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-neutral-400 bg-white px-3 text-sm font-semibold text-neutral-900 hover:bg-neutral-50"
+          >
+            <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs">?</kbd>
+            <span>{t('shortcuts.button')}</span>
+          </button>
+        </div>
+      </div>
       <h1 className="text-2xl font-bold">#{w.dispute.id}{w.dispute.poolTitle && <> · <UserText value={w.dispute.poolTitle} /></>}</h1>
       <p><span className="text-sm text-neutral-700">{t('claimed')}: </span><strong>{w.dispute.claimedAmount} USD</strong></p>
       <CaseContext terms={w.terms ?? (w.dispute.poolTitle ? { title: w.dispute.poolTitle, totalUnits: w.pool?.totalUnits, finalUnitPrice: w.pool?.finalUnitPrice } : null)} events={w.timeline} statements={w.statements} reasonCode={w.dispute.reasonCode} />
@@ -137,6 +213,7 @@ export default function ArbiterWorkspace() {
       {done && <p role="status" className="rounded-xl bg-emerald-50 p-4 font-bold text-emerald-900">{t('resolved')}</p>}
       {error !== null && <ErrorExplainer error={error} />}
       {dialog}
+      <ArbiterShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );
 }

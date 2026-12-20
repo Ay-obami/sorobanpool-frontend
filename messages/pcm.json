@@ -31,7 +31,11 @@
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
     "error": "Something don spoil. Abeg try again.",
-    "helpLink": "Help"
+    "helpLink": "Help",
+    "updateAvailableDetail": "E don already save for your phone. If you reload am, e no go chop extra data.",
+    "updateFormWarning": "You dey fill form now. Finish am and save first, or reload anyhow.",
+    "reloadAnyway": "Reload anyhow",
+    "keepEditing": "Continue to dey fill"
   },
   "trust": {
     "message": "Your money dey safe. Supplier go only collect pay after goods don reach. If people no join reach target, we go return all your money back by itself."
@@ -632,9 +636,15 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (like 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
-      ,"characters": "{count} / {max} characters",
-      "draft": { "idle": "Draft changes dey wait", "saving": "Dey save draft…", "saved": "Draft don save", "conflict": "This draft change for another tab. Reload page to keep the server version.", "error": "Draft no fit save. Check your connection and keep this page open." }
+      "descriptionLabel": "Description",
+      "characters": "{count} / {max} characters",
+      "draft": {
+        "idle": "Draft changes dey wait",
+        "saving": "Dey save draft…",
+        "saved": "Draft don save",
+        "conflict": "This draft change for another tab. Reload page to keep the server version.",
+        "error": "Draft no fit save. Check your connection and keep this page open."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -807,7 +817,21 @@
     "resolve": "Record decision",
     "resolved": "Dem don record the decision.",
     "needWallet": "Bind your wallet for onboarding first.",
-    "notArbiter": "This place na for arbiters. Ask support if you suppose get access."
+    "notArbiter": "This place na for arbiters. Ask support if you suppose get access.",
+    "shortcuts": {
+      "button": "Shortcuts",
+      "title": "Keyboard shortcuts",
+      "nextDispute": "Next dispute",
+      "prevDispute": "Previous dispute",
+      "openDispute": "Open di dispute wey you select",
+      "toggleHelp": "Show or hide shortcuts help",
+      "closeHelp": "Close help",
+      "textFieldNote": "Shortcuts no dey work when you dey type inside text box.",
+      "close": "Close",
+      "backToQueue": "All disputes",
+      "previousButton": "Previous",
+      "nextButton": "Next"
+    }
   },
   "admin": {
     "title": "Admin console",
@@ -1111,5 +1135,13 @@
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "E pass your free bond.",
     "withdrawBtn": "Withdraw"
+  },
+  "network": {
+    "label": "How network be",
+    "offline": "No network",
+    "slow": "Network slow",
+    "fair": "Network manage",
+    "good": "Network good",
+    "saveData": "Save data mode"
   }
 }

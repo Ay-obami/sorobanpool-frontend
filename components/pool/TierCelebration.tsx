@@ -2,6 +2,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { formatNaira } from '@/lib/format';
+import { useSaveData } from '@/lib/network';
 
 interface TierCelebrationProps {
   poolId: string;
@@ -24,13 +25,14 @@ const noSubscription = () => () => {};
  * Lightweight, motion-safe banner shown once per tier per device when pool reaches a better tier.
  * Dismissed state remembered per pool and tier in localStorage.
  */
-export function TierCelebration({ 
-  poolId, 
-  currentPrice, 
+export function TierCelebration({
+  poolId,
+  currentPrice,
   previousPrice,
-  tierLevel 
+  tierLevel,
 }: TierCelebrationProps) {
   const t = useTranslations('pool');
+  const saveData = useSaveData();
   const storageKey = `tier-celebration-${poolId}-${tierLevel}`;
   const prefersReducedMotion = useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => true);
   // The server renders it as dismissed, so nothing flashes before localStorage has been read.
@@ -47,10 +49,10 @@ export function TierCelebration({
   if (!visible || !previousPrice) return null;
 
   const savings = calculateSavings(previousPrice, currentPrice);
-  const animationClass = prefersReducedMotion ? '' : 'animate-slide-in';
+  const animationClass = prefersReducedMotion || saveData ? '' : 'animate-slide-in';
 
   return (
-    <div 
+    <div
       role="status"
       aria-live="polite"
       className={`rounded-xl border-2 border-emerald-600 bg-emerald-50 p-4 ${animationClass}`}
@@ -78,18 +80,18 @@ export function TierCelebration({
           className="flex min-h-12 min-w-12 items-center justify-center rounded-lg p-2 text-emerald-900 hover:text-emerald-700"
           aria-label="Dismiss"
         >
-          <svg 
-            xmlns="http://www.w3.org/2000/svg" 
-            className="size-6" 
-            fill="none" 
-            viewBox="0 0 24 24" 
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="size-6"
+            fill="none"
+            viewBox="0 0 24 24"
             stroke="currentColor"
           >
-            <path 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
-              strokeWidth={2} 
-              d="M6 18L18 6M6 6l12 12" 
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
             />
           </svg>
         </button>

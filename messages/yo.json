@@ -31,7 +31,11 @@
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
     "error": "Something went wrong. Please try again.",
-    "helpLink": "Help"
+    "helpLink": "Help",
+    "updateAvailableDetail": "A ti fi pamọ́ sórí fóònù rẹ. Tún un ṣí kò ní lo àfikún data.",
+    "updateFormWarning": "O ní fọ́ọ̀mù kan tí o ń kọ. Parí kí o sì fi pamọ́ ná, tàbí kí o tún un ṣí.",
+    "reloadAnyway": "Tún un ṣí bẹ́ẹ̀",
+    "keepEditing": "Máa bá a lọ"
   },
   "trust": {
     "message": "A fi owó rẹ pamọ́ láìléwu. A máa sanwó fún olùpèsè lẹ́yìn tí ẹrù bá dé nìkan. Tí àwọn ènìyàn kò bá pé, a máa dá gbogbo owó rẹ padà láìdúró."
@@ -805,7 +809,21 @@
     "resolve": "Record decision",
     "resolved": "Decision recorded.",
     "needWallet": "Bind your wallet in onboarding first.",
-    "notArbiter": "This area is for arbiters. Ask support if you should have access."
+    "notArbiter": "This area is for arbiters. Ask support if you should have access.",
+    "shortcuts": {
+      "button": "Àwọn ọ̀nà àbùjá",
+      "title": "Àwọn ọ̀nà àbùjá bọ́tìnì",
+      "nextDispute": "Àríyànjiyàn tó kàn",
+      "prevDispute": "Àríyànjiyàn tó kọjá",
+      "openDispute": "Ṣí àríyànjiyàn tí a yàn",
+      "toggleHelp": "Fi tàbí pa ìrànlọ́wọ́ ọ̀nà àbùjá mọ́",
+      "closeHelp": "Pa ìrànlọ́wọ́ dé",
+      "textFieldNote": "Àwọn ọ̀nà àbùjá dúró nígbà tí o bá ń kọ̀wé nínú ààyè ọ̀rọ̀.",
+      "close": "Pàdé",
+      "backToQueue": "Gbogbo àríyànjiyàn",
+      "previousButton": "Tó kọjá",
+      "nextButton": "Tó kàn"
+    }
   },
   "admin": {
     "title": "Admin console",
@@ -1109,5 +1127,13 @@
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
     "withdrawBtn": "Withdraw"
+  },
+  "network": {
+    "label": "Ipò ẹ̀rọ ayélujára",
+    "offline": "Kò sí ìsopọ̀",
+    "slow": "Ẹ̀rọ ayélujára ń lọ lọ́ra",
+    "fair": "Ẹ̀rọ ayélujára dára díẹ̀",
+    "good": "Ẹ̀rọ ayélujára dára",
+    "saveData": "Ìfipamọ́ data"
   }
 }

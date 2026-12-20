@@ -3,10 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   canPrefetch,
   canPrefetchConnection,
+  getNetworkQualityFromConnection,
   getOnlineStatus,
+  isSaveData,
+  isSaveDataConnection,
   reportFetchFailure,
   reportFetchSuccess,
+  useNetworkQuality,
   useOnlineStatus,
+  useSaveData,
 } from './network';
 
 describe('canPrefetchConnection', () => {
@@ -86,6 +91,74 @@ describe('canPrefetch in browser environment', () => {
       configurable: true,
     });
     expect(canPrefetch()).toBe(true);
+  });
+});
+
+describe('Save-Data and network quality detection (#278, #279)', () => {
+  const originalNavigator = global.navigator;
+
+  afterEach(() => {
+    Object.defineProperty(global, 'navigator', {
+      value: originalNavigator,
+      writable: true,
+      configurable: true,
+    });
+  });
+
+  it('detects Save-Data from connection objects and navigator.connection', () => {
+    expect(isSaveDataConnection(undefined)).toBe(false);
+    expect(isSaveDataConnection({ saveData: false })).toBe(false);
+    expect(isSaveDataConnection({ saveData: true })).toBe(true);
+
+    Object.defineProperty(global, 'navigator', {
+      value: { onLine: true, connection: { saveData: true, effectiveType: '4g' } },
+      writable: true,
+      configurable: true,
+    });
+    expect(isSaveData()).toBe(true);
+    const { result } = renderHook(() => useSaveData());
+    expect(result.current).toBe(true);
+  });
+
+  it('maps connection metrics to offline, slow, fair, good, and unknown tiers', () => {
+    expect(getNetworkQualityFromConnection(false, { effectiveType: '4g' }).tier).toBe('offline');
+    expect(getNetworkQualityFromConnection(true, undefined).tier).toBe('unknown');
+    expect(getNetworkQualityFromConnection(true, { effectiveType: 'slow-2g' }).tier).toBe('slow');
+    expect(getNetworkQualityFromConnection(true, { effectiveType: '2g' }).tier).toBe('slow');
+    expect(getNetworkQualityFromConnection(true, { effectiveType: '3g' }).tier).toBe('fair');
+    expect(getNetworkQualityFromConnection(true, { effectiveType: '4g' }).tier).toBe('good');
+    expect(getNetworkQualityFromConnection(true, { rtt: 950 }).tier).toBe('slow');
+  });
+
+  it('reacts to navigator.connection change events via useNetworkQuality', () => {
+    let changeListener: (() => void) | undefined;
+    const conn = {
+      effectiveType: '4g',
+      saveData: false,
+      addEventListener: vi.fn((type: string, cb: () => void) => {
+        if (type === 'change') changeListener = cb;
+      }),
+      removeEventListener: vi.fn(),
+    };
+
+    Object.defineProperty(global, 'navigator', {
+      value: { onLine: true, connection: conn },
+      writable: true,
+      configurable: true,
+    });
+
+    const { result } = renderHook(() => useNetworkQuality());
+    expect(result.current.tier).toBe('good');
+    expect(result.current.saveData).toBe(false);
+
+    act(() => {
+      conn.effectiveType = '2g';
+      conn.saveData = true;
+      changeListener?.();
+    });
+
+    expect(result.current.tier).toBe('slow');
+    expect(result.current.saveData).toBe(true);
   });
 });
 

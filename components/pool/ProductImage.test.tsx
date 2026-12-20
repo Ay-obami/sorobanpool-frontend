@@ -1,8 +1,24 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { DEFAULT_SIZES, FALLBACK_PLACEHOLDER, ProductImage } from './ProductImage';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  DEFAULT_SIZES,
+  FALLBACK_PLACEHOLDER,
+  ProductImage,
+  SAVE_DATA_IMAGE_QUALITY,
+  SAVE_DATA_SIZES,
+} from './ProductImage';
 
 describe('ProductImage component (#76)', () => {
+  const originalConnectionDesc = Object.getOwnPropertyDescriptor(navigator, 'connection');
+
+  afterEach(() => {
+    if (originalConnectionDesc) {
+      Object.defineProperty(navigator, 'connection', originalConnectionDesc);
+    } else {
+      delete (navigator as Navigator & { connection?: unknown }).connection;
+    }
+  });
+
   it('renders provided valid image src with meaningful alt text', () => {
     render(
       <ProductImage
@@ -74,6 +90,7 @@ describe('ProductImage component (#76)', () => {
 
     const img = screen.getByRole('img');
     expect(img).toHaveAttribute('sizes', DEFAULT_SIZES);
+    expect(img).toHaveClass('transition-opacity');
   });
 
   it('sets priority on main above-the-fold image and lazy loading on others', () => {
@@ -100,5 +117,28 @@ describe('ProductImage component (#76)', () => {
 
     const sideImg = screen.getByRole('img');
     expect(sideImg).toHaveAttribute('loading', 'lazy');
+  });
+
+  it('uses smaller sizes, lower quality, and disables transition animations when Save-Data is active (#279)', () => {
+    Object.defineProperty(navigator, 'connection', {
+      value: { saveData: true, effectiveType: '3g' },
+      writable: true,
+      configurable: true,
+    });
+
+    render(
+      <ProductImage
+        src="http://localhost:3000/v1/images/rice.jpg"
+        alt="Mama Gold Rice 50kg"
+      />,
+    );
+
+    const container = screen.getByTestId('product-image-container');
+    expect(container).toHaveAttribute('data-save-data', 'true');
+
+    const img = screen.getByRole('img');
+    expect(img).toHaveAttribute('sizes', SAVE_DATA_SIZES);
+    expect(img.getAttribute('src')).toContain(`q=${SAVE_DATA_IMAGE_QUALITY}`);
+    expect(img).not.toHaveClass('transition-opacity');
   });
 });

@@ -95,9 +95,9 @@ describe('validateOfferTiers (table tests)', () => {
       ],
       expectedValid: false,
       expectedErrors: [
-        'Tier 1 must have a price greater than ?0.',
-        'Tier 2 must have a price greater than ?0.',
-        'Tier 3 must have a price greater than ?0.',
+        'Tier 1 must have a price greater than ₦0.',
+        'Tier 2 must have a price greater than ₦0.',
+        'Tier 3 must have a price greater than ₦0.',
       ],
     },
   ])('validates $caseName', ({ tiers, expectedValid, expectedErrors }) => {

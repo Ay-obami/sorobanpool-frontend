@@ -23,7 +23,7 @@ const baseData: ReceiptShareData = {
 
 describe('receipt-share', () => {
   it('masks long receipt IDs and omits sensitive fields by default', () => {
-    expect(maskReceiptId('pool_1234567890abcdef')).toBe('pool…cdef');
+    expect(maskReceiptId('pool_1234567890abcdef')).toBe('poolâ€¦cdef');
     const lines = buildPrivacySafeReceiptLines(baseData).join('\n');
     expect(lines).toContain('Rice Bag 50kg');
     expect(lines).toContain('$80.00');

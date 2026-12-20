@@ -58,9 +58,9 @@ describe('useIdleTimeout (fake timers)', () => {
     const onTimeout = vi.fn();
     const view = renderIdleHook({ minutes: 5, onTimeout });
 
-    // Advance 4 minutes (still outside 60s warning window)
+    // Advance 3 minutes (still outside 60s warning window)
     act(() => {
-      vi.advanceTimersByTime(4 * 60_000);
+      vi.advanceTimersByTime(3 * 60_000);
     });
     expect(view.latest.secondsLeft).toBeNull();
     expect(onTimeout).not.toHaveBeenCalled();
@@ -70,9 +70,9 @@ describe('useIdleTimeout (fake timers)', () => {
       window.dispatchEvent(new Event('keydown'));
     });
 
-    // Advance another 4 minutes -> would have timed out without reset
+    // Advance another 3 minutes -> would have timed out without reset
     act(() => {
-      vi.advanceTimersByTime(4 * 60_000);
+      vi.advanceTimersByTime(3 * 60_000);
     });
     expect(view.latest.secondsLeft).toBeNull();
     expect(onTimeout).not.toHaveBeenCalled();

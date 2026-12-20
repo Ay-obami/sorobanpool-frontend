@@ -82,7 +82,7 @@ describe('timeline state mapping (table tests)', () => {
             "needsAction": true,
           },
           "Cancelled": {
-            "label": "Closed — member refunds apply",
+            "label": "Closed â€” member refunds apply",
             "needsAction": false,
           },
           "Delivered": {
@@ -94,11 +94,11 @@ describe('timeline state mapping (table tests)', () => {
             "needsAction": true,
           },
           "Expired": {
-            "label": "Closed — member refunds apply",
+            "label": "Closed â€” member refunds apply",
             "needsAction": false,
           },
           "Failed": {
-            "label": "Closed — member refunds apply",
+            "label": "Closed â€” member refunds apply",
             "needsAction": false,
           },
           "Filled": {

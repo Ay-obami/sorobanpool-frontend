@@ -41,7 +41,7 @@ export function sanitizeText(input: string, maxLen: number): string {
     .replace(STELLAR_SECRET_RE, '[REDACTED_KEY]')
     .replace(PHONE_RE, '[REDACTED_PHONE]');
 
-  return scrubbed.length > maxLen ? `${scrubbed.slice(0, maxLen)}…` : scrubbed;
+  return scrubbed.length > maxLen ? `${scrubbed.slice(0, maxLen)}â€¦` : scrubbed;
 }
 
 export function sanitizePath(rawUrlOrPath: string): string {

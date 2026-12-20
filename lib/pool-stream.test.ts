@@ -230,7 +230,7 @@ describe('reconnect, deduplication, and polling fallback (fake timers)', () => {
           retries += 1;
           reconnectTimer = setTimeout(connect, delay);
         } else if (!pollTimer) {
-          pollTimer = setInterval(pollFn, 5_000);
+          pollTimer = setInterval(pollFn, 5_000) as unknown as ReturnType<typeof setInterval>;
         }
       });
     };

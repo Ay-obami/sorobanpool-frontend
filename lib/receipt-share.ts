@@ -24,15 +24,15 @@ export interface ReceiptShareData {
 export type ShareOutcome = 'shared-image' | 'shared-link' | 'copied-link' | 'aborted' | 'unavailable';
 
 export function maskReceiptId(id: string): string {
-  if (!id) return '—';
+  if (!id) return 'â€”';
   if (id.length <= 10) return id;
-  return `${id.slice(0, 4)}…${id.slice(-4)}`;
+  return `${id.slice(0, 4)}â€¦${id.slice(-4)}`;
 }
 
 export function buildPrivacySafeReceiptLines(data: ReceiptShareData): string[] {
   const lines = [
     `Receipt: ${maskReceiptId(data.receiptId)}`,
-    `Date: ${data.dateLabel || '—'}`,
+    `Date: ${data.dateLabel || 'â€”'}`,
     `Item: ${data.productTitle || 'Order'}`,
     `Units: ${data.units}`,
     `Unit Price: ${data.unitPrice}`,

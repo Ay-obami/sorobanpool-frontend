@@ -58,7 +58,6 @@ describe('client-error-reporter', () => {
     it('scrubs sensitive keys inside object payloads', () => {
       const payload = normalizeError(
         {
-          message: 'Login failed',
           authorization: 'Bearer top-secret',
           nested: { password: '123', safe: 'ok' },
         },

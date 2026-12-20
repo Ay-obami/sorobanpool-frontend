@@ -48,7 +48,7 @@ export default function ReceiptPage() {
     await shareReceipt({
       receiptId: pool.id,
       productTitle: pool.offer?.title || t('unknownProduct'),
-      dateLabel: pool.filledAt ? formatDate(pool.filledAt, locale) : '—',
+      dateLabel: pool.filledAt ? formatDate(pool.filledAt, locale) : 'â€”',
       units: mine.units,
       unitPrice: formatUsdStroops(pool.finalUnitPriceUsdc || pool.currentUnitPriceUsdc, locale),
       totalPaid: formatUsdStroops(mine.paid, locale),

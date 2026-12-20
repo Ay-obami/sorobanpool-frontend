@@ -296,12 +296,47 @@
       "emptyList": "No members in this group buy.",
       "livePaused": "Live updates paused. Reconnecting…",
       "liveActive": "Live updates active",
-      "statusChangedAnnounce": "{name} collected {count, plural, one {# unit} other {# units}}"
+      "statusChangedAnnounce": "{name} collected {count, plural, one {# unit} other {# units}}",
+      "closeEarly": {
+        "title": "Close pool early",
+        "description": "Close joining early once the minimum order is reached. This locks the current price tier and moves the pool forward.",
+        "membersLabel": "Current members",
+        "tierLabel": "Current tier",
+        "tierOnly": "Tier {tier}",
+        "tierWithPrice": "Tier {tier} ({price} / unit)",
+        "belowMoqHint": "Minimum order ({moq} units) not reached yet ({current}/{moq} units). Reach the minimum before closing early.",
+        "button": "Close pool early",
+        "closing": "Closing pool…",
+        "success": "Pool closed early. Members can no longer join and the current tier is locked.",
+        "confirmTitle": "Close this pool early?",
+        "confirmBody": "Closing a pool early is irreversible. Review the current totals before confirming.",
+        "consequenceIrreversible": "This action cannot be undone once confirmed.",
+        "consequenceNoMoreJoins": "No new members or additional units can join after closing.",
+        "consequenceLockPrice": "The current price tier is locked for all joined members.",
+        "confirmAction": "Close pool now"
+      }
     },
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is active.",
-    "activateHelp": "Do this once after support approves you."
+    "activateHelp": "Do this once after support approves you.",
+    "cancelPool": {
+      "button": "Cancel pool",
+      "confirmTitle": "Cancel this group buy?",
+      "confirmBody": "Cancelling is irreversible and affects your members and organizer track record.",
+      "poolLabel": "Group buy",
+      "unitsLabel": "Current units",
+      "consequenceRefunds": "All members who joined will receive a full automatic refund.",
+      "consequenceReputation": "Cancelling an active pool is recorded on your organizer reputation.",
+      "consequenceClose": "The pool will close immediately and no new members can join.",
+      "confirmAction": "Yes, cancel group buy",
+      "keepOpen": "Keep pool open",
+      "resultTitle": "Group buy cancelled",
+      "resultBody": "{title} has been cancelled. Everyone who joined is receiving a full automatic refund.",
+      "resultReputationNote": "This cancellation has been recorded in your organizer history.",
+      "backToPools": "Back to my pools",
+      "viewHistory": "View history"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -632,9 +667,15 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (for example 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
-      ,"characters": "{count} / {max} characters",
-      "draft": { "idle": "Draft changes pending", "saving": "Saving draft…", "saved": "Draft saved", "conflict": "This draft changed in another tab. Reload the page to keep the server version.", "error": "Draft could not be saved. Check your connection and keep this page open." }
+      "descriptionLabel": "Description",
+      "characters": "{count} / {max} characters",
+      "draft": {
+        "idle": "Draft changes pending",
+        "saving": "Saving draft…",
+        "saved": "Draft saved",
+        "conflict": "This draft changed in another tab. Reload the page to keep the server version.",
+        "error": "Draft could not be saved. Check your connection and keep this page open."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -974,7 +1015,33 @@
     "tabGroupBuys": "Group buys",
     "tabActivity": "Wallet activity",
     "activityTitle": "Wallet Activity",
-    "emptyActivity": "No wallet activity yet."
+    "emptyActivity": "No wallet activity yet.",
+    "filterLabel": "Filter group buys by status",
+    "filterAll": "All finished",
+    "filterActive": "Active",
+    "filterCompleted": "Completed",
+    "filterFailed": "Failed",
+    "emptyActive": "No active group buys right now.",
+    "emptyCompleted": "No completed group buys yet.",
+    "emptyFailed": "No failed or cancelled group buys.",
+    "exportCsv": "Export CSV",
+    "csvHeaders": {
+      "product": "Product",
+      "status": "Status",
+      "units": "Units",
+      "unitPrice": "Unit price",
+      "hub": "Pickup hub",
+      "date": "Date",
+      "type": "Activity type",
+      "amount": "Amount"
+    },
+    "csvActivityTypes": {
+      "pool_payment": "Paid into pool",
+      "refund": "Refund received",
+      "deposit": "Deposit completed",
+      "unknown": "Wallet activity"
+    },
+    "csvUnknownProduct": "Group buy"
   },
   "footer": {
     "tagline": "Buy together. Pay on delivery.",

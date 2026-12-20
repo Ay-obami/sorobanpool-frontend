@@ -184,3 +184,121 @@ describe('wallet activity history (#111)', () => {
     expect(screen.getByText('Deposit completed')).toBeInTheDocument();
   });
 });
+
+const { mockReplace } = vi.hoisted(() => ({ mockReplace: vi.fn() }));
+let mockSearchParams = new URLSearchParams();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: mockReplace, prefetch: vi.fn(), back: vi.fn(), forward: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/history',
+  useSearchParams: () => mockSearchParams,
+}));
+
+describe('history status filters (#256) and CSV export (#257)', () => {
+  it('filters pools by active, completed, and failed chips, syncs state to the URL, and shows empty states per filter', async () => {
+    mockReplace.mockClear();
+    mockSearchParams = new URLSearchParams();
+    pools = [
+      card('1', 'Settled', 'Rice', '2026-10-01T10:00:00Z'),
+      card('2', 'Open', 'Beans', '2026-11-20T10:00:00Z'),
+      card('3', 'Expired', 'Garri', '2026-10-20T10:00:00Z'),
+      card('4', 'Failed', 'Oil', '2026-09-01T10:00:00Z'),
+    ];
+    wrap();
+
+    // Active chip
+    const activeChip = await screen.findByRole('button', { name: 'Active' });
+    fireEvent.click(activeChip);
+    expect(activeChip).toHaveAttribute('aria-pressed', 'true');
+    expect(mockReplace).toHaveBeenCalledWith('/history?status=active', { scroll: false });
+    expect(screen.getByText('Beans')).toBeInTheDocument();
+    expect(screen.queryByText('Rice')).toBeNull();
+
+    // Completed chip
+    const completedChip = screen.getByRole('button', { name: 'Completed' });
+    fireEvent.click(completedChip);
+    expect(mockReplace).toHaveBeenCalledWith('/history?status=completed', { scroll: false });
+    expect(screen.getByText('Rice')).toBeInTheDocument();
+    expect(screen.queryByText('Garri')).toBeNull();
+
+    // Failed chip
+    const failedChip = screen.getByRole('button', { name: 'Failed' });
+    fireEvent.click(failedChip);
+    expect(mockReplace).toHaveBeenCalledWith('/history?status=failed', { scroll: false });
+    expect(screen.getByText('Garri')).toBeInTheDocument();
+    expect(screen.getByText('Oil')).toBeInTheDocument();
+    expect(screen.queryByText('Rice')).toBeNull();
+
+    // Back to All finished clears URL param
+    const allChip = screen.getByRole('button', { name: 'All finished' });
+    fireEvent.click(allChip);
+    expect(mockReplace).toHaveBeenCalledWith('/history', { scroll: false });
+
+    // Empty states per filter
+    pools = [card('1', 'Settled', 'Rice', '2026-10-01T10:00:00Z')];
+    wrap();
+    fireEvent.click(await screen.findByRole('button', { name: 'Active' }));
+    expect(screen.getByText('No active group buys right now.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Failed' }));
+    expect(screen.getByText('No failed or cancelled group buys.')).toBeInTheDocument();
+
+    pools = [card('2', 'Open', 'Beans', '2026-11-20T10:00:00Z')];
+    wrap();
+    fireEvent.click(await screen.findByRole('button', { name: 'Completed' }));
+    expect(screen.getByText('No completed group buys yet.')).toBeInTheDocument();
+  });
+
+  it('initializes filter from URL searchParams', async () => {
+    mockSearchParams = new URLSearchParams('status=active');
+    pools = [
+      card('1', 'Settled', 'Rice', '2026-10-01T10:00:00Z'),
+      card('2', 'Open', 'Beans', '2026-11-20T10:00:00Z'),
+    ];
+    wrap();
+    expect(await screen.findByText('Beans')).toBeInTheDocument();
+    expect(screen.queryByText('Rice')).toBeNull();
+    mockSearchParams = new URLSearchParams();
+  });
+
+  it('exports localized CSV without sensitive organizer, supplier, or shareSlug data', async () => {
+    mockSearchParams = new URLSearchParams();
+    pools = [
+      {
+        ...card('1', 'Settled', 'Rice', '2026-10-01T10:00:00Z'),
+        organizer: 'GSECRETORGANIZERADDR999',
+        supplier: 'GSECRETSUPPLIERADDR999',
+        shareSlug: 'secret-slug-xyz',
+      },
+    ];
+
+    const blobs: Blob[] = [];
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      blobs.push(blob);
+      return 'blob:history-csv';
+    });
+    URL.revokeObjectURL = vi.fn();
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    wrap();
+    const exportBtn = await screen.findByRole('button', { name: 'Export CSV' });
+    expect(exportBtn).toBeEnabled();
+    fireEvent.click(exportBtn);
+
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    const csvText = typeof blobs[0]!.text === 'function'
+      ? await blobs[0]!.text()
+      : await new Response(blobs[0]!).text();
+    expect(csvText.split('\n')[0]).toBe('Product,Status,Units,Unit price,Pickup hub,Date');
+    expect(csvText).toContain('Rice,Done,10 bag');
+    expect(csvText).not.toContain('GSECRETORGANIZERADDR999');
+    expect(csvText).not.toContain('GSECRETSUPPLIERADDR999');
+    expect(csvText).not.toContain('secret-slug-xyz');
+
+    clickSpy.mockRestore();
+    URL.createObjectURL = origCreateObjectURL;
+    URL.revokeObjectURL = origRevokeObjectURL;
+  });
+});

@@ -296,12 +296,47 @@
       "emptyList": "No members in this group buy.",
       "livePaused": "Live updates paused. Reconnecting…",
       "liveActive": "Live updates Mai aiki",
-      "statusChangedAnnounce": "{name} collected {count} units"
+      "statusChangedAnnounce": "{name} collected {count} units",
+      "closeEarly": {
+        "title": "Rufe rukuni da wuri",
+        "description": "Rufe shiga da wuri da zarar an kai mafi ƙarancin oda. Wannan yana kulle matakin farashi na yanzu.",
+        "membersLabel": "Mambobin yanzu",
+        "tierLabel": "Matakin yanzu",
+        "tierOnly": "Mataki {tier}",
+        "tierWithPrice": "Mataki {tier} ({price} / raka'a)",
+        "belowMoqHint": "Ba a kai mafi ƙarancin oda ({moq}) ba tukuna ({current}/{moq}). A kai mafi ƙaranci kafin rufewa da wuri.",
+        "button": "Rufe rukuni da wuri",
+        "closing": "Ana rufe rukuni…",
+        "success": "An rufe rukuni da wuri. Babu wanda zai iya shiga kuma an kulle matakin farashi.",
+        "confirmTitle": "A rufe wannan rukunin da wuri?",
+        "confirmBody": "Rufe rukuni da wuri ba ya komawa baya. Duba alƙaluman yanzu kafin tabbatarwa.",
+        "consequenceIrreversible": "Ba za a iya janye wannan matakin ba bayan an tabbatar.",
+        "consequenceNoMoreJoins": "Babu sabon memba ko ƙarin raka'a da zai shiga bayan rufewa.",
+        "consequenceLockPrice": "Za a kulle matakin farashi na yanzu ga duk mambobin da suka shiga.",
+        "confirmAction": "Rufe rukuni yanzu"
+      }
     },
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is Mai aiki.",
-    "activateHelp": "Do this once after support approves you."
+    "activateHelp": "Do this once after support approves you.",
+    "cancelPool": {
+      "button": "Soke rukuni",
+      "confirmTitle": "A soke wannan siyayyar rukuni?",
+      "confirmBody": "Soke rukuni ba ya komawa baya kuma yana shafar mambobi da tarihin mai shirya rukuni.",
+      "poolLabel": "Siyayyar rukuni",
+      "unitsLabel": "Raka'o'in yanzu",
+      "consequenceRefunds": "Duk mambobin da suka shiga za su karɓi cikakken kuɗinsu kai tsaye.",
+      "consequenceReputation": "Soke rukuni mai aiki yana shiga cikin tarihin mutuncin mai shiryawa.",
+      "consequenceClose": "Rukunin zai rufe nan take kuma babu sabon memba da zai iya shiga.",
+      "confirmAction": "Ee, soke siyayyar rukuni",
+      "keepOpen": "Bar rukuni a buɗe",
+      "resultTitle": "An soke siyayyar rukuni",
+      "resultBody": "An soke {title}. Duk wanda ya shiga yana karɓar cikakken kuɗinsa kai tsaye.",
+      "resultReputationNote": "An rubuta wannan sokewa a tarihin mai shiryawa.",
+      "backToPools": "Koma zuwa rukunaina",
+      "viewHistory": "Duba tarihi"
+    }
   },
   "settings": {
     "title": "Saituna",
@@ -972,7 +1007,33 @@
     "tabGroupBuys": "Group buys",
     "tabActivity": "Wallet activity",
     "activityTitle": "Wallet Activity",
-    "emptyActivity": "No wallet activity yet."
+    "emptyActivity": "No wallet activity yet.",
+    "filterLabel": "Tace siyayyar rukuni ta matsayi",
+    "filterAll": "Duk waɗanda suka ƙare",
+    "filterActive": "Masu aiki",
+    "filterCompleted": "An kammala",
+    "filterFailed": "Sun gaza",
+    "emptyActive": "Babu siyayyar rukuni mai aiki yanzu.",
+    "emptyCompleted": "Babu siyayyar rukuni da aka kammala tukuna.",
+    "emptyFailed": "Babu siyayyar rukuni da ta gaza ko aka soke.",
+    "exportCsv": "Fitar da CSV",
+    "csvHeaders": {
+      "product": "Kaya",
+      "status": "Matsayi",
+      "units": "Raka'o'i",
+      "unitPrice": "Farashin kowanne",
+      "hub": "Wurin karɓa",
+      "date": "Kwanan wata",
+      "type": "Nau'in aiki",
+      "amount": "Adadi"
+    },
+    "csvActivityTypes": {
+      "pool_payment": "An biya cikin rukuni",
+      "refund": "An karɓi kuɗin da aka dawo",
+      "deposit": "An kammala ajiya",
+      "unknown": "Aikin walat"
+    },
+    "csvUnknownProduct": "Siyayyar rukuni"
   },
   "footer": {
     "tagline": "Sayi tare. Biya lokacin isarwa.",

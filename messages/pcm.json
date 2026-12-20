@@ -296,12 +296,47 @@
       "emptyList": "No member dey this group buy.",
       "livePaused": "Live update don pause. Dey reconnect…",
       "liveActive": "Live update dey work",
-      "statusChangedAnnounce": "{name} don collect {count, plural, one {# unit} other {# units}}"
+      "statusChangedAnnounce": "{name} don collect {count, plural, one {# unit} other {# units}}",
+      "closeEarly": {
+        "title": "Close pool early",
+        "description": "Close joining early once minimum order don reach. This one go lock the price tier wey dey now.",
+        "membersLabel": "Members wey dey now",
+        "tierLabel": "Tier wey dey now",
+        "tierOnly": "Tier {tier}",
+        "tierWithPrice": "Tier {tier} ({price} / unit)",
+        "belowMoqHint": "Minimum order ({moq} units) never reach yet ({current}/{moq} units). Make e reach minimum before you close am early.",
+        "button": "Close pool early",
+        "closing": "Dey close pool…",
+        "success": "Pool don close early. Nobody fit join again and the current tier don lock.",
+        "confirmTitle": "Close this pool early?",
+        "confirmBody": "If you close pool early, e no get undo. Check the numbers before you confirm.",
+        "consequenceIrreversible": "You no fit undo this action once you confirm am.",
+        "consequenceNoMoreJoins": "New members or extra units no go fit join after e close.",
+        "consequenceLockPrice": "The price tier wey dey now go lock for everybody wey join.",
+        "confirmAction": "Close pool now"
+      }
     },
     "activate": "Activate my organizer account",
     "activating": "We dey activate…",
     "activated": "Your organizer account don active.",
-    "activateHelp": "Do this one time after support approve you."
+    "activateHelp": "Do this one time after support approve you.",
+    "cancelPool": {
+      "button": "Cancel pool",
+      "confirmTitle": "Cancel this group buy?",
+      "confirmBody": "If you cancel am, e no get undo and e go affect your members and your organizer record.",
+      "poolLabel": "Group buy",
+      "unitsLabel": "Units wey dey now",
+      "consequenceRefunds": "All members wey don join go get their full money back automatically.",
+      "consequenceReputation": "If you cancel active pool, e go show for your organizer reputation.",
+      "consequenceClose": "The pool go close sharp-sharp and new people no go fit join.",
+      "confirmAction": "Yes, cancel group buy",
+      "keepOpen": "Leave pool open",
+      "resultTitle": "Group buy don cancel",
+      "resultBody": "Dem don cancel {title}. Everybody wey join dey collect their full money back automatically.",
+      "resultReputationNote": "Dem don record this cancellation for your organizer history.",
+      "backToPools": "Go back to my pools",
+      "viewHistory": "Check history"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -632,9 +667,15 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (like 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
-      ,"characters": "{count} / {max} characters",
-      "draft": { "idle": "Draft changes dey wait", "saving": "Dey save draft…", "saved": "Draft don save", "conflict": "This draft change for another tab. Reload page to keep the server version.", "error": "Draft no fit save. Check your connection and keep this page open." }
+      "descriptionLabel": "Description",
+      "characters": "{count} / {max} characters",
+      "draft": {
+        "idle": "Draft changes dey wait",
+        "saving": "Dey save draft…",
+        "saved": "Draft don save",
+        "conflict": "This draft change for another tab. Reload page to keep the server version.",
+        "error": "Draft no fit save. Check your connection and keep this page open."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -974,7 +1015,33 @@
     "tabGroupBuys": "Group buys",
     "tabActivity": "Wallet activity",
     "activityTitle": "Wallet Activity",
-    "emptyActivity": "No wallet activity dey yet."
+    "emptyActivity": "No wallet activity dey yet.",
+    "filterLabel": "Filter group buys by status",
+    "filterAll": "All wey finish",
+    "filterActive": "Active",
+    "filterCompleted": "Completed",
+    "filterFailed": "Failed",
+    "emptyActive": "No active group buy dey right now.",
+    "emptyCompleted": "No completed group buy dey yet.",
+    "emptyFailed": "No failed or cancelled group buy dey.",
+    "exportCsv": "Export CSV",
+    "csvHeaders": {
+      "product": "Product",
+      "status": "Status",
+      "units": "Units",
+      "unitPrice": "Unit price",
+      "hub": "Pickup place",
+      "date": "Date",
+      "type": "Activity type",
+      "amount": "Amount"
+    },
+    "csvActivityTypes": {
+      "pool_payment": "Pay for pool",
+      "refund": "Refund wey enter",
+      "deposit": "Deposit don complete",
+      "unknown": "Wallet activity"
+    },
+    "csvUnknownProduct": "Group buy"
   },
   "footer": {
     "tagline": "Buy together. Pay when goods reach.",

@@ -5,19 +5,61 @@ import { UserText } from '@/components/ui/UserText';
 import { PoolListItemSkeleton } from '@/components/ui/Skeleton';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { ClockIcon } from '@/components/brand/icons';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/auth';
-import { formatDate, formatNaira, formatTime, formatUsdc, watDateKey } from '@/lib/format';
+import {
+  formatDate,
+  formatHistoryActivityCsv,
+  formatHistoryPoolsCsv,
+  formatNaira,
+  formatTime,
+  formatUsdc,
+  watDateKey,
+} from '@/lib/format';
 import { FINAL_STATES } from '@/lib/timeline';
-import type { PoolCard, WalletActivity } from '@/lib/types';
+import type { PoolCard, PoolState, WalletActivity } from '@/lib/types';
+
+export type HistoryStatusFilter = 'all' | 'active' | 'completed' | 'failed';
+
+const ACTIVE_STATES: readonly PoolState[] = ['Open', 'Filled', 'Accepted', 'Dispatched', 'Delivered'];
+const COMPLETED_STATES: readonly PoolState[] = ['Settled'];
+const FAILED_STATES: readonly PoolState[] = ['Expired', 'Failed', 'Cancelled'];
+
+export function parseStatusFilter(value: string | null | undefined): HistoryStatusFilter {
+  if (value === 'active' || value === 'completed' || value === 'failed') return value;
+  return 'all';
+}
+
+export function filterPoolsByStatus(pools: readonly PoolCard[], filter: HistoryStatusFilter): PoolCard[] {
+  let allowed: readonly PoolState[];
+  switch (filter) {
+    case 'active':
+      allowed = ACTIVE_STATES;
+      break;
+    case 'completed':
+      allowed = COMPLETED_STATES;
+      break;
+    case 'failed':
+      allowed = FAILED_STATES;
+      break;
+    default:
+      allowed = FINAL_STATES;
+      break;
+  }
+  return pools
+    .filter((p) => allowed.includes(p.state))
+    .sort((a, b) => b.fillDeadline.localeCompare(a.fillDeadline));
+}
 
 export interface HistoryProps {
   initialTab?: 'activity' | 'pools';
   initialActivities?: WalletActivity[];
+  initialFilter?: HistoryStatusFilter;
 }
 
 export function groupActivitiesByDate(activities: WalletActivity[], locale = 'en'): Array<{
@@ -123,20 +165,42 @@ function deriveActivitiesFromPools(pools: PoolCard[]): WalletActivity[] {
   return activities;
 }
 
-/**
- * Trader history (Brief 8.4 / Issues #111 & #84):
- * Shows past finished group buys and wallet transaction activity (payments, refunds, deposits).
- */
-export default function History({ initialTab, initialActivities }: HistoryProps = {}) {
+function HistoryInner({ initialTab, initialActivities, initialFilter }: HistoryProps) {
   const t = useTranslations('history');
   const locale = useLocale();
   const states = useTranslations('states');
-  const common = useTranslations('common');
   const { ready } = useRequireAuth();
+  const router = useRouter();
+  const pathname = usePathname() || '/history';
+  const searchParams = useSearchParams();
+
+  const urlStatusParam = searchParams?.get('status');
+  const resolvedUrlFilter = parseStatusFilter(urlStatusParam);
 
   const [activeTab, setActiveTab] = useState<'pools' | 'activity'>(
     initialTab ?? (initialActivities ? 'activity' : 'pools'),
   );
+  const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>(
+    urlStatusParam ? resolvedUrlFilter : (initialFilter ?? 'all'),
+  );
+
+  useEffect(() => {
+    if (urlStatusParam !== undefined && urlStatusParam !== null) {
+      setStatusFilter(parseStatusFilter(urlStatusParam));
+    }
+  }, [urlStatusParam]);
+
+  function selectStatusFilter(next: HistoryStatusFilter) {
+    setStatusFilter(next);
+    const params = new URLSearchParams(searchParams ? searchParams.toString() : '');
+    if (next === 'all') {
+      params.delete('status');
+    } else {
+      params.set('status', next);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
 
   const q = useQuery({
     queryKey: ['pools', 'mine'],
@@ -164,18 +228,77 @@ export default function History({ initialTab, initialActivities }: HistoryProps 
     );
   }
 
-  const donePools = (q.data ?? [])
-    .filter((p) => FINAL_STATES.includes(p.state))
-    .sort((a, b) => b.fillDeadline.localeCompare(a.fillDeadline));
-
+  const filteredPools = filterPoolsByStatus(q.data ?? [], statusFilter);
   const activities = initialActivities ?? deriveActivitiesFromPools(q.data ?? []);
   const groupedActivities = groupActivitiesByDate(activities, locale);
 
+  const canExport = activeTab === 'pools' ? filteredPools.length > 0 : activities.length > 0;
+
+  function handleExportCsv() {
+    if (!canExport) return;
+    const csvHeaders = {
+      product: t('csvHeaders.product'),
+      status: t('csvHeaders.status'),
+      units: t('csvHeaders.units'),
+      unitPrice: t('csvHeaders.unitPrice'),
+      hub: t('csvHeaders.hub'),
+      date: t('csvHeaders.date'),
+      type: t('csvHeaders.type'),
+      amount: t('csvHeaders.amount'),
+    };
+    const csvContent =
+      activeTab === 'pools'
+        ? formatHistoryPoolsCsv(filteredPools, {
+            headers: csvHeaders,
+            getStatusLabel: (state) => states(state),
+            locale,
+            unknownProduct: t('csvUnknownProduct'),
+          })
+        : formatHistoryActivityCsv(activities, {
+            headers: csvHeaders,
+            getTypeLabel: (kind) => t(`csvActivityTypes.${kind}`),
+            formatAmount: (item) => getActivityDetails(item, locale).formattedAmount,
+            locale,
+          });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sorobanpool-history-${activeTab}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const filterChips: Array<{ value: HistoryStatusFilter; label: string }> = [
+    { value: 'all', label: t('filterAll') },
+    { value: 'active', label: t('filterActive') },
+    { value: 'completed', label: t('filterCompleted') },
+    { value: 'failed', label: t('filterFailed') },
+  ];
+
+  const emptyMessageByFilter: Record<HistoryStatusFilter, string> = {
+    all: t('empty'),
+    active: t('emptyActive'),
+    completed: t('emptyCompleted'),
+    failed: t('emptyFailed'),
+  };
+
   return (
     <div className="page-enter space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-        <p className="mt-1 text-sm text-neutral-700">{t('lead')}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+          <p className="mt-1 text-sm text-neutral-700">{t('lead')}</p>
+        </div>
+        <button
+          type="button"
+          disabled={!canExport}
+          onClick={handleExportCsv}
+          className="min-h-[44px] rounded-xl border border-emerald-800 bg-white px-4 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {t('exportCsv')}
+        </button>
       </div>
 
       {/* Navigation tabs between group buys and wallet activity */}
@@ -212,16 +335,38 @@ export default function History({ initialTab, initialActivities }: HistoryProps 
         </button>
       </div>
 
-      {/* Finished Group Buys Panel */}
+      {/* Group Buys Panel */}
       {activeTab === 'pools' && (
         <div id="panel-pools" role="tabpanel" aria-labelledby="tab-pools" className="space-y-3">
-          {donePools.length === 0 ? (
+          {/* Status filter chips (Issue #256) */}
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t('filterLabel')}>
+            {filterChips.map((chip) => {
+              const selected = statusFilter === chip.value;
+              return (
+                <button
+                  key={chip.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => selectStatusFilter(chip.value)}
+                  className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                    selected
+                      ? 'border-emerald-800 bg-emerald-800 text-white'
+                      : 'border-neutral-300 bg-white text-neutral-800 hover:border-emerald-700'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {filteredPools.length === 0 ? (
             <EmptyState icon={<ClockIcon className="size-10" />} action={{ label: t('emptyAction'), href: '/explore' }}>
-              {t('empty')}
+              {emptyMessageByFilter[statusFilter]}
             </EmptyState>
           ) : (
             <ul className="space-y-3">
-              {donePools.map((p) => (
+              {filteredPools.map((p) => (
                 <li key={p.id}>
                   <div className="space-y-2">
                     <Link
@@ -316,5 +461,17 @@ export default function History({ initialTab, initialActivities }: HistoryProps 
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Trader history (Brief 8.4 / Issues #111, #84, #256, #257):
+ * Shows group buys with status filters, CSV export, and wallet transaction activity.
+ */
+export default function History(props: HistoryProps = {}) {
+  return (
+    <Suspense fallback={<p className="text-sm text-neutral-700">Loading…</p>}>
+      <HistoryInner {...props} />
+    </Suspense>
   );
 }

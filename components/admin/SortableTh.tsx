@@ -76,3 +76,37 @@ export function SortableTh({
     </th>
   );
 }
+
+export interface SelectAllThProps {
+  checked: boolean;
+  indeterminate: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+  label?: string;
+  className?: string;
+}
+
+export function SelectAllTh({
+  checked,
+  indeterminate,
+  disabled = false,
+  onChange,
+  label = 'Select all offers',
+  className = '',
+}: SelectAllThProps) {
+  return (
+    <th scope="col" className={`w-10 py-3 px-3 font-semibold text-neutral-900 ${className}`}>
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={checked}
+        disabled={disabled}
+        ref={(el) => {
+          if (el) el.indeterminate = indeterminate;
+        }}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-4 w-4 rounded border-neutral-400 accent-emerald-800"
+      />
+    </th>
+  );
+}

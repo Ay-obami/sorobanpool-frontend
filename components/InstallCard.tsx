@@ -13,7 +13,7 @@ export function InstallCard() {
       aria-label={t('label')}
       aria-labelledby="install-card-title"
       // Floats above the tab bar: it appears after the page has loaded, so it must not push the page down.
-      className="fixed inset-x-3 bottom-24 z-30 rounded-2xl border border-emerald-800/20 bg-emerald-50 p-4 shadow-lg sm:p-5 md:bottom-4 md:left-auto md:max-w-md"
+      className="fixed inset-x-3 bottom-24 z-30 rounded-2xl border border-emerald-800/20 bg-emerald-50 p-4 shadow-lg sm:p-5 md:bottom-4 md:left-auto md:max-w-md print:hidden"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">

@@ -632,9 +632,15 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (like 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
-      ,"characters": "{count} / {max} characters",
-      "draft": { "idle": "Draft changes dey wait", "saving": "Dey save draft…", "saved": "Draft don save", "conflict": "This draft change for another tab. Reload page to keep the server version.", "error": "Draft no fit save. Check your connection and keep this page open." }
+      "descriptionLabel": "Description",
+      "characters": "{count} / {max} characters",
+      "draft": {
+        "idle": "Draft changes dey wait",
+        "saving": "Dey save draft…",
+        "saved": "Draft don save",
+        "conflict": "This draft change for another tab. Reload page to keep the server version.",
+        "error": "Draft no fit save. Check your connection and keep this page open."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -905,7 +911,15 @@
     "total": "Total",
     "csv": "Download CSV",
     "note": "Amount dey for US dollars (USDC).",
-    "link": "Payout statement"
+    "link": "Payout statement",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "clearDates": "Clear dates",
+    "invalidDateRange": "Start date must dey before or equal to end date.",
+    "emptyRange": "No settled pool dey for this date range.",
+    "platformFee": "Platform fee",
+    "organizerFee": "Organizer fee",
+    "pdf": "Download PDF"
   },
   "naira": {
     "method": "How you wan pay?",
@@ -1083,7 +1097,8 @@
     "share": "Share",
     "shareTitle": "SorobanPool Receipt",
     "shareText": "My purchase receipt for {product}",
-    "notAvailable": "Receipt no dey available for this pool"
+    "notAvailable": "Receipt no dey available for this pool",
+    "pool": "Pool"
   },
   "install": {
     "title": "Install SorobanPool",

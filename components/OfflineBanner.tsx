@@ -38,7 +38,7 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-wrap items-center justify-center gap-3 bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-950"
+      className="flex flex-wrap items-center justify-center gap-3 bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-950 print:hidden"
     >
       <span>You are offline, showing saved data. Joining or paying needs a connection.</span>
       <button

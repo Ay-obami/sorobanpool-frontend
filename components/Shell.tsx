@@ -47,8 +47,8 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col bg-[var(--background)] text-neutral-900">
       <ServiceWorker />
       {FLAGS.offlineBanner && <OfflineBanner />}
-      <a href="#main" className="sr-only focus:not-sr-only focus:z-30 absolute top-0 left-0 bg-emerald-900 text-white px-4 py-2 font-semibold rounded-b-lg">{t('skipToContent')}</a>
-      <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-neutral-200/80 bg-white/90 px-5 backdrop-blur-xl md:px-10">
+      <a href="#main" className="sr-only focus:not-sr-only focus:z-30 absolute top-0 left-0 bg-emerald-900 text-white px-4 py-2 font-semibold rounded-b-lg print:hidden">{t('skipToContent')}</a>
+      <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-neutral-200/80 bg-white/90 px-5 backdrop-blur-xl md:px-10 print:hidden">
         <Link href="/" className="flex min-h-12 min-w-12 items-center"><Logo /></Link>
         <div className="hidden items-center gap-1 md:flex">
           <nav aria-label={t('main')} className="flex items-center">
@@ -69,7 +69,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <InstallCard />
         {children}
       </main>
-      <footer className="mx-auto w-full max-w-6xl px-4 pb-28 pt-2 text-sm text-neutral-700 md:px-10 md:pb-10">
+      <footer className="mx-auto w-full max-w-6xl px-4 pb-28 pt-2 text-sm text-neutral-700 md:px-10 md:pb-10 print:hidden">
         <div className="flex flex-col gap-2 border-t border-neutral-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p><span className="font-semibold text-emerald-950">{f('tagline')}</span> <span aria-hidden="true">·</span> {f('built')}</p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -79,7 +79,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </p>
         </div>
       </footer>
-      <nav aria-label={t('main')} className="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-md rounded-t-2xl border border-neutral-200/80 bg-white px-2 shadow-[0_-10px_40px_rgba(20,40,30,.08)] md:hidden">
+      <nav aria-label={t('main')} className="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-md rounded-t-2xl border border-neutral-200/80 bg-white px-2 shadow-[0_-10px_40px_rgba(20,40,30,.08)] md:hidden print:hidden">
         {tabs.map(({ href, key }) => (
           <Link key={href} href={href} aria-current={isActive(href, path) ? 'page' : undefined} className={`m-1 flex min-h-12 flex-1 items-center justify-center rounded-full px-3 text-sm font-semibold ${isActive(href, path) ? 'bg-emerald-900 text-white shadow-md shadow-emerald-950/15' : 'text-neutral-700 hover:bg-emerald-950/5 hover:text-emerald-950'}`}>
             {t(key)}

@@ -212,3 +212,27 @@ export function formatRelativeTime(diffSeconds: number, locale = 'en'): string {
   const { value, unit } = relativeTimeParts(diffSeconds);
   return new Intl.RelativeTimeFormat(displayLocale(locale), { numeric: 'auto' }).format(value, unit);
 }
+
+/** Mask a phone number to prevent shoulder surfing, leaving at most country prefix and last 4 digits. */
+export function maskPhone(phone: string): string {
+  const compact = phone.trim().replace(/[\s()-]/g, '');
+  if (!compact) return '';
+  if (compact.length <= 4) return '•'.repeat(compact.length);
+  if (compact.length < 8) return `${'•'.repeat(compact.length - 2)}${compact.slice(-2)}`;
+  if (compact.startsWith('+') && compact.length >= 10) {
+    return `${compact.slice(0, 4)}${'•'.repeat(compact.length - 8)}${compact.slice(-4)}`;
+  }
+  return `${'•'.repeat(compact.length - 4)}${compact.slice(-4)}`;
+}
+
+/** Mask a bank account number or account ID, keeping only the trailing digits visible. */
+export function maskAccountNumber(accountNumber: string): string {
+  const compact = accountNumber.trim().replace(/[\s-]/g, '');
+  if (!compact) return '';
+  if (compact.length <= 4) return '•'.repeat(compact.length);
+  if (compact.length <= 7) return `${'•'.repeat(compact.length - 2)}${compact.slice(-2)}`;
+  const maskLen = Math.min(compact.length - 4, 8);
+  return `${'•'.repeat(maskLen)}${compact.slice(-4)}`;
+}
+
+export const maskBankAccount = maskAccountNumber;

@@ -53,9 +53,54 @@ test('trader onboarding (5.1) @smoke', async ({ page, context }) => {
   await expect(page.getByText(/There is no secret to write down/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show my backup' })).toHaveCount(0);
 
-  // Switching to Pidgin changes the copy and persists.
+  // Switching to Pidgin changes the copy and persists in both the cookie and the profile.
   await page.getByRole('button', { name: 'Pidgin' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-NG');
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-NG');
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Buy together. Pay when goods reach.');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-NG');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Buy together. Pay when goods reach.');
+  expect((await c.call('/me')).language).toBe('pcm');
+});
+
+test('language switching persists across reloads via locale cookie', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pay on delivery.');
+
+  // Switch to Pidgin and reload
+  await page.getByRole('button', { name: 'Pidgin' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-NG');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pay when goods reach.');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-NG');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pay when goods reach.');
+  await expect(page.getByRole('button', { name: 'Pidgin' })).toHaveAttribute('aria-pressed', 'true');
+
+  const cookiesAfterPidgin = await context.cookies();
+  expect(cookiesAfterPidgin.find((c) => c.name === 'locale')?.value).toBe('pcm');
+
+  // Switch to Hausa and reload
+  await page.getByRole('button', { name: 'Hausa' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ha');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Biya lokacin isarwa.');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ha');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Biya lokacin isarwa.');
+  await expect(page.getByRole('button', { name: 'Hausa' })).toHaveAttribute('aria-pressed', 'true');
+
+  // Switch back to English and reload
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pay on delivery.');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pay on delivery.');
 });

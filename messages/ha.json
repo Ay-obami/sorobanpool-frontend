@@ -336,7 +336,16 @@
     "criticalMessagesHelp": "Security alerts and payment confirmations cannot be turned off",
     "hausa": "Hausa",
     "yoruba": "Yorùbá",
-    "igbo": "Igbo"
+    "igbo": "Igbo",
+    "accountTitle": "Bayanan asusu",
+    "phoneLabel": "Lambar waya",
+    "accountLabel": "Lambar asusu",
+    "reveal": "Nuna",
+    "hide": "Ɓoye",
+    "revealAria": "Nuna {label}",
+    "hideAria": "Ɓoye {label}",
+    "revealedStatus": "An nuna {label} na ɗan lokaci",
+    "hiddenStatus": "An ɓoye {label}"
   },
   "errors": {
     "actions": {

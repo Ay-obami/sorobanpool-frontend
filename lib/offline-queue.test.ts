@@ -265,6 +265,84 @@ describe('Offline Queue (#73)', () => {
     });
   });
 
+  describe('Background Sync and online fallback (#276)', () => {
+    it('registers Background Sync tag when supported on enqueueAction', async () => {
+      const registerMock = vi.fn().mockResolvedValue(undefined);
+      const addEventListenerMock = vi.fn();
+      const removeEventListenerMock = vi.fn();
+      vi.stubGlobal('navigator', {
+        onLine: false,
+        serviceWorker: {
+          getRegistration: vi.fn().mockResolvedValue({
+            sync: { register: registerMock },
+          }),
+          addEventListener: addEventListenerMock,
+          removeEventListener: removeEventListenerMock,
+        },
+      });
+
+      const res = await enqueueAction('save-language', { language: 'pcm' });
+      expect(res.queued).toBe(true);
+      expect(res.syncMode).toBe('background-sync');
+      expect(registerMock).toHaveBeenCalledWith('sorobanpool-offline-queue');
+    });
+
+    it('falls back to online event replay when Background Sync is unsupported or fails', async () => {
+      const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+      vi.stubGlobal('navigator', {
+        onLine: false,
+        serviceWorker: {
+          getRegistration: vi.fn().mockResolvedValue({
+            sync: { register: vi.fn().mockRejectedValue(new Error('Sync denied')) },
+          }),
+        },
+      });
+
+      const res = await enqueueAction('save-language', { language: 'ha' });
+      expect(res.queued).toBe(true);
+      expect(res.syncMode).toBe('online-fallback');
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      window.dispatchEvent(new Event('online'));
+      await vi.waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(mockDb.items.size).toBe(0);
+      });
+    });
+
+    it('replays queued actions when receiving REPLAY_OFFLINE_QUEUE message from service worker', async () => {
+      const swListeners: Record<string, ((event: MessageEvent) => void)[]> = {};
+      const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+      vi.stubGlobal('navigator', {
+        onLine: false,
+        serviceWorker: {
+          getRegistration: vi.fn().mockResolvedValue(undefined),
+          addEventListener: vi.fn((type: string, cb: (event: MessageEvent) => void) => {
+            swListeners[type] = swListeners[type] ?? [];
+            swListeners[type].push(cb);
+          }),
+          removeEventListener: vi.fn(),
+        },
+      });
+
+      const { initOfflineQueue } = await import('./offline-queue');
+      initOfflineQueue();
+
+      await enqueueAction('accept-terms', { version: '2.0.0' });
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      for (const cb of swListeners['message'] ?? []) {
+        cb(new MessageEvent('message', { data: { type: 'REPLAY_OFFLINE_QUEUE' } }));
+      }
+      await vi.waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(mockDb.items.size).toBe(0);
+      });
+    });
+  });
+
   describe('Integration with api()', () => {
     it('enqueues and returns { queued: true } when offline', async () => {
       Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });

@@ -152,4 +152,27 @@ describe('useIdleTimeout (fake timers)', () => {
     });
     expect(onTimeout).not.toHaveBeenCalled();
   });
+
+  it('checks remaining time immediately on visibilitychange when returning to a visible tab', () => {
+    const onTimeout = vi.fn();
+    const view = renderIdleHook({ minutes: 5, onTimeout });
+
+    // Simulate sleeping/backgrounded tab past warning threshold without interval ticks
+    vi.setSystemTime(new Date('2026-12-20T10:04:30.000Z'));
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(view.latest.secondsLeft).toBe(30);
+    expect(onTimeout).not.toHaveBeenCalled();
+
+    // Simulate waking up after full deadline has passed
+    vi.setSystemTime(new Date('2026-12-20T10:05:05.000Z'));
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(onTimeout).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+  });
 });

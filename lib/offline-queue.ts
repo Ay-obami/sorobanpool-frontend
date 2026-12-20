@@ -132,21 +132,89 @@ export interface QueuedActionItem<T = unknown> {
   lastErrorStatus?: number;
 }
 
+export type SyncMode = 'background-sync' | 'online-fallback';
+
 export interface QueuedResult {
   queued: true;
   id: string;
   actionType: WhitelistedActionType;
+  syncMode?: SyncMode;
+}
+
+interface SyncManagerLike {
+  register(tag: string): Promise<void>;
+}
+
+interface SyncCapableRegistration extends ServiceWorkerRegistration {
+  sync?: SyncManagerLike;
 }
 
 const DB_NAME = 'sorobanpool-offline';
 const STORE_NAME = 'action-queue';
 const DB_VERSION = 1;
+export const BACKGROUND_SYNC_TAG = 'sorobanpool-offline-queue';
 export const MAX_QUEUE_SIZE = 50;
 export const MAX_ITEM_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 export const MAX_ATTEMPTS = 5;
 export const BASE_BACKOFF_MS = 1000;
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
+let initialized = false;
+let onlineFallbackAttached = false;
+let swMessageAttached = false;
+
+const handleOnline = () => {
+  void replayOfflineQueue();
+};
+
+const handleSwMessage = (event: MessageEvent) => {
+  if (event.data && typeof event.data === 'object' && (event.data as { type?: string }).type === 'REPLAY_OFFLINE_QUEUE') {
+    void replayOfflineQueue();
+  }
+};
+
+function ensureOnlineFallbackListener(): void {
+  if (typeof window === 'undefined' || onlineFallbackAttached) return;
+  onlineFallbackAttached = true;
+  window.addEventListener('online', handleOnline);
+}
+
+function ensureSwMessageListener(): void {
+  if (typeof navigator === 'undefined' || !navigator.serviceWorker || swMessageAttached) return;
+  if (typeof navigator.serviceWorker.addEventListener !== 'function') return;
+  swMessageAttached = true;
+  navigator.serviceWorker.addEventListener('message', handleSwMessage);
+}
+
+/**
+ * Registers a Background Sync tag when supported by the active service worker registration,
+ * and falls back to the window `online` event listener otherwise.
+ */
+export async function registerBackgroundSync(): Promise<SyncMode> {
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && navigator.serviceWorker) {
+    try {
+      const sw = navigator.serviceWorker;
+      const reg =
+        typeof sw.getRegistration === 'function'
+          ? await sw.getRegistration()
+          : sw.ready
+            ? await Promise.race([
+                sw.ready,
+                new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 250)),
+              ])
+            : undefined;
+      if (reg && 'sync' in reg && typeof (reg as SyncCapableRegistration).sync?.register === 'function') {
+        await (reg as SyncCapableRegistration).sync!.register(BACKGROUND_SYNC_TAG);
+        ensureSwMessageListener();
+        return 'background-sync';
+      }
+    } catch {
+      // Fall through to online-event fallback
+    }
+  }
+  ensureOnlineFallbackListener();
+  return 'online-fallback';
+}
 
 function getDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
@@ -173,9 +241,18 @@ function getDb(): Promise<IDBDatabase | null> {
   return dbPromise;
 }
 
-// Reset helper for testing
+// Reset helpers for testing
 export function _resetDbForTesting(): void {
   dbPromise = null;
+  initialized = false;
+  if (typeof window !== 'undefined' && onlineFallbackAttached) {
+    window.removeEventListener('online', handleOnline);
+    onlineFallbackAttached = false;
+  }
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker && swMessageAttached) {
+    navigator.serviceWorker.removeEventListener?.('message', handleSwMessage);
+    swMessageAttached = false;
+  }
 }
 
 async function getAllItems(): Promise<QueuedActionItem[]> {
@@ -236,7 +313,8 @@ export function calculateBackoff(attempts: number, jitter = Math.random()): numb
  * Enqueue an idempotent, non-money action for later replay.
  * Validates action type and payload shape, enforces whitelist and deny list,
  * rejects secret tokens, handles last-write-wins deduplication, drops aged items,
- * and falls back safely if IndexedDB is unavailable.
+ * registers Background Sync (falling back to the online event), and falls back safely
+ * if IndexedDB is unavailable.
  */
 export async function enqueueAction<T = unknown>(
   type: string,
@@ -284,7 +362,8 @@ export async function enqueueAction<T = unknown>(
         lastErrorStatus: undefined,
       };
       await putItem(updated);
-      return { queued: true, id: updated.id, actionType };
+      const syncMode = await registerBackgroundSync();
+      return { queued: true, id: updated.id, actionType, syncMode };
     }
   }
 
@@ -306,7 +385,8 @@ export async function enqueueAction<T = unknown>(
   };
 
   await putItem(newItem);
-  return { queued: true, id, actionType };
+  const syncMode = await registerBackgroundSync();
+  return { queued: true, id, actionType, syncMode };
 }
 
 let isReplaying = false;
@@ -445,16 +525,13 @@ export async function replayOfflineQueue(): Promise<{ replayed: number; dropped:
   return result || { replayed: 0, dropped: 0, failed: 0 };
 }
 
-let initialized = false;
-
-/** Initialize page-level listeners for offline queue replay */
+/** Initialize page-level listeners for offline queue replay (online fallback + SW Background Sync messages). */
 export function initOfflineQueue(): void {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
 
-  window.addEventListener('online', () => {
-    void replayOfflineQueue();
-  });
+  ensureOnlineFallbackListener();
+  ensureSwMessageListener();
 
   // Replay pending items on startup if online
   if (typeof navigator !== 'undefined' && navigator.onLine) {

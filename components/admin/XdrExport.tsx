@@ -1,6 +1,7 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { copyText } from '@/lib/clipboard';
 
 /** Shows an unsigned transaction for signers to load in their wallets, with download and copy actions. */
 export function XdrExport({ xdr, filename }: { xdr: string; filename: string }) {
@@ -18,8 +19,8 @@ export function XdrExport({ xdr, filename }: { xdr: string; filename: string }) 
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(xdr);
-      setCopied(true);
+      // Falls back to selection copy; the XDR text below stays selectable either way.
+      setCopied((await copyText(xdr)) !== 'failed');
     } catch {
       setCopied(false);
     }

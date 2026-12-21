@@ -1,5 +1,6 @@
 'use client';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { copyText } from '@/lib/clipboard';
 
 // Lazy load QR code generation to keep it out of trader bundles
 const QRCodeSVG = lazy(async () => {
@@ -42,7 +43,7 @@ export function PoolQr({ slug, title }: PoolQrProps) {
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      if ((await copyText(url)) === 'failed') return;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {

@@ -17,6 +17,7 @@ import { clearArbiterDraft, outcomePreview, readArbiterDraft, sha256Hex, sortAnd
 import { formatUsdc, toStroops } from '@/lib/format';
 import { runAction, type Prepared } from '@/lib/tx';
 import type { DisputeView } from '@/lib/types';
+import { copyText } from '@/lib/clipboard';
 
 const EvidenceGallery = dynamic(
   () => import('@/components/evidence/EvidenceGallery').then((m) => m.EvidenceGallery),
@@ -156,8 +157,7 @@ export default function ArbiterWorkspace() {
 
   async function copyHash() {
     try {
-      await navigator.clipboard.writeText(hash);
-      setCopied(true);
+      setCopied((await copyText(hash)) !== 'failed');
     } catch {
       setCopied(false);
     }

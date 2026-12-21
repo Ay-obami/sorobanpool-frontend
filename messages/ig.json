@@ -1318,5 +1318,11 @@
     "fair": "Netwọk dị mma ntakịrị",
     "good": "Netwọk dị mma",
     "saveData": "Nchekwa data"
+  },
+  "offerLeaveGuard": {
+    "title": "Hapụ mgbanwe echekwaghị?",
+    "body": "Mgbanwe onyinye gị ga-efu ma ị pụọ.",
+    "stay": "Gaa n'ihu na-edezi",
+    "leave": "Hapụ mgbanwe"
   }
 }

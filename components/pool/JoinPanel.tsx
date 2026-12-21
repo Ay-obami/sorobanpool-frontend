@@ -15,6 +15,7 @@ import { runAction, type Prepared } from '@/lib/tx';
 import { usePaymentLeaveGuard } from '@/lib/usePaymentLeaveGuard';
 import { NairaDeposit } from './NairaDeposit';
 import { FailureExplainer } from './FailureExplainer';
+import { Countdown } from './Countdown';
 import { RefundEstimate } from '@/components/money/RefundEstimate';
 import { ContextualHelpLink } from '@/components/ContextualHelpLink';
 import type { PoolView } from '@/lib/types';
@@ -182,6 +183,7 @@ export function JoinPanel({ pool, streamFactory }: { pool: PoolView; streamFacto
         </p>
       </div>
 
+      {mine > 0 && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900"><p>{t('withdrawLockExplanation')}</p><Countdown deadline={pool.fillDeadline} /></div>}
       {mine > 0 && <p className="text-sm text-emerald-900">{t('youHave', { count: mine })}</p>}
       <div>
         <label htmlFor="units" className="block text-sm font-medium">{t('unitsLabel')}</label>

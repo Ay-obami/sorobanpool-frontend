@@ -252,7 +252,8 @@
     "tierNow": "You are here",
     "progressLabel": "Progress to the minimum",
     "refundRightNow": "Right now ({count, plural, one {# unit} other {# units}})",
-    "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed"
+    "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed",
+    "withdrawLockExplanation": "Ana iya kulle cirewa kafin tafkin ya rufe. Rufewa ba ta tabbatar da buɗe cirewa ba; kwangila tana duba yanayi da matakin farashi."
   },
   "organize": {
     "title": "Organize a group buy",

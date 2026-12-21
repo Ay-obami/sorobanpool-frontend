@@ -296,12 +296,47 @@
       "emptyList": "No members in this group buy.",
       "livePaused": "Live updates paused. Reconnecting…",
       "liveActive": "Live updates Lóde báyìí",
-      "statusChangedAnnounce": "{name} collected {count} units"
+      "statusChangedAnnounce": "{name} collected {count} units",
+      "closeEarly": {
+        "title": "Ti ẹgbẹ́ ní kùtùkùtù",
+        "description": "Ti ìdarapọ̀ ní kùtùkùtù nígbà tí ìbéèrè tó kéré jù bá ti pé. Èyí yóò ti ipele iye owó lọ́wọ́lọ́wọ́ mọ́lẹ̀.",
+        "membersLabel": "Àwọn ọmọ ẹgbẹ́ lọ́wọ́lọ́wọ́",
+        "tierLabel": "Ipele lọ́wọ́lọ́wọ́",
+        "tierOnly": "Ipele {tier}",
+        "tierWithPrice": "Ipele {tier} ({price} / ẹyọ)",
+        "belowMoqHint": "Ìbéèrè tó kéré jù ({moq}) kò tíì pé ({current}/{moq}). Jẹ́ kó pé kí o tó ti í ní kùtùkùtù.",
+        "button": "Ti ẹgbẹ́ ní kùtùkùtù",
+        "closing": "Ń ti ẹgbẹ́…",
+        "success": "Ẹgbẹ́ ti tì ní kùtùkùtù. Ẹnikẹ́ni kò lè darapọ̀ mọ́, ipele owó sì ti wà ní títì.",
+        "confirmTitle": "Ṣé kí a ti ẹgbẹ́ yìí ní kùtùkùtù?",
+        "confirmBody": "Títi ẹgbẹ́ ní kùtùkùtù kò ṣe é yí padà. Ṣàyẹ̀wò àwọn nọ́mbà lọ́wọ́lọ́wọ́ kí o tó fọwọ́ sí i.",
+        "consequenceIrreversible": "A kò lè yí ìgbésẹ̀ yìí padà lẹ́yìn tí o bá fọwọ́ sí i.",
+        "consequenceNoMoreJoins": "Àwọn ọmọ ẹgbẹ́ tuntun tàbí àwọn ẹyọ àfikún kò lè darapọ̀ mọ́.",
+        "consequenceLockPrice": "Ipele iye owó lọ́wọ́lọ́wọ́ yóò wà ní títì fún gbogbo ọmọ ẹgbẹ́.",
+        "confirmAction": "Ti ẹgbẹ́ báyìí"
+      }
     },
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is Lóde báyìí.",
-    "activateHelp": "Do this once after support approves you."
+    "activateHelp": "Do this once after support approves you.",
+    "cancelPool": {
+      "button": "Fagilee ẹgbẹ́",
+      "confirmTitle": "Ṣé kí a fagilee rírà àpapọ̀ yìí?",
+      "confirmBody": "Ìfagilee kò ṣe é yí padà, yóò sì nípa lórí àwọn ọmọ ẹgbẹ́ àti àkọsílẹ̀ olùdarí rẹ.",
+      "poolLabel": "Rírà àpapọ̀",
+      "unitsLabel": "Iye ẹyọ lọ́wọ́lọ́wọ́",
+      "consequenceRefunds": "Gbogbo ọmọ ẹgbẹ́ tó darapọ̀ yóò gba gbogbo owó wọn padà láìsí ìṣòro.",
+      "consequenceReputation": "Fífagilee ẹgbẹ́ tó ṣì ń lọ yóò wà ní àkọsílẹ̀ ìgbẹ́kẹ̀lé olùdarí rẹ.",
+      "consequenceClose": "Ẹgbẹ́ náà yóò tì lẹ́sẹ̀kẹsẹ̀, kò sì sí ẹni tuntun tó lè darapọ̀.",
+      "confirmAction": "Bẹ́ẹ̀ ni, fagilee rírà àpapọ̀",
+      "keepOpen": "Fi ẹgbẹ́ sílẹ̀ ní ṣíṣí",
+      "resultTitle": "A ti fagilee rírà àpapọ̀",
+      "resultBody": "A ti fagilee {title}. Gbogbo ẹni tó darapọ̀ ń gba gbogbo owó wọn padà láìsí ìṣòro.",
+      "resultReputationNote": "A ti kọ ìfagilee yìí sílẹ̀ nínú ìtàn olùdarí rẹ.",
+      "backToPools": "Padà sí àwọn ẹgbẹ́ mi",
+      "viewHistory": "Wo ìtàn"
+    }
   },
   "settings": {
     "title": "Àwọn ètò",
@@ -980,7 +1015,33 @@
     "tabGroupBuys": "Group buys",
     "tabActivity": "Wallet activity",
     "activityTitle": "Wallet Activity",
-    "emptyActivity": "No wallet activity yet."
+    "emptyActivity": "No wallet activity yet.",
+    "filterLabel": "Ṣe àlẹ̀mọ́ rírà àpapọ̀ nípa ipò",
+    "filterAll": "Gbogbo èyí tó parí",
+    "filterActive": "Tó ń lọ lọ́wọ́",
+    "filterCompleted": "Tó ti parí",
+    "filterFailed": "Tó kùnà",
+    "emptyActive": "Kò sí rírà àpapọ̀ tó ń lọ lọ́wọ́ báyìí.",
+    "emptyCompleted": "Kò sí rírà àpapọ̀ tó ti parí síbẹ̀.",
+    "emptyFailed": "Kò sí rírà àpapọ̀ tó kùnà tàbí tí a fagilee.",
+    "exportCsv": "Gbé CSV jáde",
+    "csvHeaders": {
+      "product": "Ọjà",
+      "status": "Ipò",
+      "units": "Àwọn ẹyọ",
+      "unitPrice": "Iye owó fún ẹyọ kan",
+      "hub": "Ibùdó ìgbàwọlé",
+      "date": "Ọjọ́",
+      "type": "Irú ìgbòkègbodò",
+      "amount": "Iye owó"
+    },
+    "csvActivityTypes": {
+      "pool_payment": "Owó tí a san sínú ẹgbẹ́",
+      "refund": "Owó tí a dá padà",
+      "deposit": "Ìfowópamọ́ ti parí",
+      "unknown": "Ìgbòkègbodò àpamọ́wọ́"
+    },
+    "csvUnknownProduct": "Rírà àpapọ̀"
   },
   "footer": {
     "tagline": "Ra papọ̀. Sanwó nígbà tí ẹrù bá dé.",

@@ -13,6 +13,10 @@ import { useRequireAuth } from '@/lib/auth';
 import { runAction, type Prepared } from '@/lib/tx';
 import type { PoolView } from '@/lib/types';
 
+function formatNairaDisplay(raw: string): string {
+  return raw.startsWith('₦') ? raw : `₦${raw}`;
+}
+
 /** Count the goods, photograph them, confirm. This is the step that pays the supplier, so it asks for proof. */
 export default function Delivery() {
   const { id } = useParams<{ id: string }>();
@@ -27,6 +31,9 @@ export default function Delivery() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [closeBusy, setCloseBusy] = useState(false);
+  const [closeDone, setCloseDone] = useState(false);
+  const [closeError, setCloseError] = useState<unknown>(null);
 
   if (!ready || q.isLoading) return <p>{common('loading')}</p>;
   if (q.error) return <ErrorExplainer error={q.error} onRetry={() => void q.refetch()} />;
@@ -39,6 +46,53 @@ export default function Delivery() {
   const uploadedEvidenceIds = capturedItems
     .filter((i) => i.status === 'done' && i.evidenceId)
     .map((i) => i.evidenceId!);
+
+  const memberCount = pool.members ?? pool.membersList?.length ?? 0;
+  const tierIdx = pool.tiersUsdc?.length
+    ? pool.tiersUsdc.reduce<number | null>((acc, tier, idx) => (pool.totalUnits >= tier.minUnits ? idx : acc), null)
+    : null;
+  const tierNumber = pool.currentTierLevel ?? (tierIdx !== null ? tierIdx + 1 : 1);
+  const tierDisplay = pool.currentUnitPriceNaira
+    ? t('closeEarly.tierWithPrice', { tier: tierNumber, price: formatNairaDisplay(pool.currentUnitPriceNaira) })
+    : t('closeEarly.tierOnly', { tier: tierNumber });
+  const belowMoq = pool.moq != null && pool.totalUnits < pool.moq;
+  const canShowCloseEarly = !pool.state || pool.state === 'Open';
+
+  async function closePoolEarly() {
+    if (belowMoq || closeBusy || closeDone) return;
+    setCloseError(null);
+    const confirmed = await ask({
+      title: t('closeEarly.confirmTitle'),
+      body: t('closeEarly.confirmBody'),
+      details: [
+        { label: t('closeEarly.membersLabel'), value: common('members', { count: memberCount }) },
+        { label: t('closeEarly.tierLabel'), value: tierDisplay },
+      ],
+      consequences: [
+        t('closeEarly.consequenceIrreversible'),
+        t('closeEarly.consequenceNoMoreJoins'),
+        t('closeEarly.consequenceLockPrice'),
+      ],
+      confirmLabel: t('closeEarly.confirmAction'),
+      cancelLabel: common('cancel'),
+      variant: 'danger',
+    });
+    if (!confirmed) return;
+
+    setCloseBusy(true);
+    try {
+      await runAction(
+        () => api<Prepared>(`/pools/${id}/close/prepare`, { body: {} }),
+        async () => true,
+      );
+      setCloseDone(true);
+      void q.refetch();
+    } catch (e) {
+      setCloseError(e);
+    } finally {
+      setCloseBusy(false);
+    }
+  }
 
   async function submit() {
     if (!validCount || uploadedEvidenceIds.length === 0) return;
@@ -74,6 +128,39 @@ export default function Delivery() {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <p className="text-neutral-700">{t('intro')}</p>
+
+      {/* Close pool early (Issue #254) */}
+      {canShowCloseEarly && (
+        <section aria-labelledby="close-early-h" className="space-y-3 rounded-2xl border border-neutral-200 bg-white p-4">
+          <h2 id="close-early-h" className="text-base font-bold text-neutral-900">{t('closeEarly.title')}</h2>
+          <p className="text-sm text-neutral-700">{t('closeEarly.description')}</p>
+          <dl className="grid grid-cols-2 gap-3 rounded-xl bg-neutral-50 p-3 text-sm">
+            <div>
+              <dt className="text-neutral-600">{t('closeEarly.membersLabel')}</dt>
+              <dd className="font-semibold text-neutral-900">{common('members', { count: memberCount })}</dd>
+            </div>
+            <div>
+              <dt className="text-neutral-600">{t('closeEarly.tierLabel')}</dt>
+              <dd className="font-semibold text-neutral-900">{tierDisplay}</dd>
+            </div>
+          </dl>
+          {belowMoq && pool.moq != null && (
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+              {t('closeEarly.belowMoqHint', { moq: pool.moq, current: pool.totalUnits })}
+            </p>
+          )}
+          <button
+            type="button"
+            disabled={belowMoq || closeBusy || closeDone}
+            onClick={() => void closePoolEarly()}
+            className="min-h-12 w-full rounded-xl border-2 border-red-700 px-4 font-bold text-red-800 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {closeBusy ? t('closeEarly.closing') : t('closeEarly.button')}
+          </button>
+          {closeDone && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">{t('closeEarly.success')}</p>}
+          {closeError !== null && <ErrorExplainer error={closeError} />}
+        </section>
+      )}
 
       {/* Units received input */}
       <div>

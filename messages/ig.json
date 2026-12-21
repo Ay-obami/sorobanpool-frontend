@@ -296,12 +296,47 @@
       "emptyList": "No members in this group buy.",
       "livePaused": "Live updates paused. Reconnecting…",
       "liveActive": "Live updates Na-arụ ọrụ",
-      "statusChangedAnnounce": "{name} collected {count} units"
+      "statusChangedAnnounce": "{name} collected {count} units",
+      "closeEarly": {
+        "title": "Mechie otu n'oge",
+        "description": "Mechie isonye n'oge ozugbo e ruru iwu kacha nta. Nke a na-ekpochi ọkwa ọnụahịa dị ugbu a.",
+        "membersLabel": "Ndị otu ugbu a",
+        "tierLabel": "Ọkwa ugbu a",
+        "tierOnly": "Ọkwa {tier}",
+        "tierWithPrice": "Ọkwa {tier} ({price} / nkeji)",
+        "belowMoqHint": "E rubeghị iwu kacha nta ({moq}) ({current}/{moq}). Ruo nke kacha nta tupu ịmechie n'oge.",
+        "button": "Mechie otu n'oge",
+        "closing": "Na-emechi otu…",
+        "success": "E mechiela otu n'oge. Ọ dịghị onye nwere ike isonye ọzọ ma ekpochiela ọkwa ọnụahịa.",
+        "confirmTitle": "Mechie otu a n'oge?",
+        "confirmBody": "Imechi otu n'oge enweghị nlaghachi. Nyochaa ọnụọgụ dị ugbu a tupu ịkwado.",
+        "consequenceIrreversible": "Enweghị ike ịkagbu omume a ozugbo e kwadoro ya.",
+        "consequenceNoMoreJoins": "Ndị otu ọhụrụ ma ọ bụ nkeji agbakwunyere enweghị ike isonye mgbe emechiri.",
+        "consequenceLockPrice": "Ọkwa ọnụahịa dị ugbu a ga-ekpochi maka ndị otu niile sonyeere.",
+        "confirmAction": "Mechie otu ugbu a"
+      }
     },
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is Na-arụ ọrụ.",
-    "activateHelp": "Do this once after support approves you."
+    "activateHelp": "Do this once after support approves you.",
+    "cancelPool": {
+      "button": "Kagbuo otu",
+      "confirmTitle": "Kagbuo ịzụta ọnụ a?",
+      "confirmBody": "Ịkagbu enweghị nlaghachi ma ọ na-emetụta ndị otu gị na aha nhazi gị.",
+      "poolLabel": "Ịzụta ọnụ",
+      "unitsLabel": "Nkeji dị ugbu a",
+      "consequenceRefunds": "Ndị otu niile sonyeere ga-enweta nkwụghachi ego zuru ezu ozugbo.",
+      "consequenceReputation": "Ịkagbu otu na-arụ ọrụ ka edere na ndekọ aha nhazi gị.",
+      "consequenceClose": "Otu ga-emechi ozugbo ma ọ dịghị onye ọhụrụ nwere ike isonye.",
+      "confirmAction": "Ee, kagbuo ịzụta ọnụ",
+      "keepOpen": "Debe otu mepere emepe",
+      "resultTitle": "E kagbuola ịzụta ọnụ",
+      "resultBody": "E kagbuola {title}. Onye ọ bụla sonyeere na-enweta nkwụghachi ego zuru ezu ozugbo.",
+      "resultReputationNote": "Edere nchagbu a na akụkọ nhazi gị.",
+      "backToPools": "Laghachi na otu m",
+      "viewHistory": "Lelee akụkọ"
+    }
   },
   "settings": {
     "title": "Ntọala",
@@ -980,7 +1015,33 @@
     "tabGroupBuys": "Group buys",
     "tabActivity": "Wallet activity",
     "activityTitle": "Wallet Activity",
-    "emptyActivity": "No wallet activity yet."
+    "emptyActivity": "No wallet activity yet.",
+    "filterLabel": "Kpaa ịzụta ọnụ site na ọnọdụ",
+    "filterAll": "Niile gwụchara",
+    "filterActive": "Na-arụ ọrụ",
+    "filterCompleted": "Emechara",
+    "filterFailed": "Dara ada",
+    "emptyActive": "Ọ dịghị ịzụta ọnụ na-arụ ọrụ ugbu a.",
+    "emptyCompleted": "Ọ dịghị ịzụta ọnụ emechara ma.",
+    "emptyFailed": "Ọ dịghị ịzụta ọnụ dara ada ma ọ bụ kagburu.",
+    "exportCsv": "Wepụta CSV",
+    "csvHeaders": {
+      "product": "Ngwaahịa",
+      "status": "Ọnọdụ",
+      "units": "Nkeji",
+      "unitPrice": "Ọnụahịa nkeji",
+      "hub": "Ebe nnata",
+      "date": "Ụbọchị",
+      "type": "Ụdị mmemme",
+      "amount": "Ego"
+    },
+    "csvActivityTypes": {
+      "pool_payment": "Ego a kwụrụ n'otu",
+      "refund": "Ego nkwụghachi enwetara",
+      "deposit": "Nkwụnye ego zuru ezu",
+      "unknown": "Mmemme akpa ego"
+    },
+    "csvUnknownProduct": "Ịzụta ọnụ"
   },
   "footer": {
     "tagline": "Zụkọọ ọnụ. Kwụọ ụgwọ mgbe ngwaahịa ruru.",

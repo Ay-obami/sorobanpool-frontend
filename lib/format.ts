@@ -107,6 +107,12 @@ export function formatDate(
   }).format(new Date(value));
 }
 
+/** Format pickup windows in the user's locale and Nigeria's time zone. */
+export function formatDateTimeRange(start: Date | string | number, end: Date | string | number, locale = 'en'): string {
+  const formatter = new Intl.DateTimeFormat(displayLocale(locale), { timeZone: WAT_TIME_ZONE, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return formatter.formatRange(new Date(start), new Date(end));
+}
+
 export const formatDateTime = (value: Date | string | number, locale = 'en'): string =>
   formatDate(value, locale, { dateStyle: 'medium', timeStyle: 'short' });
 

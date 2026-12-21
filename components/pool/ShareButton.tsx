@@ -2,13 +2,15 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
+import { copyText } from '@/lib/clipboard';
 
 /** WhatsApp first: one tap, with the message already written. Falls back to the OS share sheet or a copied link. */
 export function ShareButton({ slug, product, price }: { slug: string; product: string; price: string }) {
   const t = useTranslations('pool');
-  const common = useTranslations('common');
   const { showToast } = useToast();
   const [isSharing, setIsSharing] = useState(false);
+  // Shown when no copy method worked, so the link can still be copied by hand.
+  const [manualLink, setManualLink] = useState<string | null>(null);
   
   const link = typeof window === 'undefined' ? `/p/${slug}` : `${window.location.origin}/p/${slug}`;
   const text = t('shareText', { product, price, link });
@@ -18,37 +20,25 @@ export function ShareButton({ slug, product, price }: { slug: string; product: s
     setIsSharing(true);
 
     try {
-      // Try native Web Share API first
-      if (navigator.share) {
-        await navigator.share({
-          title: product,
-          text: `${product} - ${price}`,
-          url: link,
-        });
-        setIsSharing(false);
-        return;
+      // Native share sheet first. Cancelling it is not an error; any other
+      // failure (not allowed, unsupported data) falls through to copying.
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: product, text: `${product} - ${price}`, url: link });
+          return;
+        } catch (error) {
+          // DOMException is not an Error instance in every engine: check the name.
+          if ((error as { name?: unknown } | null)?.name === 'AbortError') return;
+        }
       }
 
-      // Fallback to clipboard
-      if (navigator.clipboard) {
-        await navigator.clipboard.writeText(link);
-        showToast(t('linkCopied'), 'success');
+      const result = await copyText(link);
+      if (result === 'failed') {
+        setManualLink(link);
+        showToast(t('copyFailed'), 'error');
       } else {
-        // Fallback for older browsers
-        const textarea = document.createElement('textarea');
-        textarea.value = link;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
+        setManualLink(null);
         showToast(t('linkCopied'), 'success');
-      }
-    } catch (error) {
-      // User cancelled share or error occurred
-      if (error instanceof Error && error.name !== 'AbortError') {
-        showToast(common('error'), 'error');
       }
     } finally {
       setIsSharing(false);
@@ -58,7 +48,7 @@ export function ShareButton({ slug, product, price }: { slug: string; product: s
   const whatsappLink = `https://wa.me/?text=${encodeURIComponent(text)}`;
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <a
         href={whatsappLink}
         target="_blank"
@@ -78,6 +68,18 @@ export function ShareButton({ slug, product, price }: { slug: string; product: s
         </svg>
         <span className="ml-2">{t('copyLink')}</span>
       </button>
+      {manualLink && (
+        <label className="flex w-full flex-col gap-1 text-sm text-neutral-800 sm:basis-full">
+          {t('copyManually')}
+          <input
+            readOnly
+            value={manualLink}
+            autoFocus
+            onFocus={(event) => event.currentTarget.select()}
+            className="min-h-12 rounded-xl border border-neutral-400 px-3 font-mono text-sm"
+          />
+        </label>
+      )}
     </div>
   );
 }

@@ -198,6 +198,8 @@
     "shareText": "Join our group buy: {product}. Price now {price} per unit. {link}",
     "copyLink": "Copy link",
     "linkCopied": "Link copied to clipboard",
+    "copyFailed": "Couldn't copy the link. Copy it from the box below.",
+    "copyManually": "Copy this link:",
     "pickup": "I've collected",
     "pickupDone": "Thanks! Collected.",
     "pickupReady": "Your goods are ready: collect {count} units.",

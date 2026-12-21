@@ -252,7 +252,8 @@
     "leaveGuardStay": "Stay on payment",
     "leaveGuardLeave": "Leave anyway",
     "urgentNearBreak": "{count, plural, one {Just # more unit for a lower price} other {Just # more units for a lower price}}",
-    "tierNow": "You are here"
+    "tierNow": "You are here",
+    "withdrawLockExplanation": "Withdrawal may be locked before the pool closes. Closing does not guarantee that withdrawal becomes available; the contract also checks the pool state and price tier."
   },
   "organize": {
     "title": "Organize a group buy",

@@ -38,6 +38,7 @@ export function explain(e: unknown): ExplainedError {
     if (e.code === 'NOT_ENOUGH_BALANCE' || e.code === 'insufficient_balance') {
       return { what: 'errors.INSUFFICIENT_BALANCE.what', todo: 'errors.INSUFFICIENT_BALANCE.todo', action };
     }
+    if (process.env.NODE_ENV === 'development') console.warn('Unmapped API error code:', e.code);
   }
   if (e instanceof TypeError) {
     return { what: 'errors.network.what', todo: 'errors.network.todo', action: { type: 'none' } };

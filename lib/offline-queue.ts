@@ -254,6 +254,9 @@ export function _resetDbForTesting(): void {
     navigator.serviceWorker.removeEventListener?.('message', handleSwMessage);
     swMessageAttached = false;
   }
+  // The navigator can be swapped between tests, so always allow listeners to be attached again.
+  onlineFallbackAttached = false;
+  swMessageAttached = false;
 }
 
 async function getAllItems(): Promise<QueuedActionItem[]> {

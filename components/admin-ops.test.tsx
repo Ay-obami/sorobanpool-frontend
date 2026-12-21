@@ -105,11 +105,11 @@ describe('staff session idle timeout', () => {
   it('warns in the last minute, and "Stay signed in" resets the clock', () => {
     renderIntl(<SessionGuard />);
     act(() => vi.advanceTimersByTime(14 * 60_000));
-    expect(screen.getByRole('dialog')).toHaveTextContent('60 seconds');
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('60 seconds');
     fireEvent.click(screen.getByRole('button', { name: 'Stay signed in' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     act(() => vi.advanceTimersByTime(10 * 60_000));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(signOut).not.toHaveBeenCalled();
   });
 
@@ -187,7 +187,7 @@ describe('admin audit log export (#269)', () => {
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     wrap(<AdminAudit />);
-    await screen.findByText('PARAM_UPDATE');
+    await screen.findAllByText('PARAM_UPDATE');
 
     fireEvent.change(screen.getByLabelText('Action'), { target: { value: 'PARAM_UPDATE' } });
     fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));

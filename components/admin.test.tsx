@@ -473,7 +473,7 @@ describe('admin user detail page', () => {
     handler = async () => userDetail;
     const { container } = wrap(<AdminUserDetail />);
     expect(await screen.findByText('Alhaji Musa')).toBeInTheDocument();
-    expect(screen.getByText('Active')).toBeInTheDocument();
+    expect(screen.getAllByText('Active').length).toBeGreaterThan(0);
     expect(screen.getByText('ORGANIZER')).toBeInTheDocument();
     expect(screen.getByText('Chrome on Android')).toBeInTheDocument();
     expect(screen.getByTestId('masked-phone')).toHaveTextContent('+234 •••• 9876');

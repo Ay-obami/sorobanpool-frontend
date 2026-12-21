@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, fireEvent } from '@testing-library/react';
+import { cleanup, screen, fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderIntl } from '@/tests/render';
 import type { PoolCard, WalletActivity } from '@/lib/types';
@@ -234,7 +234,8 @@ describe('history status filters (#256) and CSV export (#257)', () => {
     fireEvent.click(allChip);
     expect(mockReplace).toHaveBeenCalledWith('/history', { scroll: false });
 
-    // Empty states per filter
+    // Empty states per filter (fresh tree so the earlier render doesn't interfere)
+    cleanup();
     pools = [card('1', 'Settled', 'Rice', '2026-10-01T10:00:00Z')];
     wrap();
     fireEvent.click(await screen.findByRole('button', { name: 'Active' }));
@@ -242,6 +243,7 @@ describe('history status filters (#256) and CSV export (#257)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Failed' }));
     expect(screen.getByText('No failed or cancelled group buys.')).toBeInTheDocument();
 
+    cleanup();
     pools = [card('2', 'Open', 'Beans', '2026-11-20T10:00:00Z')];
     wrap();
     fireEvent.click(await screen.findByRole('button', { name: 'Completed' }));

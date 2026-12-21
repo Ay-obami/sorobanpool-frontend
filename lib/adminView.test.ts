@@ -92,7 +92,7 @@ describe('audit log CSV export & rate limit', () => {
     ]);
     const lines = csv.split('\n');
     expect(lines[0]).toBe('id,at,action,target,actorId,details');
-    expect(lines[1]).toContain('"=HYPERLINK(""http://x"")"');
+    expect(lines[1]).toContain('"\'=HYPERLINK(""http://x"")"');
     expect(lines[1]).toContain('access token: ••••');
     expect(lines[1]).not.toContain('secret-tok');
     expect(lines[1]).toContain('note: hello, ""world""');

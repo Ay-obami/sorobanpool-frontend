@@ -151,11 +151,12 @@ describe('Printable receipt (#258)', () => {
     // Print media snapshot: verify printable content matches expected layout without chrome
     const printableClone = container.querySelector('.receipt-container')!.cloneNode(true) as HTMLElement;
     printableClone.querySelectorAll('.print\\:hidden').forEach((el) => el.remove());
-    const printText = printableClone.textContent?.replace(/\s+/g, ' ').trim();
+    // textContent has no separators between sibling elements, so compare with all whitespace removed.
+    const printText = printableClone.textContent?.replace(/\s+/g, '');
     const expectedDate = formatDate(settledPool.filledAt!, 'en');
     const expectedRefund = formatUsdNumber(5, 'en');
     expect(printText).toBe(
-      `Purchase Receipt SorobanPool Receipt ID pool-receipt-1 Pool Parboiled Rice 50kg (pool-receipt-1) Date ${expectedDate} Product Details Parboiled Rice 50kg Clean stone-free rice Units Purchased 2 Unit Price 15 USDC Total Paid 30 USDC Refunds Tier price difference ${expectedRefund} Total Refund ${expectedRefund} Supplier Details Supplier GSUP456 Pickup Location Wuse Market Hub 4 Blockchain Reference ${settledPool.txHash} Thank you for using SorobanPool`,
+      `Purchase Receipt SorobanPool Receipt ID pool-receipt-1 Pool Parboiled Rice 50kg (pool-receipt-1) Date ${expectedDate} Product Details Parboiled Rice 50kg Clean stone-free rice Units Purchased 2 Unit Price 15 USDC Total Paid 30 USDC Refunds Tier price difference ${expectedRefund} Total Refund ${expectedRefund} Supplier Details Supplier GSUP456 Pickup Location Wuse Market Hub 4 Blockchain Reference ${settledPool.txHash} Thank you for using SorobanPool`.replace(/\s+/g, ''),
     );
   });
 });

@@ -40,7 +40,7 @@ describe('CSV formatting and sanitization (#257)', () => {
       locale: 'en',
     });
     expect(enCsv.split('\n')[0]).toBe('Product,Status,Units,Unit price,Pickup hub,Date');
-    expect(enCsv).toContain('Mama Gold Rice,Done,20 50kg bag,₦75,000,Wuse Market,');
+    expect(enCsv).toContain('Mama Gold Rice,Done,20 50kg bag,"₦75,000",Wuse Market,');
     expect(enCsv).not.toContain('GSECRETORGANIZERWALLET');
     expect(enCsv).not.toContain('GSECRETSUPPLIERWALLET');
     expect(enCsv).not.toContain('private-invite-slug-999');
@@ -74,7 +74,7 @@ describe('CSV formatting and sanitization (#257)', () => {
     });
 
     expect(csv.split('\n')[0]).toBe('Date,Activity type,Product,Amount');
-    expect(csv).toContain('Refund received,Beans Group Buy,+15 USDC');
+    expect(csv).toContain("Refund received,Beans Group Buy,'+15 USDC");
     expect(csv).not.toContain('internal-secret-act-id');
     expect(csv).not.toContain('internal-pool-id');
   });

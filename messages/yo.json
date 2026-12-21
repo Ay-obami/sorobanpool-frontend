@@ -1318,5 +1318,11 @@
     "fair": "Ẹ̀rọ ayélujára dára díẹ̀",
     "good": "Ẹ̀rọ ayélujára dára",
     "saveData": "Ìfipamọ́ data"
+  },
+  "offerLeaveGuard": {
+    "title": "Fi àwọn àtúnṣe tí a kò fipamọ́ sílẹ̀?",
+    "body": "Àwọn àtúnṣe ọjà rẹ yóò sọnù tí o bá jáde.",
+    "stay": "Tẹ̀síwájú sí àtúnṣe",
+    "leave": "Fi àwọn àtúnṣe sílẹ̀"
   }
 }

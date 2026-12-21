@@ -1318,5 +1318,11 @@
     "fair": "Network manage",
     "good": "Network good",
     "saveData": "Save data mode"
+  },
+  "offerLeaveGuard": {
+    "title": "Comot without saving?",
+    "body": "If you leave, your offer changes go lost.",
+    "stay": "Continue editing",
+    "leave": "Discard changes"
   }
 }

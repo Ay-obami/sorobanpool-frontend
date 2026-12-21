@@ -1320,5 +1320,11 @@
     "fair": "Fair network",
     "good": "Good network",
     "saveData": "Data saver"
+  },
+  "offerLeaveGuard": {
+    "title": "Discard unsaved changes?",
+    "body": "Your offer changes will be lost if you leave.",
+    "stay": "Keep editing",
+    "leave": "Discard changes"
   }
 }

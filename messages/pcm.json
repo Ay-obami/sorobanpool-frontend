@@ -27,9 +27,9 @@
     "learnMore": "How e dey work?",
     "signInFirst": "Abeg sign in first.",
     "updateAvailable": "New version of SorobanPool don ready.",
-    "refreshToUpdate": "Refresh to update am",
-    "updateBannerLabel": "App update notification",
-    "dismiss": "Dismiss",
+    "refreshToUpdate": "Reload to update am",
+    "updateBannerLabel": "Notice say app update dey",
+    "dismiss": "Close",
     "error": "Something don spoil. Abeg try again.",
     "helpLink": "Help",
     "updateAvailableDetail": "E don already save for your phone. If you reload am, e no go chop extra data.",
@@ -1320,5 +1320,11 @@
     "fair": "Network manage",
     "good": "Network good",
     "saveData": "Save data mode"
+  },
+  "offerLeaveGuard": {
+    "title": "Comot without saving?",
+    "body": "If you leave, your offer changes go lost.",
+    "stay": "Continue editing",
+    "leave": "Discard changes"
   }
 }

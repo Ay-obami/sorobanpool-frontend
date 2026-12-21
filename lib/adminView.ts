@@ -110,3 +110,69 @@ export function formatDuration(ms: number | null): string {
   if (days > 0) return `${days}d ${hours}h`;
   return `${hours}h ${minutes}m`;
 }
+
+export interface AuditEntry {
+  id: string;
+  actorId: string;
+  action: string;
+  target: string;
+  at: string;
+  data?: Record<string, unknown>;
+}
+
+const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
+function csvCell(value: string): string {
+  const safe = FORMULA_PREFIX.test(value) ? `'${value}` : value;
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
+/**
+ * Serializes filtered audit log entries to RFC 4180 CSV with sensitive detail fields masked
+ * and spreadsheet formula prefixes neutralized.
+ */
+export function auditLogsToCsv(entries: readonly AuditEntry[]): string {
+  const header = ['id', 'at', 'action', 'target', 'actorId', 'details'].join(',');
+  const rows = entries.map((e) => {
+    const details = readableDetails(e.data)
+      .map((r) => `${r.label}: ${r.value}`)
+      .join('; ');
+    return [e.id, e.at, e.action, e.target, e.actorId, details].map(csvCell).join(',');
+  });
+  return [header, ...rows].join('\n');
+}
+
+export const AUDIT_EXPORT_LIMIT = 5;
+export const AUDIT_EXPORT_WINDOW_MS = 60_000;
+
+export interface ExportRateLimitResult {
+  allowed: boolean;
+  remaining: number;
+  retryAfterMs: number;
+  recent: number[];
+}
+
+/** Sliding-window rate limit check for compliance audit exports. */
+export function checkExportRateLimit(
+  history: readonly number[],
+  now: number = Date.now(),
+  limit: number = AUDIT_EXPORT_LIMIT,
+  windowMs: number = AUDIT_EXPORT_WINDOW_MS,
+): ExportRateLimitResult {
+  const recent = history.filter((ts) => Number.isFinite(ts) && ts > now - windowMs && ts <= now).sort((a, b) => a - b);
+  if (recent.length >= limit) {
+    const oldest = recent[0];
+    return {
+      allowed: false,
+      remaining: 0,
+      retryAfterMs: Math.max(1, oldest + windowMs - now),
+      recent,
+    };
+  }
+  return {
+    allowed: true,
+    remaining: limit - recent.length,
+    retryAfterMs: 0,
+    recent,
+  };
+}

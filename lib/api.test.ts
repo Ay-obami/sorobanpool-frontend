@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api, ApiError, session, saveOfferDraft } from './api';
+import { api, ApiError, getSupplierPerformance, session, saveOfferDraft, summarizeOfferPerformance } from './api';
 
 const respond = (status: number, body: string) => vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status })));
 afterEach(() => { vi.unstubAllGlobals(); session.clear(); });
@@ -38,5 +38,33 @@ describe('api client', () => {
     expect(await api('/me')).toEqual({ ok: true });
     expect(calls).toEqual(['/me -', '/auth/refresh -', '/me Bearer new-access']);
     expect(localStorage.getItem('sp.refresh')).toBe('new-refresh');
+  });
+});
+
+describe('supplier offer performance', () => {
+  const now = Date.parse('2026-12-01T00:00:00Z');
+  const daysAgo = (d: number) => new Date(now - d * 86_400_000).toISOString();
+
+  it('fetches performance summary for the selected time range', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      expect(url).toContain('/suppliers/performance?range=7d');
+      return new Response('{"range":"7d","created":4,"filled":3,"failed":1}', { status: 200 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await getSupplierPerformance('7d')).toEqual({ range: '7d', created: 4, filled: 3, failed: 1 });
+  });
+
+  it('summarizes created, filled, and failed pools within a time range and handles empty input', () => {
+    const pools = [
+      { state: 'Filled', createdAt: daysAgo(2) },
+      { state: 'Settled', createdAt: daysAgo(5) },
+      { state: 'Failed', createdAt: daysAgo(10) },
+      { state: 'Expired', createdAt: daysAgo(45) },
+      { state: 'Open', createdAt: daysAgo(1) },
+    ];
+    expect(summarizeOfferPerformance(pools, '7d', now)).toEqual({ range: '7d', created: 3, filled: 2, failed: 0 });
+    expect(summarizeOfferPerformance(pools, '30d', now)).toEqual({ range: '30d', created: 4, filled: 2, failed: 1 });
+    expect(summarizeOfferPerformance(pools, 'all', now)).toEqual({ range: 'all', created: 5, filled: 2, failed: 2 });
+    expect(summarizeOfferPerformance([], '30d', now)).toEqual({ range: '30d', created: 0, filled: 0, failed: 0 });
   });
 });

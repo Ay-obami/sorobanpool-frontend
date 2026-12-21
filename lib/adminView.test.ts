@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { disputeOverview, formatDetailValue, formatDuration, humanizeKey, readableDetails } from './adminView';
+import { AUDIT_EXPORT_LIMIT, AUDIT_EXPORT_WINDOW_MS, auditLogsToCsv, checkExportRateLimit, disputeOverview, formatDetailValue, formatDuration, humanizeKey, readableDetails } from './adminView';
 
 describe('audit detail formatting', () => {
   it('masks sensitive keys and leaves other values readable', () => {
@@ -61,5 +61,43 @@ describe('dispute overview', () => {
     expect(formatDuration(null)).toBe('—');
     expect(formatDuration(90 * 60_000)).toBe('1h 30m');
     expect(formatDuration(50 * 3_600_000)).toBe('2d 2h');
+  });
+});
+
+describe('audit log CSV export & rate limit', () => {
+  it('exports filtered audit entries as CSV with sensitive fields masked and formulas escaped', () => {
+    const csv = auditLogsToCsv([
+      {
+        id: '1',
+        actorId: 'GADMIN1',
+        action: 'PARAM_UPDATE',
+        target: '=HYPERLINK("http://x")',
+        at: '2026-11-10T10:00:00Z',
+        data: { fee: 250, accessToken: 'secret-tok', note: 'hello, "world"' },
+      },
+    ]);
+    const lines = csv.split('\n');
+    expect(lines[0]).toBe('id,at,action,target,actorId,details');
+    expect(lines[1]).toContain('"=HYPERLINK(""http://x"")"');
+    expect(lines[1]).toContain('access token: ••••');
+    expect(lines[1]).not.toContain('secret-tok');
+    expect(lines[1]).toContain('note: hello, ""world""');
+  });
+
+  it('enforces a sliding-window export rate limit', () => {
+    const now = 1_000_000;
+    const under = checkExportRateLimit([now - 5000, now - 1000], now);
+    expect(under.allowed).toBe(true);
+    expect(under.remaining).toBe(AUDIT_EXPORT_LIMIT - 2);
+
+    const fullHistory = Array.from({ length: AUDIT_EXPORT_LIMIT }, (_, i) => now - (AUDIT_EXPORT_LIMIT - i) * 1000);
+    const blocked = checkExportRateLimit(fullHistory, now);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.remaining).toBe(0);
+    expect(blocked.retryAfterMs).toBeGreaterThan(0);
+
+    const expired = checkExportRateLimit([now - AUDIT_EXPORT_WINDOW_MS - 1], now);
+    expect(expired.allowed).toBe(true);
+    expect(expired.remaining).toBe(AUDIT_EXPORT_LIMIT);
   });
 });

@@ -216,3 +216,44 @@ export const submitDisputeResponse = (
 ) => api<void>(`/disputes/${encodeURIComponent(disputeId)}/response`, { body });
 export const getSupplierReputation = (address: string) =>
   api<import('./types').SupplierReputation>(`/suppliers/${encodeURIComponent(address)}/reputation`);
+export type OfferPerformanceRange = '7d' | '30d' | '90d' | 'all';
+
+export interface OfferPerformanceSummary {
+  range: OfferPerformanceRange;
+  created: number;
+  filled: number;
+  failed: number;
+}
+
+const FILLED_STATES = new Set(['Filled', 'Accepted', 'Dispatched', 'Delivered', 'Settled']);
+const FAILED_STATES = new Set(['Failed', 'Expired', 'Cancelled']);
+const RANGE_DAYS: Record<Exclude<OfferPerformanceRange, 'all'>, number> = { '7d': 7, '30d': 30, '90d': 90 };
+
+/** Pure helper that summarizes offer pool outcomes within the selected time range. */
+export function summarizeOfferPerformance(
+  pools: readonly { state: string; createdAt?: string; fillDeadline?: string }[],
+  range: OfferPerformanceRange,
+  now: number = Date.now(),
+): OfferPerformanceSummary {
+  const cutoff = range === 'all' ? null : now - RANGE_DAYS[range] * 86_400_000;
+  let created = 0;
+  let filled = 0;
+  let failed = 0;
+  for (const pool of pools) {
+    if (cutoff !== null) {
+      const ts = pool.createdAt ?? pool.fillDeadline;
+      if (ts) {
+        const ms = Date.parse(ts);
+        if (Number.isFinite(ms) && ms < cutoff) continue;
+      }
+    }
+    created += 1;
+    if (FILLED_STATES.has(pool.state)) filled += 1;
+    else if (FAILED_STATES.has(pool.state)) failed += 1;
+  }
+  return { range, created, filled, failed };
+}
+
+/** Fetches the supplier offer performance summary for a given time range. */
+export const getSupplierPerformance = (range: OfferPerformanceRange = '30d') =>
+  api<OfferPerformanceSummary>(`/suppliers/performance?range=${encodeURIComponent(range)}`);

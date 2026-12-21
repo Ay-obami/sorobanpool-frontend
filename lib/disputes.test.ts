@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caseTimeline, deadlineMs, hoursLeft, nairaToUsdcStroops, outcomePreview, sha256Hex, slaBreached, sortAndFilterQueue, type OutcomeInput } from './disputes';
+import { arbiterDraftKey, caseTimeline, clearArbiterDraft, deadlineMs, hoursLeft, nairaToUsdcStroops, outcomePreview, readArbiterDraft, sha256Hex, slaBreached, sortAndFilterQueue, writeArbiterDraft, type OutcomeInput } from './disputes';
 import type { DisputeView } from './types';
 
 const A = 80_000_000n; // 8 USDC claimed
@@ -114,5 +114,52 @@ describe('caseTimeline', () => {
       { id: 'a', at: '2026-11-10T10:00:00Z', label: 'Evidence added' },
     ];
     expect(caseTimeline(events).map((e) => e.id)).toEqual(['b', 'a', 'c']);
+  });
+});
+
+describe('arbiter decision draft storage', () => {
+  function memoryStorage() {
+    const store = new Map<string, string>();
+    return {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+    };
+  }
+
+  it('saves, restores, and clears a draft keyed by dispute id', () => {
+    const storage = memoryStorage();
+    expect(readArbiterDraft('d-42', storage)).toBeNull();
+    writeArbiterDraft('d-42', { kind: 'Split', units: 1, pct: 35, reasoning: 'Partial delivery verified', updatedAt: 1000 }, storage);
+    expect(storage.getItem(arbiterDraftKey('d-42'))).toBeTruthy();
+    expect(readArbiterDraft('d-42', storage)).toEqual({
+      kind: 'Split',
+      units: 1,
+      pct: 35,
+      reasoning: 'Partial delivery verified',
+      updatedAt: 1000,
+    });
+    expect(readArbiterDraft('d-other', storage)).toBeNull();
+
+    clearArbiterDraft('d-42', storage);
+    expect(readArbiterDraft('d-42', storage)).toBeNull();
+  });
+
+  it('ignores corrupted JSON or invalid outcome values and handles storage failures safely', () => {
+    const storage = memoryStorage();
+    storage.setItem(arbiterDraftKey('d-bad'), '{not-json');
+    expect(readArbiterDraft('d-bad', storage)).toBeNull();
+
+    storage.setItem(arbiterDraftKey('d-inv'), JSON.stringify({ kind: 'BadOutcome', reasoning: 'Keep me', pct: 'NaN' }));
+    expect(readArbiterDraft('d-inv', storage)).toEqual({ reasoning: 'Keep me' });
+
+    const broken = {
+      getItem: () => { throw new Error('blocked'); },
+      setItem: () => { throw new Error('quota'); },
+      removeItem: () => { throw new Error('blocked'); },
+    };
+    expect(() => writeArbiterDraft('d-1', { kind: 'RefundPool', units: 1, pct: 50, reasoning: 'Test note', updatedAt: 1 }, broken)).not.toThrow();
+    expect(readArbiterDraft('d-1', broken)).toBeNull();
+    expect(() => clearArbiterDraft('d-1', broken)).not.toThrow();
   });
 });

@@ -1,34 +1,52 @@
 'use client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
-import { api } from '@/lib/api';
-import { MASK, readableDetails } from '@/lib/adminView';
+import { api, ApiError } from '@/lib/api';
+import { auditLogsToCsv, checkExportRateLimit, MASK, readableDetails, type AuditEntry } from '@/lib/adminView';
 import { formatDateTime, shortAddress } from '@/lib/format';
 import { SortableTh, useAdminSort } from '@/components/admin/SortableTh';
 
-interface Entry {
-  id: string;
-  actorId: string;
-  action: string;
-  target: string;
-  at: string;
-  data?: Record<string, unknown>;
+const PAGE_SIZE = 20;
+const EXPORT_HISTORY_KEY = 'sp.auditExportHistory';
+
+function readExportHistory(): number[] {
+  try {
+    const raw = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(EXPORT_HISTORY_KEY) : null;
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((n): n is number => typeof n === 'number' && Number.isFinite(n)) : [];
+  } catch {
+    return [];
+  }
 }
 
-const PAGE_SIZE = 20;
+function writeExportHistory(timestamps: number[]): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(EXPORT_HISTORY_KEY, JSON.stringify(timestamps));
+  } catch {
+    // Storage unavailable; in-memory state still enforces the limit for this session.
+  }
+}
 
 export default function Audit() {
   const locale = useLocale();
   const t = useTranslations('admin');
-  const q = useQuery({ queryKey: ['admin', 'audit'], queryFn: () => api<Entry[]>('/admin/audit?limit=100') });
+  const ta = useTranslations('admin.audit');
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['admin', 'audit'], queryFn: () => api<AuditEntry[]>('/admin/audit?limit=100') });
 
   const [actor, setActor] = useState('');
   const [action, setAction] = useState('');
   const [from, setFrom] = useState('');
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const [rateLimitSeconds, setRateLimitSeconds] = useState<number | null>(null);
+  const [exportError, setExportError] = useState<unknown>(null);
+  const [exportHistory, setExportHistory] = useState<number[]>(() => readExportHistory());
   const { currentSort, onSort } = useAdminSort();
 
   const actions = useMemo(() => [...new Set((q.data ?? []).map((e) => e.action))].sort(), [q.data]);
@@ -67,6 +85,58 @@ export default function Audit() {
   }, [q.data, actor, action, from, currentSort]);
 
   if (q.error) return <ErrorExplainer error={q.error} />;
+
+  async function handleExportCsv() {
+    const now = Date.now();
+    const limitCheck = checkExportRateLimit(exportHistory, now);
+    if (!limitCheck.allowed) {
+      setExportStatus(null);
+      setExportError(null);
+      setRateLimitSeconds(Math.max(1, Math.ceil(limitCheck.retryAfterMs / 1000)));
+      return;
+    }
+
+    setExporting(true);
+    setRateLimitSeconds(null);
+    setExportError(null);
+    setExportStatus(null);
+    try {
+      await api('/admin/audit/export', {
+        method: 'POST',
+        body: {
+          filters: {
+            actor: actor.trim() || undefined,
+            action: action || undefined,
+            from: from || undefined,
+          },
+          rowCount: filtered.length,
+          exportedAt: new Date(now).toISOString(),
+        },
+      });
+      const csv = auditLogsToCsv(filtered);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sorobanpool-audit-${new Date(now).toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      const nextHistory = [...limitCheck.recent, now];
+      setExportHistory(nextHistory);
+      writeExportHistory(nextHistory);
+      setExportStatus(ta('exported', { count: filtered.length }));
+      await qc.invalidateQueries({ queryKey: ['admin', 'audit'] });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 429) {
+        setRateLimitSeconds(60);
+      } else {
+        setExportError(e);
+      }
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const shown = filtered.slice(0, visible);
 
@@ -116,6 +186,30 @@ export default function Audit() {
           />
         </label>
       </form>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-1">
+          {rateLimitSeconds !== null && (
+            <p role="alert" data-testid="audit-rate-limit" className="text-sm font-medium text-red-800">
+              {ta('rateLimited', { seconds: rateLimitSeconds })}
+            </p>
+          )}
+          {exportStatus && (
+            <p role="status" data-testid="audit-export-status" className="text-sm text-emerald-900">
+              {exportStatus}
+            </p>
+          )}
+          {exportError !== null && <ErrorExplainer error={exportError} />}
+        </div>
+        <button
+          type="button"
+          disabled={q.isLoading || filtered.length === 0 || exporting}
+          onClick={() => void handleExportCsv()}
+          className="min-h-10 rounded-lg border border-emerald-800 px-4 text-sm font-semibold text-emerald-900 hover:bg-emerald-50 disabled:opacity-60"
+        >
+          {exporting ? ta('exporting') : ta('exportCsv')}
+        </button>
+      </div>
 
 
       <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">

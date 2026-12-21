@@ -254,7 +254,8 @@
     "leaveGuardStay": "Stay for payment",
     "leaveGuardLeave": "Leave anyway",
     "urgentNearBreak": "{count, plural, one {Just # more unit make price drop} other {Just # more units make price drop}}",
-    "tierNow": "You dey here"
+    "tierNow": "You dey here",
+    "withdrawLockExplanation": "Withdrawal fit lock before pool close. When pool close, e no mean say withdrawal go open; contract go still check pool status and price tier."
   },
   "organize": {
     "title": "Organize group buy",

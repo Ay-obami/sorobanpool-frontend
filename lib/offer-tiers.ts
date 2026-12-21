@@ -27,3 +27,12 @@ export function invalidTierIndexes(tiers: readonly OfferTierInput[]): Set<number
   });
   return bad;
 }
+
+/** Integer naira per unit, rounded up so the total is not understated. */
+export function calculateUnitPrice(total: string, units: string): { unitPrice: bigint; remainder: bigint } | null {
+  if (!/^\d+$/.test(total) || !/^\d+$/.test(units)) return null;
+  const amount = BigInt(total), count = BigInt(units);
+  if (count <= 0n || amount <= 0n) return null;
+  const remainder = amount % count;
+  return { unitPrice: amount / count + (remainder ? 1n : 0n), remainder };
+}

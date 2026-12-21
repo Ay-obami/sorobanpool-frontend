@@ -254,7 +254,8 @@
     "tierNow": "You are here",
     "progressLabel": "Progress to the minimum",
     "refundRightNow": "Right now ({count, plural, one {# unit} other {# units}})",
-    "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed"
+    "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed",
+    "withdrawLockExplanation": "A lè dènà ìyọkúrò ṣáájú kí adágún tó parí. Píparí kò dájú pé ìyọkúrò yóò ṣí; kọ́ńtíràkì tún máa ṣàyẹ̀wò ipò àti ipele iye."
   },
   "organize": {
     "title": "Organize a group buy",

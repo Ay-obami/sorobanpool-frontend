@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { formatNaira, formatUsdNumber, formatUsdc } from '@/lib/format';
 import { checkOfferBondSufficiency, computeOfferRequiredBondStroops } from '@/lib/pricing';
-import { invalidTierIndexes, validateOfferTiers } from '@/lib/offer-tiers';
+import { calculateUnitPrice, invalidTierIndexes, validateOfferTiers } from '@/lib/offer-tiers';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, createOffer, deleteOfferDraft, getBond, saveOfferDraft, type NewOfferForm } from '@/lib/api';
@@ -205,6 +205,9 @@ export default function NewOfferPage() {
   const [maxPerMember, setMaxPerMember] = useState(0);
   const [leadTimeHours, setLeadTimeHours] = useState(0);
   const [validDays, setValidDays] = useState(7);
+  const [calculatorTotal, setCalculatorTotal] = useState('');
+  const [calculatorUnits, setCalculatorUnits] = useState('');
+  const calculation = calculateUnitPrice(calculatorTotal, calculatorUnits);
   const [tiers, setTiers] = useState<TierRow[]>([{ minUnits: 1, priceNaira: 0 }]);
   const [deliveryAreas, setDeliveryAreas] = useState<SelectedArea[]>([]);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'conflict' | 'error'>('idle');
@@ -426,6 +429,11 @@ export default function NewOfferPage() {
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t('tiersSection')}</legend>
+            <details className="rounded-lg border p-3"><summary>Unit price calculator</summary>
+              <label htmlFor="calculator-total">Total price (whole naira)</label><input id="calculator-total" inputMode="numeric" value={calculatorTotal} onChange={e => setCalculatorTotal(e.target.value)} className="w-full rounded border p-2" />
+              <label htmlFor="calculator-units">Number of units</label><input id="calculator-units" inputMode="numeric" value={calculatorUnits} onChange={e => setCalculatorUnits(e.target.value)} className="w-full rounded border p-2" />
+              {calculation && <p role="status">Rounded price: ₦{calculation.unitPrice.toString()} per unit. Remainder: ₦{calculation.remainder.toString()}.{calculation.remainder > 0n && ' The total does not divide evenly; rounding up increases the combined price.'}</p>}
+            </details>
             {tiers.map((tier, idx) => (
               <div key={idx} className="flex gap-3 items-end">
                 <div className="flex-1">

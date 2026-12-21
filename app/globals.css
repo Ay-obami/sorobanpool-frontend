@@ -255,3 +255,19 @@ button:active {
     page-break-inside: avoid;
   }
 }
+
+/*
+ * Save-Data mode (#279): disable non-essential animations and transitions for metered connections.
+ */
+[data-save-data="true"] *,
+[data-save-data="true"] *::before,
+[data-save-data="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+[data-save-data="true"] a:active,
+[data-save-data="true"] button:active,
+[data-save-data="true"] .pool-card:hover {
+  transform: none;
+}

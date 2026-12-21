@@ -31,7 +31,11 @@
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
     "error": "Something went wrong. Please try again.",
-    "helpLink": "Help"
+    "helpLink": "Help",
+    "updateAvailableDetail": "It is already saved on your phone. Reloading will not use extra data.",
+    "updateFormWarning": "You have a form open. Finish and save it first, or reload anyway.",
+    "reloadAnyway": "Reload anyway",
+    "keepEditing": "Keep editing"
   },
   "trust": {
     "message": "Your money is held safely. The supplier is paid only after the goods arrive. If the group doesn't fill, you get everything back automatically."
@@ -874,7 +878,21 @@
     "notArbiter": "This area is for arbiters. Ask support if you should have access.",
     "draftRestored": "Restored your unsaved decision draft from this device.",
     "draftSaved": "Decision draft autosaved locally.",
-    "draftDiscard": "Discard draft"
+    "draftDiscard": "Discard draft",
+    "shortcuts": {
+      "button": "Shortcuts",
+      "title": "Keyboard shortcuts",
+      "nextDispute": "Next dispute",
+      "prevDispute": "Previous dispute",
+      "openDispute": "Open selected dispute",
+      "toggleHelp": "Show or hide shortcuts help",
+      "closeHelp": "Close help",
+      "textFieldNote": "Shortcuts are paused while typing in text fields.",
+      "close": "Close",
+      "backToQueue": "All disputes",
+      "previousButton": "Previous",
+      "nextButton": "Next"
+    }
   },
   "admin": {
     "title": "Admin console",
@@ -1257,5 +1275,13 @@
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
     "withdrawBtn": "Withdraw"
+  },
+  "network": {
+    "label": "Network status",
+    "offline": "Offline",
+    "slow": "Slow network",
+    "fair": "Fair network",
+    "good": "Good network",
+    "saveData": "Data saver"
   }
 }

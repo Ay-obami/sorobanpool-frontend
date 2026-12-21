@@ -31,7 +31,11 @@
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
     "error": "Something went wrong. Please try again.",
-    "helpLink": "Help"
+    "helpLink": "Help",
+    "updateAvailableDetail": "E chekwala ya na ekwentị gị. Imegharị ya agaghị eri data ọzọ.",
+    "updateFormWarning": "Ị na-emejupụta fọm ugbu a. Mezue ma chekwaa ya buru ụzọ, ma ọ bụ megharịa ya otu o sila dị.",
+    "reloadAnyway": "Megharịa otu o sila dị",
+    "keepEditing": "Gaa n'ihu na-edezi"
   },
   "trust": {
     "message": "E debere ego gị na nchekwa. A na-akwụ onye na-ebubata ngwaahịa ụgwọ naanị mgbe ngwaahịa ruru. Ọ bụrụ na otu ahụ ejupụtaghị, a na-eweghachiri gị ego gị niile ozugbo."
@@ -866,7 +870,21 @@
     "notArbiter": "This area is for arbiters. Ask support if you should have access.",
     "draftRestored": "E weghachiri mkpebi gị echekwara na ngwaọrụ a.",
     "draftSaved": "Echekwara mkpebi gị na ngwaọrụ a.",
-    "draftDiscard": "Tụfuo ndepụta"
+    "draftDiscard": "Tụfuo ndepụta",
+    "shortcuts": {
+      "button": "Ụzọ mkpirisi",
+      "title": "Ụzọ mkpirisi bọtịnụ",
+      "nextDispute": "Esemokwu na-esote",
+      "prevDispute": "Esemokwu gara aga",
+      "openDispute": "Mepee esemokwu ahọpụtara",
+      "toggleHelp": "Gosi ma ọ bụ zoo enyemaka ụzọ mkpirisi",
+      "closeHelp": "Mechie enyemaka",
+      "textFieldNote": "Ụzọ mkpirisi na-akwụsị mgbe ị na-ede ihe n'ime igbe ederede.",
+      "close": "Mechie",
+      "backToQueue": "Esemokwu niile",
+      "previousButton": "Nke gara aga",
+      "nextButton": "Nke na-esote"
+    }
   },
   "admin": {
     "title": "Admin console",
@@ -1249,5 +1267,13 @@
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
     "withdrawBtn": "Withdraw"
+  },
+  "network": {
+    "label": "Ọnọdụ netwọk",
+    "offline": "Anọghị na netwọk",
+    "slow": "Netwọk na-egbu oge",
+    "fair": "Netwọk dị mma ntakịrị",
+    "good": "Netwọk dị mma",
+    "saveData": "Nchekwa data"
   }
 }

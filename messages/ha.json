@@ -31,7 +31,11 @@
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
     "error": "Something went wrong. Please try again.",
-    "helpLink": "Help"
+    "helpLink": "Help",
+    "updateAvailableDetail": "An riga an ajiye shi a wayarka. Sake lodawa ba zai ci ƙarin data ba.",
+    "updateFormWarning": "Kana cike wani fom. Gama ka ajiye da farko, ko ka sake loda ko ta yaya.",
+    "reloadAnyway": "Sake loda ko ta yaya",
+    "keepEditing": "Ci gaba da gyara"
   },
   "trust": {
     "message": "Kudi na cikin aminci. Ana biyan mai samarwa ne kawai idan kaya sun iso. Idan rukunin bai cika ba, ana mayar muku da kudaden ku kai tsaye."
@@ -866,7 +870,21 @@
     "notArbiter": "This area is for arbiters. Ask support if you should have access.",
     "draftRestored": "An dawo da daftarin shawararka da ba a adana ba daga wannan na'urar.",
     "draftSaved": "An adana daftarin shawara ta atomatik a na'ura.",
-    "draftDiscard": "Zubar da daftari"
+    "draftDiscard": "Zubar da daftari",
+    "shortcuts": {
+      "button": "Gajerun hanyoyi",
+      "title": "Gajerun hanyoyin madannai",
+      "nextDispute": "Takaddama ta gaba",
+      "prevDispute": "Takaddama ta baya",
+      "openDispute": "Buɗe zaɓaɓɓiyar takaddama",
+      "toggleHelp": "Nuna ko ɓoye taimakon gajerun hanyoyi",
+      "closeHelp": "Rufe taimako",
+      "textFieldNote": "Gajerun hanyoyi suna tsayawa yayin rubutu a cikin akwatin rubutu.",
+      "close": "Rufe",
+      "backToQueue": "Duk takaddamu",
+      "previousButton": "Na baya",
+      "nextButton": "Na gaba"
+    }
   },
   "admin": {
     "title": "Admin console",
@@ -1249,5 +1267,13 @@
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
     "withdrawBtn": "Withdraw"
+  },
+  "network": {
+    "label": "Yanayin intanet",
+    "offline": "Ba a kan intanet ba",
+    "slow": "Intanet yana tafiya a hankali",
+    "fair": "Intanet yana da kyau kaɗan",
+    "good": "Intanet yana da kyau",
+    "saveData": "Adana data"
   }
 }

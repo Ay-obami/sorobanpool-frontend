@@ -69,6 +69,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BUILD_ID: currentBuildId,
   },
   images: {
+    // 45 is the Save-Data quality used by ProductImage (#279); 75 is the Next.js default.
+    qualities: [45, 75],
     remotePatterns: [
       {
         protocol: apiOrigin.protocol.replace(":", "") as "http" | "https",

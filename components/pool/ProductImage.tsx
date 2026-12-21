@@ -1,9 +1,12 @@
 'use client';
 import Image from 'next/image';
 import { useState } from 'react';
+import { useSaveData } from '@/lib/network';
 
 export const FALLBACK_PLACEHOLDER = '/images/product-placeholder.svg';
 export const DEFAULT_SIZES = '(min-width: 1152px) 1072px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 32px)';
+export const SAVE_DATA_SIZES = '(min-width: 768px) 480px, 320px';
+export const SAVE_DATA_IMAGE_QUALITY = 45;
 
 export type ProductImageAspectRatio = 'video' | 'square' | '4/3' | '3/2';
 
@@ -38,6 +41,7 @@ export function ProductImage({
   blurDataURL,
   className = '',
 }: ProductImageProps) {
+  const saveData = useSaveData();
   const initialSrc = typeof src === 'string' && src.trim().length > 0 ? src : FALLBACK_PLACEHOLDER;
   const [currentSrc, setCurrentSrc] = useState(initialSrc);
   const [hasError, setHasError] = useState(initialSrc === FALLBACK_PLACEHOLDER);
@@ -62,19 +66,21 @@ export function ProductImage({
       data-testid="product-image-container"
       data-aspect-ratio={aspectRatio}
       data-loaded={isLoaded ? 'true' : 'false'}
+      data-save-data={saveData ? 'true' : undefined}
     >
       <Image
         src={currentSrc}
         alt={finalAlt}
         fill
-        sizes={sizes}
+        sizes={saveData ? SAVE_DATA_SIZES : sizes}
+        quality={saveData ? SAVE_DATA_IMAGE_QUALITY : undefined}
         priority={priority}
         loading={priority ? undefined : 'lazy'}
         placeholder={useBlurPlaceholder ? 'blur' : 'empty'}
         blurDataURL={useBlurPlaceholder ? resolvedBlur : undefined}
         onLoad={() => setIsLoaded(true)}
         onError={handleError}
-        className={`object-cover motion-safe:transition-[opacity,filter] motion-safe:duration-300 ${
+        className={`object-cover ${saveData ? '' : 'motion-safe:transition-[opacity,filter] motion-safe:duration-300'} ${
           isLoaded ? 'blur-0' : 'blur-[2px]'
         }`}
       />

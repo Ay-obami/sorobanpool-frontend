@@ -193,6 +193,42 @@ describe('useServiceWorkerUpdate hook', () => {
     expect(window.location.reload).not.toHaveBeenCalled();
   });
 
+  it('does NOT auto-reload during an active or dirty form', () => {
+    const form = document.createElement('form');
+    const input = document.createElement('input');
+    input.defaultValue = '';
+    input.value = 'unsaved trader input';
+    form.appendChild(input);
+    document.body.appendChild(form);
+
+    try {
+      const reg = createMockRegistration();
+      const waitingWorker = createMockWorker('installed');
+      reg.waiting = waitingWorker;
+
+      const { result } = renderHook(() => useServiceWorkerUpdate(reg as unknown as ServiceWorkerRegistration));
+      act(() => {
+        result.current.applyUpdate();
+      });
+
+      expect(waitingWorker.postMessage).not.toHaveBeenCalled();
+      expect(result.current.formBlocked).toBe(true);
+      expect(window.location.reload).not.toHaveBeenCalled();
+
+      act(() => {
+        result.current.confirmUpdateDuringForm();
+      });
+      expect(waitingWorker.postMessage).toHaveBeenCalledWith('SKIP_WAITING');
+
+      act(() => {
+        for (const cb of swListeners['controllerchange'] ?? []) cb(new Event('controllerchange'));
+      });
+      expect(window.location.reload).toHaveBeenCalledTimes(1);
+    } finally {
+      form.remove();
+    }
+  });
+
   it('cleans up event listeners on unmount', () => {
     const reg = createMockRegistration();
     const { unmount } = renderHook(() => useServiceWorkerUpdate(reg as unknown as ServiceWorkerRegistration));
@@ -208,7 +244,7 @@ describe('ServiceWorker update banner component', () => {
     Object.defineProperty(navigator, 'onLine', { writable: true, configurable: true, value: true });
   });
 
-  it('renders update prompt with role="status", actionable button, and dismiss capability', async () => {
+  it('renders plain-language slow-network copy with role="status", actionable button, and dismiss capability', async () => {
     const reg = createMockRegistration();
     const waitingWorker = createMockWorker('installed');
     reg.waiting = waitingWorker;
@@ -229,22 +265,63 @@ describe('ServiceWorker update banner component', () => {
     try {
       renderIntl(<ServiceWorker />);
 
-      // The banner renders with role="status"
       const banner = await screen.findByRole('status');
       expect(banner).toBeInTheDocument();
       expect(banner).toHaveTextContent(/A new version of SorobanPool is ready/i);
+      expect(banner).toHaveTextContent(/will not use extra data/i);
 
-      // Real refresh button with accessible name
       const refreshBtn = screen.getByRole('button', { name: /Refresh to update/i });
       expect(refreshBtn).toBeInTheDocument();
 
-      // Real dismiss button with accessible name
       const dismissBtn = screen.getByRole('button', { name: /Dismiss/i });
       expect(dismissBtn).toBeInTheDocument();
 
-      // Dismissing hides the banner without reloading
       fireEvent.click(dismissBtn);
       expect(screen.queryByText(/A new version of SorobanPool is ready/i)).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('warns and defers reload when a form has unsaved input', async () => {
+    const reg = createMockRegistration();
+    const waitingWorker = createMockWorker('installed');
+    reg.waiting = waitingWorker;
+
+    Object.defineProperty(navigator, 'serviceWorker', {
+      writable: true,
+      configurable: true,
+      value: {
+        controller: createMockWorker('activated'),
+        register: vi.fn().mockResolvedValue(reg),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      },
+    });
+
+    vi.stubEnv('NODE_ENV', 'production');
+
+    try {
+      renderIntl(
+        <>
+          <ServiceWorker />
+          <form>
+            <input aria-label="Phone" defaultValue="" />
+          </form>
+        </>,
+      );
+
+      fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '0803' } });
+
+      const refreshBtn = await screen.findByRole('button', { name: /Refresh to update/i });
+      fireEvent.click(refreshBtn);
+
+      expect(waitingWorker.postMessage).not.toHaveBeenCalled();
+      expect(screen.getByText(/You have a form open/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Reload anyway/i })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Keep editing/i }));
+      expect(screen.queryByText(/You have a form open/i)).toBeNull();
     } finally {
       vi.unstubAllEnvs();
     }
@@ -258,7 +335,7 @@ describe('service worker build id injection and cache naming', () => {
 
     expect(source).toContain(`const BUILD_ID = '${testId}';`);
     expect(source).not.toContain(SW_TEMPLATE_BUILD_ID_PLACEHOLDER);
-    expect(source).toContain('const PREFIX = \'sorobanpool\';');
+    expect(source).toContain("const PREFIX = 'sorobanpool';");
     expect(source).toContain('const STATIC = `${PREFIX}-static-${BUILD_ID}`;');
     expect(source).toContain('const PAGES = `${PREFIX}-pages-${BUILD_ID}`;');
     expect(source).toContain('const API = `${PREFIX}-api-${BUILD_ID}`;');

@@ -1,5 +1,5 @@
 import { act, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderIntl } from '@/tests/render';
 import { useSession } from '@/lib/store';
 import { Shell } from './Shell';
@@ -8,6 +8,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ 
 vi.mock('next/link', () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 
 const reset = () => useSession.setState({ status: 'anon', me: null });
+const originalConnectionDesc = Object.getOwnPropertyDescriptor(navigator, 'connection');
 
 // The header nav (wide screens) and the bottom bar (phones) render the same tabs; CSS shows exactly one.
 // jsdom does not apply CSS, so each nav is checked on its own.
@@ -16,6 +17,15 @@ const tabNames = (nav: HTMLElement) => within(nav).getAllByRole('link').map((l) 
 
 describe('Shell navigation', () => {
   beforeEach(reset);
+
+  afterEach(() => {
+    if (originalConnectionDesc) {
+      Object.defineProperty(navigator, 'connection', originalConnectionDesc);
+    } else {
+      delete (navigator as Navigator & { connection?: unknown }).connection;
+    }
+    delete document.documentElement.dataset.saveData;
+  });
 
   it('renders for a signed-out visitor without looping (regression: a fresh [] from the selector re-rendered forever)', () => {
     renderIntl(<Shell>content</Shell>);
@@ -54,5 +64,27 @@ describe('Shell navigation', () => {
     expect(within(group).getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
     expect(within(group).getByRole('button', { name: 'Pidgin' })).toHaveAttribute('aria-pressed', 'false');
     expect(document.cookie).not.toContain('locale=');
+  });
+
+  it('shows a subtle network quality indicator when navigator.connection is available and respects Save-Data (#278)', () => {
+    Object.defineProperty(navigator, 'connection', {
+      value: { effectiveType: '2g', saveData: false },
+      writable: true,
+      configurable: true,
+    });
+    const first = renderIntl(<Shell>x</Shell>);
+    const indicator = screen.getByTestId('network-quality-indicator');
+    expect(indicator).toHaveTextContent('Slow network');
+    expect(indicator).toHaveAttribute('data-network-tier', 'slow');
+    first.unmount();
+
+    Object.defineProperty(navigator, 'connection', {
+      value: { effectiveType: '4g', saveData: true },
+      writable: true,
+      configurable: true,
+    });
+    renderIntl(<Shell>y</Shell>);
+    expect(screen.getByTestId('network-quality-indicator')).toHaveTextContent('Data saver');
+    expect(document.documentElement.dataset.saveData).toBe('true');
   });
 });

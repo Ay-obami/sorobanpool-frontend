@@ -4,6 +4,77 @@ import { useSyncExternalStore } from 'react';
 export interface NetworkConnection {
   saveData?: boolean;
   effectiveType?: 'slow-2g' | '2g' | '3g' | '4g' | string;
+  downlink?: number;
+  rtt?: number;
+  addEventListener?: (type: string, listener: () => void) => void;
+  removeEventListener?: (type: string, listener: () => void) => void;
+}
+
+export type NetworkQualityTier = 'offline' | 'slow' | 'fair' | 'good' | 'unknown';
+
+export interface NetworkQualityInfo {
+  online: boolean;
+  saveData: boolean;
+  effectiveType?: string;
+  tier: NetworkQualityTier;
+}
+
+/** Reads navigator.connection (or vendor-prefixed variants) when available. */
+export function getNavigatorConnection(): NetworkConnection | undefined {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return undefined;
+  const nav = navigator as Navigator & {
+    connection?: NetworkConnection;
+    mozConnection?: NetworkConnection;
+    webkitConnection?: NetworkConnection;
+  };
+  return nav.connection ?? nav.mozConnection ?? nav.webkitConnection;
+}
+
+/** Pure helper returning true when the Save-Data header/preference is active. */
+export function isSaveDataConnection(connection?: NetworkConnection | null): boolean {
+  return connection?.saveData === true;
+}
+
+/** Checks whether the browser currently requests reduced data usage (Save-Data). */
+export function isSaveData(): boolean {
+  return isSaveDataConnection(getNavigatorConnection());
+}
+
+/**
+ * Derives a coarse network quality tier from online state and Network Information API fields.
+ */
+export function getNetworkQualityFromConnection(
+  online: boolean,
+  connection?: NetworkConnection | null,
+): NetworkQualityInfo {
+  const saveData = isSaveDataConnection(connection);
+  const effectiveType = connection?.effectiveType;
+  if (!online) {
+    return { online: false, saveData, effectiveType, tier: 'offline' };
+  }
+  if (!connection) {
+    return { online: true, saveData: false, effectiveType: undefined, tier: 'unknown' };
+  }
+  if (
+    effectiveType === 'slow-2g' ||
+    effectiveType === '2g' ||
+    (typeof connection.rtt === 'number' && connection.rtt >= 800) ||
+    (typeof connection.downlink === 'number' && connection.downlink > 0 && connection.downlink < 0.4)
+  ) {
+    return { online: true, saveData, effectiveType, tier: 'slow' };
+  }
+  if (effectiveType === '3g') {
+    return { online: true, saveData, effectiveType, tier: 'fair' };
+  }
+  if (effectiveType === '4g') {
+    return { online: true, saveData, effectiveType, tier: 'good' };
+  }
+  return { online: true, saveData, effectiveType, tier: 'unknown' };
+}
+
+/** Returns the current network quality snapshot in the browser. */
+export function getNetworkQuality(): NetworkQualityInfo {
+  return getNetworkQualityFromConnection(getOnlineStatus(), getNavigatorConnection());
 }
 
 /**
@@ -29,13 +100,7 @@ export function canPrefetchConnection(connection?: NetworkConnection | null): bo
  */
 export function canPrefetch(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return true;
-  const nav = navigator as Navigator & {
-    connection?: NetworkConnection;
-    mozConnection?: NetworkConnection;
-    webkitConnection?: NetworkConnection;
-  };
-  const conn = nav.connection ?? nav.mozConnection ?? nav.webkitConnection;
-  return canPrefetchConnection(conn);
+  return canPrefetchConnection(getNavigatorConnection());
 }
 
 // ---------------------------------------------------------------------------
@@ -108,4 +173,55 @@ export function useOnlineStatus(): boolean {
     getOnlineStatus,
     () => true,
   );
+}
+
+const SERVER_NETWORK_QUALITY: NetworkQualityInfo = {
+  online: true,
+  saveData: false,
+  effectiveType: undefined,
+  tier: 'unknown',
+};
+
+let cachedNetworkSnapshot: NetworkQualityInfo = SERVER_NETWORK_QUALITY;
+
+function getNetworkQualitySnapshot(): NetworkQualityInfo {
+  const next = getNetworkQuality();
+  if (
+    next.online === cachedNetworkSnapshot.online &&
+    next.saveData === cachedNetworkSnapshot.saveData &&
+    next.effectiveType === cachedNetworkSnapshot.effectiveType &&
+    next.tier === cachedNetworkSnapshot.tier
+  ) {
+    return cachedNetworkSnapshot;
+  }
+  cachedNetworkSnapshot = next;
+  return cachedNetworkSnapshot;
+}
+
+function subscribeNetworkQuality(callback: () => void) {
+  const unsubOnline = subscribeOnline(callback);
+  const conn = getNavigatorConnection();
+  conn?.addEventListener?.('change', callback);
+  return () => {
+    unsubOnline();
+    conn?.removeEventListener?.('change', callback);
+  };
+}
+
+/**
+ * React hook to observe connection quality and Save-Data preference with SSR-safe snapshots.
+ */
+export function useNetworkQuality(): NetworkQualityInfo {
+  return useSyncExternalStore(
+    subscribeNetworkQuality,
+    getNetworkQualitySnapshot,
+    () => SERVER_NETWORK_QUALITY,
+  );
+}
+
+/**
+ * React hook returning true when the browser's Save-Data mode is active.
+ */
+export function useSaveData(): boolean {
+  return useNetworkQuality().saveData;
 }

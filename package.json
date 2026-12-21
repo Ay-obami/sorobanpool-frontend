@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/build-sw.mjs && next build",
+    "build": "node scripts/build-sw.mjs && next build && node scripts/precompress-assets.mjs",
     "start": "next start",
     "analyze": "ANALYZE=true pnpm build",
     "lighthouse": "node scripts/lighthouse-budget.mjs",
@@ -15,7 +15,9 @@
     "i18n:check": "node scripts/i18n-check.mjs",
     "test:e2e": "playwright test",
     "sync:contracts": "scripts/sync-contract-artifacts.sh",
-    "mock:server": "tsx mock-server/server.ts"
+    "mock:server": "tsx mock-server/server.ts",
+    "precompress": "node scripts/precompress-assets.mjs",
+    "check:routes": "node scripts/route-splitting-check.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.0.0",

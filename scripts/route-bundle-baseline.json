@@ -1,0 +1,46 @@
+{
+  "maxRegressionKb": 15,
+  "maxRegressionPct": 0.1,
+  "routes": {
+    "/": {
+      "baselineKb": 160,
+      "maxKb": 170
+    },
+    "/explore": {
+      "baselineKb": 160,
+      "maxKb": 170
+    },
+    "/offline": {
+      "baselineKb": 155,
+      "maxKb": 170
+    },
+    "/onboarding": {
+      "baselineKb": 385,
+      "maxKb": 400
+    },
+    "/p/[slug]": {
+      "baselineKb": 160,
+      "maxKb": 170
+    },
+    "/pools/[id]": {
+      "baselineKb": 165,
+      "maxKb": 180
+    },
+    "/history": {
+      "baselineKb": 160,
+      "maxKb": 175
+    },
+    "/help": {
+      "baselineKb": 155,
+      "maxKb": 170
+    },
+    "/settings": {
+      "baselineKb": 160,
+      "maxKb": 175
+    },
+    "/organize": {
+      "baselineKb": 165,
+      "maxKb": 180
+    }
+  }
+}

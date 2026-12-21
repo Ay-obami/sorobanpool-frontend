@@ -257,3 +257,12 @@ export function summarizeOfferPerformance(
 /** Fetches the supplier offer performance summary for a given time range. */
 export const getSupplierPerformance = (range: OfferPerformanceRange = '30d') =>
   api<OfferPerformanceSummary>(`/suppliers/performance?range=${encodeURIComponent(range)}`);
+
+export const getSupplierNotifications = () =>
+  api<import('./types').SupplierNotification[]>('/suppliers/me/notifications');
+
+export const markSupplierNotificationRead = (id: string) =>
+  api<void>(`/suppliers/me/notifications/${encodeURIComponent(id)}/read`, { method: 'POST', body: {} });
+
+export const markAllSupplierNotificationsRead = () =>
+  api<void>('/suppliers/me/notifications/read-all', { method: 'POST', body: {} });

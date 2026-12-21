@@ -679,7 +679,18 @@
         "saved": "Draft saved",
         "conflict": "This draft changed in another tab. Reload the page to keep the server version.",
         "error": "Draft could not be saved. Check your connection and keep this page open."
-      }
+      },
+      "bondSection": "Bond requirement",
+      "bondRequiredLabel": "Required bond (10% of max pool)",
+      "bondFreeLabel": "Your free bond",
+      "bondLoading": "Checking bond balance…",
+      "bondUnavailable": "Set a pool cap, price, and rate to estimate bond",
+      "bondFreeUnavailable": "Could not load free bond",
+      "bondSufficient": "Your free bond covers this offer.",
+      "bondInsufficient": "Insufficient bond: you need {shortfall} more in free bond before publishing this offer.",
+      "bondInsufficientError": "Your free bond is too low for this offer. Add bond before publishing.",
+      "bondManageLink": "Manage bond",
+      "bondTopUpLink": "Add to your bond"
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -744,6 +755,19 @@
       "failed": "Pools failed",
       "empty": "No pools from your offers in this period yet.",
       "emptyCta": "Create your first offer"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "unreadBadge": "{count, plural, =0 {0 unread} one {# unread} other {# unread}}",
+      "unreadLabel": "Unread",
+      "readLabel": "Read",
+      "markRead": "Mark as read",
+      "markingRead": "Marking…",
+      "markAllRead": "Mark all as read",
+      "empty": "No notifications yet.",
+      "loading": "Loading notifications…",
+      "openAction": "View",
+      "allRead": "All caught up"
     }
   },
   "dispute": {
@@ -1274,7 +1298,9 @@
     "withdrawNote": "You can withdraw up to {free} USD.",
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
-    "withdrawBtn": "Withdraw"
+    "withdrawBtn": "Withdraw",
+    "offerRequirementNote": "New offers require a free bond equal to 10% of the maximum pool value.",
+    "createOfferLink": "Create a new offer"
   },
   "network": {
     "label": "Network status",

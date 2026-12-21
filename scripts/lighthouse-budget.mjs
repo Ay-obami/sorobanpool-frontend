@@ -316,3 +316,5 @@ if (isDirectRun) {
     process.exit(1);
   });
 }
+
+export { checkRouteBudgets, measureRouteSizes, runRouteSplittingCheck } from './route-splitting-check.mjs';

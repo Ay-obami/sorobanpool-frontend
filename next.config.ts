@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { getStaticCompressionHeaders } from "./lib/compression";
 import { buildCspHeader } from "./lib/csp-config";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -64,6 +65,7 @@ const cspHeader = buildCspHeader({
 });
 
 const nextConfig: NextConfig = {
+  compress: true,
   generateBuildId: async () => currentBuildId,
   env: {
     NEXT_PUBLIC_BUILD_ID: currentBuildId,
@@ -119,6 +121,7 @@ const nextConfig: NextConfig = {
           { key: "Expires", value: "0" },
         ],
       },
+      ...getStaticCompressionHeaders(),
       // Listed after the global rule so the camera is allowed only on these routes.
       ...EVIDENCE_ROUTES.map((source) => ({
         source,

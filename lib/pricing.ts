@@ -63,3 +63,40 @@ export function bondTopUpSuggestion(
   const free = totalUnits - reservedUnits;
   return free < minFreeUnits ? minFreeUnits - free : null;
 }
+/** Share of maximum pool value (in basis points) required as supplier bond before publishing (10% = 1000 bps). */
+export const OFFER_BOND_RATE_BPS = 1000n;
+
+/**
+ * Computes the supplier bond (in USDC stroops, 7 decimals) required to publish an offer.
+ * Returns null when the FX rate is unavailable, or 0n when units/price are not yet positive.
+ */
+export function computeOfferRequiredBondStroops({
+  maxUnits,
+  maxUnitPriceNaira,
+  ngnPerUsd,
+  bondRateBps = OFFER_BOND_RATE_BPS,
+}: {
+  maxUnits: number;
+  maxUnitPriceNaira: number;
+  ngnPerUsd: number | null | undefined;
+  bondRateBps?: bigint;
+}): bigint | null {
+  if (!ngnPerUsd || !Number.isFinite(ngnPerUsd) || ngnPerUsd <= 0) return null;
+  if (!Number.isFinite(maxUnits) || maxUnits <= 0 || !Number.isFinite(maxUnitPriceNaira) || maxUnitPriceNaira <= 0) {
+    return 0n;
+  }
+  const poolMaxNaira = maxUnits * maxUnitPriceNaira;
+  const stroops = Math.ceil((poolMaxNaira * Number(bondRateBps) * 10_000_000) / (ngnPerUsd * 10_000));
+  return BigInt(stroops);
+}
+
+/** Checks whether the supplier's free bond covers the required bond for an offer. */
+export function checkOfferBondSufficiency(
+  freeBondStroops: bigint,
+  requiredBondStroops: bigint,
+): { sufficient: boolean; shortfallStroops: bigint } {
+  if (freeBondStroops >= requiredBondStroops) {
+    return { sufficient: true, shortfallStroops: 0n };
+  }
+  return { sufficient: false, shortfallStroops: requiredBondStroops - freeBondStroops };
+}

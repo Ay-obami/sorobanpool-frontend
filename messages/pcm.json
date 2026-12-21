@@ -679,7 +679,18 @@
         "saved": "Draft don save",
         "conflict": "This draft change for another tab. Reload page to keep the server version.",
         "error": "Draft no fit save. Check your connection and keep this page open."
-      }
+      },
+      "bondSection": "Bond wey need",
+      "bondRequiredLabel": "Bond wey dem need (10% of max pool)",
+      "bondFreeLabel": "Your free bond",
+      "bondLoading": "Dey check bond balance…",
+      "bondUnavailable": "Put pool cap, price, and rate to know bond",
+      "bondFreeUnavailable": "We no fit load free bond",
+      "bondSufficient": "Your free bond reach for dis offer.",
+      "bondInsufficient": "Bond no reach: you need {shortfall} more free bond before you fit publish dis offer.",
+      "bondInsufficientError": "Your free bond too small for dis offer. Add bond before you publish.",
+      "bondManageLink": "Manage bond",
+      "bondTopUpLink": "Add to your bond"
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -744,6 +755,19 @@
       "failed": "Pools wey fail",
       "empty": "No pool from your offers for dis period yet.",
       "emptyCta": "Create your first offer"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "unreadBadge": "{count, plural, =0 {0 unread} one {# unread} other {# unread}}",
+      "unreadLabel": "Unread",
+      "readLabel": "Read",
+      "markRead": "Mark say you don read am",
+      "markingRead": "Dey mark…",
+      "markAllRead": "Mark all as read",
+      "empty": "No notification dey yet.",
+      "loading": "Dey load notifications…",
+      "openAction": "See am",
+      "allRead": "You don read everything"
     }
   },
   "dispute": {
@@ -1274,7 +1298,9 @@
     "withdrawNote": "You fit withdraw up to {free} USD.",
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "E pass your free bond.",
-    "withdrawBtn": "Withdraw"
+    "withdrawBtn": "Withdraw",
+    "offerRequirementNote": "New offers need free bond wey reach 10% of the max pool value.",
+    "createOfferLink": "Create new offer"
   },
   "network": {
     "label": "How network be",

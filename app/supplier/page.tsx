@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { ActivateRole } from '@/components/ActivateRole';
+import { NotificationsInbox } from '@/components/supplier/NotificationsInbox';
 import { OnboardingWizard } from '@/components/supplier/OnboardingWizard';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -327,6 +328,7 @@ export default function Supplier() {
       {(status === 'PENDING' || status === 'APPROVED') && <ActivateRole role="Supplier" ns="supplier" />}
       {status === 'PENDING' && <p role="status" className="rounded-xl bg-amber-50 p-4">{t('pending')} <Link href="/supplier/kyb" className="font-semibold underline">{t('viewStatus')}</Link></p>}
       {status === 'REJECTED' && <p role="status" className="rounded-xl bg-red-50 p-4">{t('rejected')} <Link href="/supplier/kyb" className="font-semibold underline">{t('viewStatus')}</Link></p>}
+      {status && <NotificationsInbox enabled={ready && Boolean(status)} />}
       {status === 'APPROVED' && (
         <>
           {me?.walletAddress && <DisputeSlaReminders walletAddress={me.walletAddress} />}

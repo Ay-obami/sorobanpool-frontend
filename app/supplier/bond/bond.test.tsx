@@ -40,6 +40,8 @@ const messages = {
     withdrawLabel: 'Amount (USD)',
     withdrawBtn: 'Withdraw',
     withdrawLimitError: 'Amount exceeds free bond.',
+    offerRequirementNote: 'New offers require a free bond equal to 10% of the maximum pool value.',
+    createOfferLink: 'Create a new offer',
   },
   common: { loading: 'Loading...' },
 };
@@ -95,5 +97,11 @@ describe('BondPage', () => {
     const input = screen.getByLabelText('Amount (USD)', { selector: '#withdraw-amt' }) as HTMLInputElement;
     fireEvent.change(input, { target: { value: '1' } }); // 1 <= 4 free
     await waitFor(() => expect(screen.getByTestId('withdraw-btn')).not.toBeDisabled());
+  });
+
+  it('explains offer bond requirements and links to creating an offer', async () => {
+    wrap();
+    await waitFor(() => screen.getByTestId('bond-offer-requirement-note'));
+    expect(screen.getByTestId('bond-create-offer-link')).toHaveAttribute('href', '/supplier/offers/new');
   });
 });

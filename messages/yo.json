@@ -671,7 +671,26 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (for example 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
+      "descriptionLabel": "Description",
+      "bondSection": "Ìbéèrè ìdókòwò ààbò",
+      "bondRequiredLabel": "Ìdókòwò ààbò tí a nílò (10% gbogbo iye)",
+      "bondFreeLabel": "Ìdókòwò rẹ tó wà lọ́wọ́",
+      "bondLoading": "Ń ṣàyẹ̀wò ìwọ̀n ìdókòwò…",
+      "bondUnavailable": "Fi iye ọjà, owó, àti òṣùwọ̀n sí i láti mọ ìdókòwò",
+      "bondFreeUnavailable": "Kò lè gbé ìwọ̀n ìdókòwò tó wà",
+      "bondSufficient": "Ìdókòwò rẹ tó fún ìfilọ̀ yìí.",
+      "bondInsufficient": "Ìdókòwò kò tó: o nílò {shortfall} sí i kí o tó lè gbé ìfilọ̀ yìí jáde.",
+      "bondInsufficientError": "Ìdókòwò rẹ kò tó fún ìfilọ̀ yìí. Fi kún un kí o tó gbé e jáde.",
+      "bondManageLink": "Ṣàkóso ìdókòwò",
+      "bondTopUpLink": "Fi kún ìdókòwò rẹ",
+      "characters": "{count} / {max} lẹ́tà",
+      "draft": {
+        "idle": "Àwọn àtúnṣe àkọọ́lẹ̀ ń dúró",
+        "saving": "Ń fi àkọọ́lẹ̀ pamọ́…",
+        "saved": "Ti fi àkọọ́lẹ̀ pamọ́",
+        "conflict": "Àkọọ́lẹ̀ yìí ti yí padà ní taàbù mìíràn. Tun ojú-ewé náà kó láti gba ẹ̀dà olùpèsè.",
+        "error": "Kò lè fi àkọọ́lẹ̀ pamọ́. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì jẹ́ kí ojú-ewé yìí wà ní ṣíṣí."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -736,6 +755,19 @@
       "failed": "Àwọn adágún tí ó kùnà",
       "empty": "Kò sí adágún láti inú ìfilọ̀ rẹ ní àsìkò yìí síbẹ̀.",
       "emptyCta": "Ṣẹ̀dá ìfilọ̀ àkọ́kọ́ rẹ"
+    },
+    "notifications": {
+      "title": "Àwọn ìfitónilétí",
+      "unreadBadge": "{count, plural, =0 {0 tí a kò kà} one {# tí a kò kà} other {# tí a kò kà}}",
+      "unreadLabel": "A kò tíì kà",
+      "readLabel": "Ti kà",
+      "markRead": "Sàmì pé a ti kà",
+      "markingRead": "Ń sàmì…",
+      "markAllRead": "Sàmì gbogbo rẹ̀ pé a ti kà",
+      "empty": "Kò sí ìfitónilétí kankan síbẹ̀.",
+      "loading": "Ń gbé àwọn ìfitónilétí…",
+      "openAction": "Wò",
+      "allRead": "A ti kà gbogbo rẹ̀"
     }
   },
   "dispute": {
@@ -1266,7 +1298,9 @@
     "withdrawNote": "You can withdraw up to {free} USD.",
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
-    "withdrawBtn": "Withdraw"
+    "withdrawBtn": "Withdraw",
+    "offerRequirementNote": "Àwọn ìfilọ̀ tuntun nílò ìdókòwò ààbò tó jẹ́ 10% gbogbo iye ọjà.",
+    "createOfferLink": "Ṣẹ̀dá ìfilọ̀ tuntun"
   },
   "network": {
     "label": "Ipò ẹ̀rọ ayélujára",

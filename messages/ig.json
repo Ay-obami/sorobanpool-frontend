@@ -671,7 +671,26 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (for example 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
+      "descriptionLabel": "Description",
+      "bondSection": "Ihe achọrọ maka bond",
+      "bondRequiredLabel": "Bond achọrọ (10% nke oke pool)",
+      "bondFreeLabel": "Bond gị dị n'efu",
+      "bondLoading": "Na-enyocha ego bond…",
+      "bondUnavailable": "Tinye oke pool, ọnụahịa, na ọnụego iji mara bond",
+      "bondFreeUnavailable": "Enweghị ike ibu bond dị n'efu",
+      "bondSufficient": "Bond gị dị n'efu zuru maka onyinye a.",
+      "bondInsufficient": "Bond ezughị: ị chọrọ {shortfall} ọzọ na bond tupu ị bipụta onyinye a.",
+      "bondInsufficientError": "Bond gị dị obere maka onyinye a. Tinye bond tupu ị bipụta.",
+      "bondManageLink": "Hazie bond",
+      "bondTopUpLink": "Tinye na bond gị",
+      "characters": "{count} / {max} mkpụrụokwu",
+      "draft": {
+        "idle": "Mgbanwe ndị e debere na-eche",
+        "saving": "Na-echekwa edemede…",
+        "saved": "Echekwara edemede",
+        "conflict": "Edemede a gbanwere na taabụ ọzọ. Mepee peeji ahụ ọzọ iji debe nke sava.",
+        "error": "Enweghị ike ichekwa edemede. Lelee njikọ gị ma debe peeji a na-emeghe."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -736,6 +755,19 @@
       "failed": "Ọdọ mmiri dara",
       "empty": "Enwebeghị ọdọ mmiri sitere n'onyinye gị n'oge a.",
       "emptyCta": "Mepụta onyinye mbụ gị"
+    },
+    "notifications": {
+      "title": "Ọkwa",
+      "unreadBadge": "{count, plural, =0 {0 agụghị} one {# agụghị} other {# agụghị}}",
+      "unreadLabel": "Agụghị",
+      "readLabel": "Agụọla",
+      "markRead": "Kaa na agụọla",
+      "markingRead": "Na-akara…",
+      "markAllRead": "Kaa ha niile na agụọla",
+      "empty": "Enweghị ọkwa ọ bụla ugbu a.",
+      "loading": "Na-ebu ọkwa…",
+      "openAction": "Lee",
+      "allRead": "Agụọla ihe niile"
     }
   },
   "dispute": {
@@ -1266,7 +1298,9 @@
     "withdrawNote": "You can withdraw up to {free} USD.",
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
-    "withdrawBtn": "Withdraw"
+    "withdrawBtn": "Withdraw",
+    "offerRequirementNote": "Onyinye ọhụrụ chọrọ bond dị n'efu nke ruru 10% nke oke ọnụahịa pool.",
+    "createOfferLink": "Mepụta onyinye ọhụrụ"
   },
   "network": {
     "label": "Ọnọdụ netwọk",

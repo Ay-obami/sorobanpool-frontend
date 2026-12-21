@@ -1318,5 +1318,11 @@
     "fair": "Intanet yana da kyau kaɗan",
     "good": "Intanet yana da kyau",
     "saveData": "Adana data"
+  },
+  "offerLeaveGuard": {
+    "title": "A bar canje-canjen da ba a ajiye ba?",
+    "body": "Canje-canjen tayinka za su ɓace idan ka fita.",
+    "stay": "Ci gaba da gyarawa",
+    "leave": "Bar canje-canjen"
   }
 }

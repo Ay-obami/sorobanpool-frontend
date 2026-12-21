@@ -2,7 +2,7 @@
 
 /*
  * Light theme by default: it reads best in sunlight on a phone (brief 8.3).
- * System fonts keep the first load small on 3G (ADR 0002); no web font is downloaded.
+ * Brand font uses Latin + Latin-ext subsets, critical weights preloaded, and font-display: swap.
  */
 /*
  * Design tokens. The conventions that use them (type scale, spacing, tap
@@ -21,7 +21,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --font-sans: var(--font-brand), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
 }
 
 body {

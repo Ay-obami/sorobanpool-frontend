@@ -697,7 +697,15 @@
       "slaHours": "{hrs}h left",
       "stateOPEN": "Ṣíṣí",
       "stateRESOLVED": "Ti yanjú",
-      "stateTIMED_OUT": "Timed out"
+      "stateTIMED_OUT": "Timed out",
+      "slaOnTime": "Lákòókò · {hrs}h kù",
+      "slaDueSoon": "Àkókò sún mọ́ · {hrs}h kù",
+      "slaOverdue": "Àkókò ti kọjá",
+      "slaDeadline": "Àkókò ìdáhùn: {deadline}",
+      "slaRemindersTitle": "Ìrántí ìdáhùn aáwọ̀",
+      "slaRemindersHint": "Dáhùn kí àkókò tó parí láti dáàbò bo orúkọ olùpèsè rẹ.",
+      "viewDispute": "Wo aáwọ̀",
+      "manageDisputes": "Ṣàkóso àwọn aáwọ̀"
     },
     "badgeTitle": "Supplier reputation",
     "bondFree": "Free: {free}",
@@ -899,7 +907,8 @@
       "grant": "Make {role}",
       "attest": "Verify as {role}",
       "saved": "Saved.",
-      "roles": "Roles"
+      "roles": "Roles",
+      "viewDetails": "Wo ẹ̀kúnrẹ́rẹ́"
     },
     "offers": {
       "takedown": "Take down",
@@ -953,6 +962,37 @@
       "exporting": "Ń gbe jáde…",
       "exported": "Ti gbe àwọn àkọsílẹ̀ àyẹ̀wò {count} jáde.",
       "rateLimited": "Ààlà ìgbéjáde ti pé. Gbìyànjú lẹ́ẹ̀kan síi ní {seconds}s."
+    },
+    "userDetail": {
+      "backToUsers": "Padà sí àwọn olùmúlò",
+      "unnamedUser": "Olùmúlò aláìlórúkọ",
+      "userIdLabel": "ID olùmúlò: {id}",
+      "statusACTIVE": "Ń ṣiṣẹ́",
+      "statusSUSPENDED": "Ti dá dúró",
+      "statusLOCKED": "Ti tì",
+      "maskedPhoneLabel": "Fóònù (tí a bò)",
+      "maskedEmailLabel": "Ímeèlì (tí a bò)",
+      "accountIdLabel": "ID àkọọ́lẹ̀",
+      "suspendUser": "Dá olùmúlò dúró",
+      "reactivateUser": "Tún olùmúlò ṣiṣẹ́",
+      "rolesTitle": "Àwọn ipa",
+      "noRoles": "Kò sí ipa kankan.",
+      "grantRole": "Fún ní {role}",
+      "revokeRole": "Gba {role} padà",
+      "sessionsTitle": "Àwọn àkókò ìwọlé",
+      "noSessions": "Kò sí àkókò ìwọlé.",
+      "sessionActive": "Ń ṣiṣẹ́",
+      "sessionRevoked": "Ti pa",
+      "sessionLastActive": "Ṣiṣẹ́ kẹ́yìn {date}",
+      "revokeSession": "Pa àkókò ìwọlé",
+      "revokeAllSessions": "Pa gbogbo àkókò ìwọlé",
+      "approvalTitle": "Fọwọ́ sí ìgbésẹ̀: {action}",
+      "approvalNote": "A ó ṣe àkọsílẹ̀ ìyípadà yìí. Sọ ìdí rẹ̀.",
+      "approvalReasonLabel": "Ìdí ìfọwọ́sí (dandan)",
+      "approvalReasonRequired": "Tẹ ìdí ìfọwọ́sí kí o tó tẹ̀síwájú.",
+      "confirmApproval": "Fọwọ́ sí kí o ṣe é",
+      "approving": "Ń fọwọ́ sí…",
+      "actionApproved": "A ti fọwọ́ sí ìgbésẹ̀ náà."
     }
   },
   "statement": {

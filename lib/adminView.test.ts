@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { AUDIT_EXPORT_LIMIT, AUDIT_EXPORT_WINDOW_MS, auditLogsToCsv, checkExportRateLimit, disputeOverview, formatDetailValue, formatDuration, humanizeKey, readableDetails } from './adminView';
+import {
+  AUDIT_EXPORT_LIMIT,
+  AUDIT_EXPORT_WINDOW_MS,
+  auditLogsToCsv,
+  checkExportRateLimit,
+  disputeOverview,
+  formatDetailValue,
+  formatDuration,
+  humanizeKey,
+  maskEmail,
+  maskPhone,
+  readableDetails,
+  shortenAddress,
+  sortUserSessions,
+} from './adminView';
 
 describe('audit detail formatting', () => {
   it('masks sensitive keys and leaves other values readable', () => {
@@ -99,5 +113,35 @@ describe('audit log CSV export & rate limit', () => {
     const expired = checkExportRateLimit([now - AUDIT_EXPORT_WINDOW_MS - 1], now);
     expect(expired.allowed).toBe(true);
     expect(expired.remaining).toBe(AUDIT_EXPORT_LIMIT);
+  });
+});
+
+describe('admin user masking and session helpers', () => {
+  it('masks phone numbers while preserving country prefix and last 4 digits', () => {
+    expect(maskPhone('+2348011119876')).toBe('+234 •••• 9876');
+    expect(maskPhone('08031234567')).toBe('•••• 4567');
+    expect(maskPhone('1234')).toBe('••••');
+    expect(maskPhone(null)).toBe('—');
+  });
+
+  it('masks email addresses while preserving domain', () => {
+    expect(maskEmail('amina@example.com')).toBe('a••••@example.com');
+    expect(maskEmail('bad-email')).toBe('••••');
+    expect(maskEmail(undefined)).toBe('—');
+  });
+
+  it('shortens long identifiers', () => {
+    expect(shortenAddress('GADMINACCOUNTAAAA1111')).toBe('GADMI…1111');
+    expect(shortenAddress('SHORT')).toBe('SHORT');
+    expect(shortenAddress(null)).toBe('—');
+  });
+
+  it('sorts active sessions first and most recently active first', () => {
+    const out = sortUserSessions([
+      { id: 's1', device: 'Chrome', createdAt: '2026-10-01T10:00:00Z', lastActiveAt: '2026-10-02T10:00:00Z', active: false },
+      { id: 's2', device: 'Safari', createdAt: '2026-10-01T10:00:00Z', lastActiveAt: '2026-10-03T10:00:00Z', active: true },
+      { id: 's3', device: 'Firefox', createdAt: '2026-10-01T10:00:00Z', lastActiveAt: '2026-10-04T10:00:00Z', active: true },
+    ]);
+    expect(out.map((s) => s.id)).toEqual(['s3', 's2', 's1']);
   });
 });

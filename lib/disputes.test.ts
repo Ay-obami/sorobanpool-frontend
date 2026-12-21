@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { arbiterDraftKey, caseTimeline, clearArbiterDraft, deadlineMs, hoursLeft, nairaToUsdcStroops, outcomePreview, readArbiterDraft, sha256Hex, slaBreached, sortAndFilterQueue, writeArbiterDraft, type OutcomeInput } from './disputes';
+import {
+  arbiterDraftKey,
+  caseTimeline,
+  clearArbiterDraft,
+  deadlineMs,
+  disputeSlaStatus,
+  hoursLeft,
+  nairaToUsdcStroops,
+  openDisputeReminders,
+  outcomePreview,
+  readArbiterDraft,
+  sha256Hex,
+  slaBreached,
+  sortAndFilterQueue,
+  writeArbiterDraft,
+  type OutcomeInput,
+} from './disputes';
 import type { DisputeView } from './types';
 
 const A = 80_000_000n; // 8 USDC claimed
@@ -161,5 +177,44 @@ describe('arbiter decision draft storage', () => {
     expect(() => writeArbiterDraft('d-1', { kind: 'RefundPool', units: 1, pct: 50, reasoning: 'Test note', updatedAt: 1 }, broken)).not.toThrow();
     expect(readArbiterDraft('d-1', broken)).toBeNull();
     expect(() => clearArbiterDraft('d-1', broken)).not.toThrow();
+  });
+});
+
+describe('disputeSlaStatus', () => {
+  const now = Date.parse('2026-11-10T12:00:00Z');
+  const dueAt = (hours: number) => new Date(now + hours * 3_600_000).toISOString();
+
+  it('classifies on_time, due_soon, and overdue states accurately', () => {
+    expect(disputeSlaStatus({ slaDueAt: dueAt(24), msToSla: 24 * 3_600_000 }, now)).toMatchObject({
+      state: 'on_time',
+      hoursRemaining: 24,
+    });
+    expect(disputeSlaStatus({ slaDueAt: dueAt(12), msToSla: 12 * 3_600_000 }, now)).toMatchObject({
+      state: 'due_soon',
+      hoursRemaining: 12,
+    });
+    expect(disputeSlaStatus({ slaDueAt: dueAt(2), msToSla: 2 * 3_600_000 }, now)).toMatchObject({
+      state: 'due_soon',
+      hoursRemaining: 2,
+    });
+    expect(disputeSlaStatus({ slaDueAt: dueAt(-1), msToSla: -3_600_000 }, now)).toMatchObject({
+      state: 'overdue',
+      hoursRemaining: 0,
+    });
+  });
+
+  it('treats explicit non-positive msToSla or past slaDueAt as overdue', () => {
+    expect(disputeSlaStatus({ slaDueAt: dueAt(10), msToSla: 0 }, now).state).toBe('overdue');
+    expect(disputeSlaStatus({ slaDueAt: dueAt(-2), msToSla: 60_000 }, now).state).toBe('overdue');
+  });
+
+  it('sorts open dispute reminders by nearest deadline first and excludes closed disputes', () => {
+    const items = [
+      { id: 'd-closed', state: 'RESOLVED' as const, slaDueAt: dueAt(-5), msToSla: -1000 },
+      { id: 'd-later', state: 'OPEN' as const, slaDueAt: dueAt(24), msToSla: 24 * 3_600_000 },
+      { id: 'd-overdue', state: 'OPEN' as const, slaDueAt: dueAt(-2), msToSla: -7_200_000 },
+      { id: 'd-soon', state: 'OPEN' as const, slaDueAt: dueAt(3), msToSla: 3 * 3_600_000 },
+    ];
+    expect(openDisputeReminders(items, now).map((d) => d.id)).toEqual(['d-overdue', 'd-soon', 'd-later']);
   });
 });

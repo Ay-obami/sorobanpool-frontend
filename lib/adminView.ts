@@ -176,3 +176,72 @@ export function checkExportRateLimit(
     recent,
   };
 }
+
+/** Mask a phone number so support sees only the prefix and last four digits. */
+export function maskPhone(phone?: string | null): string {
+  if (!phone) return '—';
+  const trimmed = phone.trim();
+  if (!trimmed) return '—';
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length <= 4) return MASK;
+  const last4 = digits.slice(-4);
+  const prefixMatch = trimmed.match(/^\+\d{1,3}/);
+  return prefixMatch ? `${prefixMatch[0]} ${MASK} ${last4}` : `${MASK} ${last4}`;
+}
+
+/** Mask an email address so support sees only the first character and domain. */
+export function maskEmail(email?: string | null): string {
+  if (!email) return '—';
+  const trimmed = email.trim();
+  const at = trimmed.indexOf('@');
+  if (at <= 0 || at === trimmed.length - 1) return MASK;
+  const local = trimmed.slice(0, at);
+  const domain = trimmed.slice(at + 1);
+  return `${local[0]}${MASK}@${domain}`;
+}
+
+/** Shorten a Stellar/hex identifier for UI display without exposing the full string. */
+export function shortenAddress(address?: string | null): string {
+  if (!address) return '—';
+  const trimmed = address.trim();
+  if (trimmed.length <= 10) return trimmed;
+  return `${trimmed.slice(0, 5)}…${trimmed.slice(-4)}`;
+}
+
+export type AdminUserStatus = 'ACTIVE' | 'SUSPENDED' | 'LOCKED';
+
+export interface AdminUserRole {
+  role: string;
+  level: number;
+  grantedAt?: string;
+}
+
+export interface AdminUserSession {
+  id: string;
+  device: string;
+  ipMasked?: string;
+  createdAt: string;
+  lastActiveAt: string;
+  expiresAt?: string;
+  active: boolean;
+}
+
+export interface AdminUserDetail {
+  id: string;
+  phone: string;
+  email?: string | null;
+  displayName: string | null;
+  status: AdminUserStatus;
+  walletAddress: string | null;
+  createdAt?: string;
+  roles: AdminUserRole[];
+  sessions: AdminUserSession[];
+}
+
+/** Sort active sessions first, then most recently active first. */
+export function sortUserSessions(sessions: readonly AdminUserSession[]): AdminUserSession[] {
+  return [...sessions].sort((a, b) => {
+    if (a.active !== b.active) return a.active ? -1 : 1;
+    return Date.parse(b.lastActiveAt) - Date.parse(a.lastActiveAt) || a.id.localeCompare(b.id);
+  });
+}

@@ -9,9 +9,16 @@ import { OnboardingWizard } from '@/components/supplier/OnboardingWizard';
 import { ErrorExplainer } from '@/components/feedback/ErrorExplainer';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { Countdown } from '@/components/pool/Countdown';
-import { api, getSupplierPerformance, type OfferPerformanceRange, type OfferPerformanceSummary } from '@/lib/api';
+import {
+  api,
+  getSupplierDisputes,
+  getSupplierPerformance,
+  type OfferPerformanceRange,
+  type OfferPerformanceSummary,
+} from '@/lib/api';
+import { disputeSlaStatus, openDisputeReminders, type DisputeSlaState } from '@/lib/disputes';
 import { useRequireAuth } from '@/lib/auth';
-import { formatNaira, formatUsdc, stroopsToNairaCeil } from '@/lib/format';
+import { formatDate, formatNaira, formatUsdc, stroopsToNairaCeil } from '@/lib/format';
 import { useSession } from '@/lib/store';
 import { useNow } from '@/lib/useNow';
 import { runAction, type Prepared } from '@/lib/tx';
@@ -231,6 +238,76 @@ function BondPanel() {
   );
 }
 
+const SUPPLIER_SLA_STYLES: Record<DisputeSlaState, string> = {
+  on_time: 'border border-emerald-300 bg-emerald-100 text-emerald-900',
+  due_soon: 'border border-amber-400 bg-amber-100 text-amber-900',
+  overdue: 'border border-red-400 bg-red-100 text-red-800',
+};
+
+function DisputeSlaReminders({ walletAddress }: { walletAddress: string }) {
+  const t = useTranslations('supplier.disputes');
+  const locale = useLocale();
+  const now = useNow(30_000);
+  const disputes = useQuery({
+    queryKey: ['supplier-disputes', walletAddress],
+    queryFn: () => getSupplierDisputes(walletAddress),
+    enabled: !!walletAddress,
+  });
+
+  const open = openDisputeReminders(disputes.data ?? [], now);
+  if (open.length === 0) return null;
+
+  return (
+    <section
+      aria-labelledby="supplier-dispute-sla-h"
+      className="space-y-3 rounded-xl border border-amber-300 bg-amber-50/70 p-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="supplier-dispute-sla-h" className="font-semibold text-neutral-900">
+          {t('slaRemindersTitle')} ({open.length})
+        </h2>
+        <Link href="/supplier/disputes" className="text-sm font-semibold text-emerald-900 underline">
+          {t('manageDisputes')}
+        </Link>
+      </div>
+      <ul className="space-y-2">
+        {open.map((d) => {
+          const sla = disputeSlaStatus({ slaDueAt: d.slaDueAt, msToSla: d.msToSla }, now);
+          return (
+            <li
+              key={d.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white p-3"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-sm font-semibold text-neutral-900 truncate">{d.itemName ?? t('unknownItem')}</p>
+                <p className="text-xs text-neutral-700">{t('slaDeadline', { deadline: formatDate(d.slaDueAt, locale) })}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span
+                  data-sla-state={sla.state}
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${SUPPLIER_SLA_STYLES[sla.state]}`}
+                >
+                  {sla.state === 'overdue'
+                    ? t('slaOverdue')
+                    : sla.state === 'due_soon'
+                      ? t('slaDueSoon', { hrs: sla.hoursRemaining })
+                      : t('slaOnTime', { hrs: sla.hoursRemaining })}
+                </span>
+                <Link
+                  href={`/disputes/${encodeURIComponent(d.id)}`}
+                  className="inline-flex min-h-11 items-center rounded-lg border border-emerald-800 px-3 text-xs font-semibold text-emerald-900"
+                >
+                  {t('viewDispute')}
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export default function Supplier() {
   const t = useTranslations('supplier');
   const common = useTranslations('common');
@@ -252,6 +329,7 @@ export default function Supplier() {
       {status === 'REJECTED' && <p role="status" className="rounded-xl bg-red-50 p-4">{t('rejected')} <Link href="/supplier/kyb" className="font-semibold underline">{t('viewStatus')}</Link></p>}
       {status === 'APPROVED' && (
         <>
+          {me?.walletAddress && <DisputeSlaReminders walletAddress={me.walletAddress} />}
           <div className="grid gap-3 sm:grid-cols-2"><Link href="/supplier/offers" className="flex min-h-12 items-center justify-center rounded-xl border border-emerald-800 px-4 font-bold text-emerald-900">Manage offers</Link><Link href="/supplier/offers/new" className="flex min-h-12 items-center justify-center rounded-xl bg-emerald-800 px-4 font-bold text-white">{t('newOffer')}</Link></div>
           <OfferPerformanceCard />
           <section aria-labelledby="sp-h" className="space-y-3">

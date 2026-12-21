@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SIZES, FALLBACK_PLACEHOLDER, ProductImage } from './ProductImage';
+import { ASPECT_RATIO_CLASSES, DEFAULT_BLUR_DATA_URL, DEFAULT_SIZES, FALLBACK_PLACEHOLDER, ProductImage, type ProductImageAspectRatio } from './ProductImage';
 
 describe('ProductImage component (#76)', () => {
   it('renders provided valid image src with meaningful alt text', () => {
@@ -101,4 +101,64 @@ describe('ProductImage component (#76)', () => {
     const sideImg = screen.getByRole('img');
     expect(sideImg).toHaveAttribute('loading', 'lazy');
   });
+});
+
+describe('ProductImage blur placeholder and CLS protection (#274)', () => {
+  it('renders a low-quality blur placeholder before load and clears blur once loaded', () => {
+    render(
+      <ProductImage
+        src="http://localhost:3000/v1/images/rice.jpg"
+        alt="Mama Gold Rice 50kg"
+      />,
+    );
+
+    const container = screen.getByTestId('product-image-container');
+    const img = screen.getByRole('img');
+    expect(container).toHaveAttribute('data-loaded', 'false');
+    expect(img).toHaveClass('blur-[2px]');
+    expect(img.getAttribute('style')).toContain(DEFAULT_BLUR_DATA_URL.slice(0, 24));
+
+    fireEvent.load(img);
+    expect(container).toHaveAttribute('data-loaded', 'true');
+    expect(img).toHaveClass('blur-0');
+  });
+
+  it('supports a custom blurDataURL placeholder', () => {
+    const customBlur = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    render(
+      <ProductImage
+        src="http://localhost:3000/v1/images/beans.jpg"
+        alt="Oloyin Beans"
+        blurDataURL={customBlur}
+      />,
+    );
+
+    const img = screen.getByRole('img');
+    expect(img.getAttribute('style')).toContain(customBlur);
+  });
+
+  it.each(Object.entries(ASPECT_RATIO_CLASSES) as [ProductImageAspectRatio, string][])(
+    'locks %s aspect ratio class (%s) with zero layout shift across loading and error states',
+    (ratio, expectedClass) => {
+      render(
+        <ProductImage
+          src="http://localhost:3000/v1/images/oil.jpg"
+          alt="Palm Oil"
+          aspectRatio={ratio}
+        />,
+      );
+
+      const container = screen.getByTestId('product-image-container');
+      const img = screen.getByRole('img');
+      expect(container).toHaveAttribute('data-aspect-ratio', ratio);
+      expect(container).toHaveClass(expectedClass, 'relative', 'w-full', 'overflow-hidden');
+      expect(img).toHaveClass('object-cover');
+
+      fireEvent.load(img);
+      expect(container).toHaveClass(expectedClass, 'relative', 'w-full', 'overflow-hidden');
+
+      fireEvent.error(img);
+      expect(container).toHaveClass(expectedClass, 'relative', 'w-full', 'overflow-hidden');
+    },
+  );
 });

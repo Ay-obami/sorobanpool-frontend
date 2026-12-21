@@ -697,7 +697,15 @@
       "slaHours": "{hrs}h left",
       "stateOPEN": "A buɗe",
       "stateRESOLVED": "An sasanta",
-      "stateTIMED_OUT": "Timed out"
+      "stateTIMED_OUT": "Timed out",
+      "slaOnTime": "Kan lokaci · saura {hrs}h",
+      "slaDueSoon": "Lokaci ya kusa · saura {hrs}h",
+      "slaOverdue": "Lokaci ya wuce",
+      "slaDeadline": "Ƙarshen lokacin amsawa: {deadline}",
+      "slaRemindersTitle": "Tunatarwar amsar takaddama",
+      "slaRemindersHint": "Amsa kafin lokaci ya cika don kare sunan mai kaya.",
+      "viewDispute": "Duba takaddama",
+      "manageDisputes": "Sarrafa takaddamu"
     },
     "badgeTitle": "Supplier reputation",
     "bondFree": "Free: {free}",
@@ -899,7 +907,8 @@
       "grant": "Make {role}",
       "attest": "Verify as {role}",
       "saved": "Saved.",
-      "roles": "Roles"
+      "roles": "Roles",
+      "viewDetails": "Duba cikakken bayani"
     },
     "offers": {
       "takedown": "Take down",
@@ -953,6 +962,37 @@
       "exporting": "Ana fitarwa…",
       "exported": "An fitar da bayanan bincike {count}.",
       "rateLimited": "An kai iyakar fitarwa. Sake gwadawa bayan {seconds}s."
+    },
+    "userDetail": {
+      "backToUsers": "Koma zuwa masu amfani",
+      "unnamedUser": "Mai amfani ba tare da suna ba",
+      "userIdLabel": "ID na mai amfani: {id}",
+      "statusACTIVE": "Mai aiki",
+      "statusSUSPENDED": "An dakatar",
+      "statusLOCKED": "An kulle",
+      "maskedPhoneLabel": "Waya (a rufe)",
+      "maskedEmailLabel": "Imel (a rufe)",
+      "accountIdLabel": "ID na asusu",
+      "suspendUser": "Dakatar da mai amfani",
+      "reactivateUser": "Sake kunna mai amfani",
+      "rolesTitle": "Matsayi",
+      "noRoles": "Babu matsayi.",
+      "grantRole": "Ba da {role}",
+      "revokeRole": "Cire {role}",
+      "sessionsTitle": "Zama",
+      "noSessions": "Babu zama.",
+      "sessionActive": "Mai aiki",
+      "sessionRevoked": "An rufe",
+      "sessionLastActive": "An yi amfani ƙarshe {date}",
+      "revokeSession": "Rufe zama",
+      "revokeAllSessions": "Rufe dukkan zama",
+      "approvalTitle": "Amince da mataki: {action}",
+      "approvalNote": "Ana rubuta wannan sauyi a cikin rajistar bincike. Bayyana dalili.",
+      "approvalReasonLabel": "Dalilin amincewa (dole)",
+      "approvalReasonRequired": "Shigar da dalilin amincewa kafin ci gaba.",
+      "confirmApproval": "Amince kuma a aiwatar",
+      "approving": "Ana amincewa…",
+      "actionApproved": "An amince da matakin kuma an adana."
     }
   },
   "statement": {

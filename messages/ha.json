@@ -903,7 +903,15 @@
     "total": "Jimilla",
     "csv": "Download CSV",
     "note": "Amounts are in US dollars (USDC).",
-    "link": "Payout statement"
+    "link": "Payout statement",
+    "fromDate": "Daga rana",
+    "toDate": "Zuwa rana",
+    "clearDates": "Share kwanakin",
+    "invalidDateRange": "Ranar farawa dole ta kasance kafin ko daidai da ranar ƙarewa.",
+    "emptyRange": "Babu tarawar da aka kammala a wannan lokacin.",
+    "platformFee": "Kuɗin dandamali",
+    "organizerFee": "Kuɗin mai shiryawa",
+    "pdf": "Sauke PDF"
   },
   "naira": {
     "method": "How do you want to pay?",
@@ -1081,7 +1089,8 @@
     "share": "Raba",
     "shareTitle": "SorobanPool Receipt",
     "shareText": "My purchase receipt for {product}",
-    "notAvailable": "Receipt not available for this pool"
+    "notAvailable": "Receipt not available for this pool",
+    "pool": "Tarawa"
   },
   "install": {
     "title": "Install SorobanPool",

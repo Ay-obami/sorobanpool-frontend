@@ -903,7 +903,15 @@
     "total": "Àpapọ̀",
     "csv": "Download CSV",
     "note": "Amounts are in US dollars (USDC).",
-    "link": "Payout statement"
+    "link": "Payout statement",
+    "fromDate": "Láti ọjọ́",
+    "toDate": "Títí di ọjọ́",
+    "clearDates": "Pa ọjọ́ rẹ́",
+    "invalidDateRange": "Ọjọ́ ìbẹ̀rẹ̀ gbọ́dọ̀ jẹ́ kí ó tó tàbí dọ́gba pẹ̀lú ọjọ́ ìparí.",
+    "emptyRange": "Kò sí àpapọ̀ tí a parí láàárín àkókò yìí.",
+    "platformFee": "Owó pẹpẹ",
+    "organizerFee": "Owó olùṣètò",
+    "pdf": "Gba PDF"
   },
   "naira": {
     "method": "How do you want to pay?",
@@ -1081,7 +1089,8 @@
     "share": "Pín",
     "shareTitle": "SorobanPool Receipt",
     "shareText": "My purchase receipt for {product}",
-    "notAvailable": "Receipt not available for this pool"
+    "notAvailable": "Receipt not available for this pool",
+    "pool": "Àpapọ̀"
   },
   "install": {
     "title": "Install SorobanPool",

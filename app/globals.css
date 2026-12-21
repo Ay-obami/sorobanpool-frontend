@@ -212,3 +212,46 @@ button:active {
 
 /* The green focus ring is only 2.3:1 on the dark green hero, so use a light ring on dark surfaces. */
 .surface-dark :focus-visible { outline-color: #fde68a; }
+
+/* Print stylesheet for receipts and statements (#258) */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  header,
+  footer,
+  nav,
+  aside[aria-label],
+  .print\:hidden {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .receipt-container {
+    width: 100% !important;
+    max-width: 148mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+
+  .receipt-content {
+    border: 1px solid #d4d4d4 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

@@ -208,6 +208,75 @@ describe('admin offer moderation', () => {
     await screen.findByText(/Taken down \(new pools only\)/);
     expect(sent).toEqual([['/admin/offers/o1/takedown', { reasonCode: 'MISLEADING_PRICE', notifySupplier: true }]]);
   });
+
+  it('supports multi-select and bulk takedown with reason, confirmation, and audit summary', async () => {
+    const sent: unknown[] = [];
+    let rows = offers;
+    handler = async (p, o) => {
+      if (p.includes('/takedown')) {
+        sent.push([p, o?.body]);
+        const id = p.split('/')[3];
+        rows = rows.map((r) => (r.id === id ? { ...r, status: 'TAKEN_DOWN' } : r));
+        return { auditId: `aud_${id}` };
+      }
+      return rows;
+    };
+    wrap(<AdminOffers />);
+    await screen.findByText('Rice 50kg');
+
+    fireEvent.click(screen.getByLabelText('Select all offers'));
+    expect(screen.getByText('2 offers selected')).toBeInTheDocument();
+
+    // Requires reason code before confirmation
+    fireEvent.click(screen.getByRole('button', { name: 'Bulk take down' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a reason code before taking selected offers down.');
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    // Choose reason, open confirmation, cancel once, then confirm
+    fireEvent.change(screen.getByLabelText('Bulk takedown reason'), { target: { value: 'PROHIBITED_ITEM' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Bulk take down' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Confirm bulk takedown');
+    expect(dialog).toHaveTextContent('Take down 2 selected offers');
+    expect(dialog).toHaveTextContent('Prohibited item');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(sent).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bulk take down' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm bulk takedown' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Bulk takedown recorded in audit log: 2 taken down (PROHIBITED_ITEM). Audit entries: aud_o1, aud_o2');
+    expect(sent).toEqual([
+      ['/admin/offers/o1/takedown', { reasonCode: 'PROHIBITED_ITEM', notifySupplier: true }],
+      ['/admin/offers/o2/takedown', { reasonCode: 'PROHIBITED_ITEM', notifySupplier: true }],
+    ]);
+  });
+
+  it('keeps failed offers selected if a bulk takedown partially fails', async () => {
+    let rows = offers;
+    handler = async (p) => {
+      if (p === '/admin/offers/o1/takedown') {
+        rows = rows.map((r) => (r.id === 'o1' ? { ...r, status: 'TAKEN_DOWN' } : r));
+        return { auditId: 'aud_o1' };
+      }
+      if (p === '/admin/offers/o2/takedown') {
+        throw new ApiError(500, 'SERVER_ERROR', 'Failed to take down');
+      }
+      return rows;
+    };
+    wrap(<AdminOffers />);
+    await screen.findByText('Rice 50kg');
+
+    fireEvent.click(screen.getByLabelText('Select Rice 50kg'));
+    fireEvent.click(screen.getByLabelText('Select Garri 5kg'));
+    fireEvent.change(screen.getByLabelText('Bulk takedown reason'), { target: { value: 'DUPLICATE_LISTING' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Bulk take down' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm bulk takedown' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('1 taken down, 1 failed (DUPLICATE_LISTING)');
+    expect(screen.getByText('1 offer selected')).toBeInTheDocument();
+  });
 });
 
 describe('admin dispute oversight', () => {

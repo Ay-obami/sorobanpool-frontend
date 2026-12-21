@@ -632,9 +632,15 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (for example 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
-      ,"characters": "{count} / {max} characters",
-      "draft": { "idle": "Draft changes pending", "saving": "Saving draft…", "saved": "Draft saved", "conflict": "This draft changed in another tab. Reload the page to keep the server version.", "error": "Draft could not be saved. Check your connection and keep this page open." }
+      "descriptionLabel": "Description",
+      "characters": "{count} / {max} characters",
+      "draft": {
+        "idle": "Draft changes pending",
+        "saving": "Saving draft…",
+        "saved": "Draft saved",
+        "conflict": "This draft changed in another tab. Reload the page to keep the server version.",
+        "error": "Draft could not be saved. Check your connection and keep this page open."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -905,7 +911,15 @@
     "total": "Total",
     "csv": "Download CSV",
     "note": "Amounts are in US dollars (USDC).",
-    "link": "Payout statement"
+    "link": "Payout statement",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "clearDates": "Clear dates",
+    "invalidDateRange": "Start date must be on or before end date.",
+    "emptyRange": "No settled pools in this date range.",
+    "platformFee": "Platform fee",
+    "organizerFee": "Organizer fee",
+    "pdf": "Download PDF"
   },
   "naira": {
     "method": "How do you want to pay?",
@@ -1083,7 +1097,8 @@
     "share": "Share",
     "shareTitle": "SorobanPool Receipt",
     "shareText": "My purchase receipt for {product}",
-    "notAvailable": "Receipt not available for this pool"
+    "notAvailable": "Receipt not available for this pool",
+    "pool": "Pool"
   },
   "install": {
     "title": "Install SorobanPool",

@@ -903,7 +903,15 @@
     "total": "Mkpokọta",
     "csv": "Download CSV",
     "note": "Amounts are in US dollars (USDC).",
-    "link": "Payout statement"
+    "link": "Payout statement",
+    "fromDate": "Site na ụbọchị",
+    "toDate": "Ruo ụbọchị",
+    "clearDates": "Hichapụ ụbọchị",
+    "invalidDateRange": "Ụbọchị mmalite ga-abụrịrị tupu ma ọ bụ otu ụbọchị njedebe.",
+    "emptyRange": "Enweghị ọgbakọ emechara n'oge a.",
+    "platformFee": "Ụgwọ ikpo okwu",
+    "organizerFee": "Ụgwọ onye nhazi",
+    "pdf": "Budata PDF"
   },
   "naira": {
     "method": "How do you want to pay?",
@@ -1081,7 +1089,8 @@
     "share": "Kekọrịta",
     "shareTitle": "SorobanPool Receipt",
     "shareText": "My purchase receipt for {product}",
-    "notAvailable": "Receipt not available for this pool"
+    "notAvailable": "Receipt not available for this pool",
+    "pool": "Ọgbakọ"
   },
   "install": {
     "title": "Install SorobanPool",

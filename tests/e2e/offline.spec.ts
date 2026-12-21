@@ -147,3 +147,85 @@ test('service worker pool page cache is bounded to N (10) items', async ({ page 
   expect(swText).toContain('POOL_PAGES');
   expect(count).toBeGreaterThan(0);
 });
+
+test('offline join attempt shows clear messaging, queues nothing, and recovers when online', async ({ page, context }) => {
+  await page.goto('/pools/1');
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+  await page.waitForFunction(async () => {
+    const keys = await caches.keys();
+    const poolCacheKey = keys.find((k) => k.includes('pool-pages'));
+    if (!poolCacheKey) return false;
+    const c = await caches.open(poolCacheKey);
+    return (await c.keys()).length > 0;
+  });
+
+  const moneyRequests: string[] = [];
+  page.on('request', (req) => {
+    const url = req.url();
+    if (/\/prepare|\/tx\/submit|\/anchor\//.test(url)) {
+      moneyRequests.push(url);
+    }
+  });
+
+  // 1. Go offline and reload cached pool page
+  await context.setOffline(true);
+  await page.reload();
+
+  const banner = page.getByRole('status').filter({ hasText: /You are offline/i });
+  await expect(banner).toBeVisible();
+
+  // 2. Try to pay while offline: pay button must be blocked with clear messaging and no queued money action
+  const payBtn = page.getByRole('button', { name: /Pay now|Paying/i });
+  if (await payBtn.count() > 0) {
+    await expect(payBtn).toBeDisabled();
+    await expect(payBtn).toHaveAttribute('aria-disabled', 'true');
+    await expect(payBtn).toHaveAttribute('aria-describedby', 'offline-pay-explainer');
+    await expect(page.getByText(/You are offline\. Joining is disabled until your connection is restored\./i)).toBeVisible();
+
+    await payBtn.click({ force: true });
+  }
+
+  expect(moneyRequests).toEqual([]);
+
+  const queuedCount = await page.evaluate(async () => {
+    return await new Promise<number>((resolve) => {
+      const req = indexedDB.open('sorobanpool-offline', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('action-queue')) {
+          db.createObjectStore('action-queue', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('action-queue')) {
+          db.close();
+          resolve(0);
+          return;
+        }
+        const tx = db.transaction('action-queue', 'readonly');
+        const getAll = tx.objectStore('action-queue').getAll();
+        getAll.onsuccess = () => {
+          const items = (getAll.result as unknown[]) ?? [];
+          db.close();
+          resolve(items.length);
+        };
+        getAll.onerror = () => {
+          db.close();
+          resolve(0);
+        };
+      };
+      req.onerror = () => resolve(0);
+    });
+  });
+  expect(queuedCount).toBe(0);
+
+  // 3. Return online and confirm offline messaging clears and actions are available again
+  await context.setOffline(false);
+  await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: /You are offline/i })).toHaveCount(0);
+  await expect(page.getByText(/You are offline\. Joining is disabled/i)).toHaveCount(0);
+  if (await payBtn.count() > 0) {
+    await expect(payBtn).toBeEnabled();
+  }
+});

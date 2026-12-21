@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
 import { Providers } from '@/components/Providers';
 import { Shell } from '@/components/Shell';
+import { getLocaleConfig } from '@/i18n/locales';
 import { APP_NAME, TAGLINE } from '@/lib/config';
 
 const brandFont = Noto_Sans({
@@ -28,7 +29,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 export default async function RootLayout({ children }: LayoutProps<'/'>) {
   const locale = await getLocale();
   return (
-    <html lang={locale === 'pcm' ? 'en-NG' : 'en'} className={`${brandFont.variable} h-full antialiased`}>
+    <html lang={getLocaleConfig(locale).documentLang} className={`${brandFont.variable} h-full antialiased`}>
       <body className="min-h-full bg-[var(--background)]">
         <NextIntlClientProvider>
           <Providers>

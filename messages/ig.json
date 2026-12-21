@@ -375,7 +375,16 @@
     "criticalMessagesHelp": "Security alerts and payment confirmations cannot be turned off",
     "hausa": "Hausa",
     "yoruba": "Yorùbá",
-    "igbo": "Igbo"
+    "igbo": "Igbo",
+    "accountTitle": "Nkọwa akaụntụ",
+    "phoneLabel": "Nọmba ekwentị",
+    "accountLabel": "Njirimara akaụntụ",
+    "reveal": "Gosi",
+    "hide": "Zoo",
+    "revealAria": "Gosi {label}",
+    "hideAria": "Zoo {label}",
+    "revealedStatus": "Egosiri {label} nwa oge",
+    "hiddenStatus": "Ezoziri {label}"
   },
   "errors": {
     "actions": {

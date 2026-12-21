@@ -375,7 +375,16 @@
     "criticalMessagesHelp": "Security alerts and payment confirmations cannot be turned off",
     "hausa": "Hausa",
     "yoruba": "Yorùbá",
-    "igbo": "Igbo"
+    "igbo": "Igbo",
+    "accountTitle": "Àlàyé àkọọ́lẹ̀",
+    "phoneLabel": "Nọ́mbà fóònù",
+    "accountLabel": "Nọ́mbà àkọọ́lẹ̀",
+    "reveal": "Fihàn",
+    "hide": "Fipamọ́",
+    "revealAria": "Fihàn {label}",
+    "hideAria": "Fipamọ́ {label}",
+    "revealedStatus": "A ti fi {label} hàn fún ìgbà díẹ̀",
+    "hiddenStatus": "A ti fi {label} pamọ́"
   },
   "errors": {
     "actions": {

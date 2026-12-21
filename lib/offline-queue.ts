@@ -127,6 +127,7 @@ export interface QueuedActionItem<T = unknown> {
   actionType: WhitelistedActionType;
   payload: T;
   createdAt: number;
+  seq?: number;
   attempts: number;
   nextRetryAt: number;
   lastErrorStatus?: number;
@@ -349,6 +350,8 @@ export async function enqueueAction<T = unknown>(
     }
   }
 
+  const nextSeq = existingItems.reduce((max, it) => Math.max(max, it.seq ?? 0), 0) + 1;
+
   // Deduplication: if "last-write-wins", replace older item of same type
   if (config.dedupe === 'last-write-wins') {
     const existingSameType = existingItems.find((it) => it.actionType === actionType);
@@ -357,6 +360,7 @@ export async function enqueueAction<T = unknown>(
         ...existingSameType,
         payload: validatedPayload,
         createdAt: now,
+        seq: nextSeq,
         attempts: 0,
         nextRetryAt: 0,
         lastErrorStatus: undefined,
@@ -368,7 +372,7 @@ export async function enqueueAction<T = unknown>(
   }
 
   // Enforce queue bound (FIFO drop oldest if queue full)
-  const remaining = (await getAllItems()).sort((a, b) => a.createdAt - b.createdAt);
+  const remaining = (await getAllItems()).sort((a, b) => a.createdAt - b.createdAt || (a.seq ?? 0) - (b.seq ?? 0));
   while (remaining.length >= MAX_QUEUE_SIZE) {
     const oldest = remaining.shift();
     if (oldest) await deleteItem(oldest.id);
@@ -380,6 +384,7 @@ export async function enqueueAction<T = unknown>(
     actionType,
     payload: validatedPayload,
     createdAt: now,
+    seq: nextSeq,
     attempts: 0,
     nextRetryAt: 0,
   };
@@ -422,7 +427,7 @@ export async function replayOfflineQueue(): Promise<{ replayed: number; dropped:
     if (all.length === 0) return { replayed, dropped, failed };
 
     // Sort FIFO
-    const items = all.sort((a, b) => a.createdAt - b.createdAt);
+    const items = all.sort((a, b) => a.createdAt - b.createdAt || (a.seq ?? 0) - (b.seq ?? 0));
     const now = Date.now();
     const blockedTypes = new Set<WhitelistedActionType>();
 

@@ -375,7 +375,16 @@
     "criticalMessagesHelp": "Security alerts and payment confirmation no fit off",
     "hausa": "Hausa",
     "yoruba": "Yorùbá",
-    "igbo": "Igbo"
+    "igbo": "Igbo",
+    "accountTitle": "Account details",
+    "phoneLabel": "Phone number",
+    "accountLabel": "Account ID",
+    "reveal": "Show",
+    "hide": "Hide",
+    "revealAria": "Show {label}",
+    "hideAria": "Hide {label}",
+    "revealedStatus": "{label} don show for small time",
+    "hiddenStatus": "{label} don hide"
   },
   "errors": {
     "actions": {

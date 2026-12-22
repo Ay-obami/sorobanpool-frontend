@@ -8,6 +8,8 @@ export const DRAFT_KEY = 'soroban-pool:organize-draft:v1';
 
 export interface OrganizeDraft {
   offerId: string;
+  title: string;
+  description: string;
   deadline: string;
   address: string;
   contact: string;

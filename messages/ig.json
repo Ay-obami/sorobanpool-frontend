@@ -35,7 +35,9 @@
     "updateAvailableDetail": "E chekwala ya na ekwentị gị. Imegharị ya agaghị eri data ọzọ.",
     "updateFormWarning": "Ị na-emejupụta fọm ugbu a. Mezue ma chekwaa ya buru ụzọ, ma ọ bụ megharịa ya otu o sila dị.",
     "reloadAnyway": "Megharịa otu o sila dị",
-    "keepEditing": "Gaa n'ihu na-edezi"
+    "keepEditing": "Gaa n'ihu na-edezi",
+    "discard": "Discard",
+    "restore": "Restore"
   },
   "trust": {
     "message": "E debere ego gị na nchekwa. A na-akwụ onye na-ebubata ngwaahịa ụgwọ naanị mgbe ngwaahịa ruru. Ọ bụrụ na otu ahụ ejupụtaghị, a na-eweghachiri gị ego gị niile ozugbo."
@@ -255,7 +257,15 @@
     "progressLabel": "Progress to the minimum",
     "refundRightNow": "Right now ({count, plural, one {# unit} other {# units}})",
     "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed",
-    "withdrawLockExplanation": "Enwere ike igbachi iwepụ tupu ọdọ mmiri emechie. Imechi apụtaghị na iwepụ ga-ekwe omume; nkwekọrịta na-enyocha ọnọdụ na ọkwa ọnụahịa."
+    "withdrawLockExplanation": "Enwere ike igbachi iwepụ tupu ọdọ mmiri emechie. Imechi apụtaghị na iwepụ ga-ekwe omume; nkwekọrịta na-enyocha ọnọdụ na ọkwa ọnụahịa.",
+    "editCommitment": "Edit units",
+    "newUnitsLabel": "New units",
+    "paidLabel": "Paid",
+    "withdrawCommitment": "Withdraw",
+    "withdrawConfirmBody": "Your paid amount will be refunded and you will leave the pool.",
+    "withdrawConfirmTitle": "Withdraw commitment?",
+    "withdrawLock": "Withdrawals are locked as the deadline approaches to protect price tiers for other members.",
+    "yourCommitment": "Your commitment"
   },
   "organize": {
     "title": "Organize a group buy",
@@ -343,7 +353,9 @@
       "resultReputationNote": "Edere nchagbu a na akụkọ nhazi gị.",
       "backToPools": "Laghachi na otu m",
       "viewHistory": "Lelee akụkọ"
-    }
+    },
+    "poolDescriptionLabel": "Pool description",
+    "poolTitleLabel": "Pool title"
   },
   "settings": {
     "title": "Ntọala",

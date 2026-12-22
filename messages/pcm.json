@@ -35,7 +35,9 @@
     "updateAvailableDetail": "E don already save for your phone. If you reload am, e no go chop extra data.",
     "updateFormWarning": "You dey fill form now. Finish am and save first, or reload anyhow.",
     "reloadAnyway": "Reload anyhow",
-    "keepEditing": "Continue to dey fill"
+    "keepEditing": "Continue to dey fill",
+    "discard": "Discard",
+    "restore": "Restore"
   },
   "trust": {
     "message": "Your money dey safe. Supplier go only collect pay after goods don reach. If people no join reach target, we go return all your money back by itself."
@@ -255,7 +257,15 @@
     "leaveGuardLeave": "Leave anyway",
     "urgentNearBreak": "{count, plural, one {Just # more unit make price drop} other {Just # more units make price drop}}",
     "tierNow": "You dey here",
-    "withdrawLockExplanation": "Withdrawal fit lock before pool close. When pool close, e no mean say withdrawal go open; contract go still check pool status and price tier."
+    "withdrawLockExplanation": "Withdrawal fit lock before pool close. When pool close, e no mean say withdrawal go open; contract go still check pool status and price tier.",
+    "editCommitment": "Edit units",
+    "newUnitsLabel": "New units",
+    "paidLabel": "Paid",
+    "withdrawCommitment": "Withdraw",
+    "withdrawConfirmBody": "Your paid amount will be refunded and you will leave the pool.",
+    "withdrawConfirmTitle": "Withdraw commitment?",
+    "withdrawLock": "Withdrawals are locked as the deadline approaches to protect price tiers for other members.",
+    "yourCommitment": "Your commitment"
   },
   "organize": {
     "title": "Organize group buy",
@@ -343,7 +353,9 @@
       "resultReputationNote": "Dem don record this cancellation for your organizer history.",
       "backToPools": "Go back to my pools",
       "viewHistory": "Check history"
-    }
+    },
+    "poolDescriptionLabel": "Pool description",
+    "poolTitleLabel": "Pool title"
   },
   "settings": {
     "title": "Settings",

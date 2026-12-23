@@ -18,6 +18,7 @@ import SupplierReview from '@/app/admin/suppliers/[id]/page';
 import Audit from '@/app/admin/audit/page';
 import AdminOffers from '@/app/admin/offers/page';
 import AdminDisputes from '@/app/admin/disputes/page';
+import AdminUserDetail from '@/app/admin/users/[id]/page';
 
 const wrap = (ui: React.ReactElement) => renderIntl(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 const overview: RiskOverview = {
@@ -208,6 +209,75 @@ describe('admin offer moderation', () => {
     await screen.findByText(/Taken down \(new pools only\)/);
     expect(sent).toEqual([['/admin/offers/o1/takedown', { reasonCode: 'MISLEADING_PRICE', notifySupplier: true }]]);
   });
+
+  it('supports multi-select and bulk takedown with reason, confirmation, and audit summary', async () => {
+    const sent: unknown[] = [];
+    let rows = offers;
+    handler = async (p, o) => {
+      if (p.includes('/takedown')) {
+        sent.push([p, o?.body]);
+        const id = p.split('/')[3];
+        rows = rows.map((r) => (r.id === id ? { ...r, status: 'TAKEN_DOWN' } : r));
+        return { auditId: `aud_${id}` };
+      }
+      return rows;
+    };
+    wrap(<AdminOffers />);
+    await screen.findByText('Rice 50kg');
+
+    fireEvent.click(screen.getByLabelText('Select all offers'));
+    expect(screen.getByText('2 offers selected')).toBeInTheDocument();
+
+    // Requires reason code before confirmation
+    fireEvent.click(screen.getByRole('button', { name: 'Bulk take down' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose a reason code before taking selected offers down.');
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    // Choose reason, open confirmation, cancel once, then confirm
+    fireEvent.change(screen.getByLabelText('Bulk takedown reason'), { target: { value: 'PROHIBITED_ITEM' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Bulk take down' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Confirm bulk takedown');
+    expect(dialog).toHaveTextContent('Take down 2 selected offers');
+    expect(dialog).toHaveTextContent('Prohibited item');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(sent).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bulk take down' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm bulk takedown' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Bulk takedown recorded in audit log: 2 taken down (PROHIBITED_ITEM). Audit entries: aud_o1, aud_o2');
+    expect(sent).toEqual([
+      ['/admin/offers/o1/takedown', { reasonCode: 'PROHIBITED_ITEM', notifySupplier: true }],
+      ['/admin/offers/o2/takedown', { reasonCode: 'PROHIBITED_ITEM', notifySupplier: true }],
+    ]);
+  });
+
+  it('keeps failed offers selected if a bulk takedown partially fails', async () => {
+    let rows = offers;
+    handler = async (p) => {
+      if (p === '/admin/offers/o1/takedown') {
+        rows = rows.map((r) => (r.id === 'o1' ? { ...r, status: 'TAKEN_DOWN' } : r));
+        return { auditId: 'aud_o1' };
+      }
+      if (p === '/admin/offers/o2/takedown') {
+        throw new ApiError(500, 'SERVER_ERROR', 'Failed to take down');
+      }
+      return rows;
+    };
+    wrap(<AdminOffers />);
+    await screen.findByText('Rice 50kg');
+
+    fireEvent.click(screen.getByLabelText('Select Rice 50kg'));
+    fireEvent.click(screen.getByLabelText('Select Garri 5kg'));
+    fireEvent.change(screen.getByLabelText('Bulk takedown reason'), { target: { value: 'DUPLICATE_LISTING' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Bulk take down' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm bulk takedown' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('1 taken down, 1 failed (DUPLICATE_LISTING)');
+    expect(screen.getByText('1 offer selected')).toBeInTheDocument();
+  });
 });
 
 describe('admin dispute oversight', () => {
@@ -381,5 +451,84 @@ describe('admin lists semantic table markup and accessibility', () => {
     const auditView = wrap(<Audit />);
     await screen.findByRole('table');
     expect(await violations(auditView.container)).toEqual([]);
+  });
+});
+
+describe('admin user detail page', () => {
+  const userDetail = {
+    id: 'u1',
+    phone: '+2348011119876',
+    email: 'musa@example.com',
+    displayName: 'Alhaji Musa',
+    status: 'ACTIVE' as const,
+    walletAddress: 'GADMINACCOUNTAAAA1111',
+    roles: [{ role: 'ORGANIZER', level: 1, grantedAt: '2026-10-01T10:00:00Z' }],
+    sessions: [
+      { id: 'sess-1', device: 'Chrome on Android', ipMasked: '102.89.•••.12', createdAt: '2026-10-01T10:00:00Z', lastActiveAt: '2026-10-10T10:00:00Z', active: true },
+      { id: 'sess-2', device: 'Safari on iOS', createdAt: '2026-09-15T10:00:00Z', lastActiveAt: '2026-09-20T10:00:00Z', active: false },
+    ],
+  };
+
+  it('shows roles, status, sessions, and masked contact details without exposing raw phone/email', async () => {
+    handler = async () => userDetail;
+    const { container } = wrap(<AdminUserDetail />);
+    expect(await screen.findByText('Alhaji Musa')).toBeInTheDocument();
+    expect(screen.getAllByText('Active').length).toBeGreaterThan(0);
+    expect(screen.getByText('ORGANIZER')).toBeInTheDocument();
+    expect(screen.getByText('Chrome on Android')).toBeInTheDocument();
+    expect(screen.getByTestId('masked-phone')).toHaveTextContent('+234 •••• 9876');
+    expect(screen.getByTestId('masked-email')).toHaveTextContent('m••••@example.com');
+    expect(screen.queryByText('+2348011119876')).toBeNull();
+    expect(screen.queryByText('musa@example.com')).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it('requires explicit approval with a reason before executing sensitive actions', async () => {
+    const calls: { path: string; body?: unknown }[] = [];
+    handler = async (p, o) => {
+      if (p.includes('/status') || p.includes('/roles') || p.includes('/revoke')) {
+        calls.push({ path: p, body: o?.body });
+        return { ok: true };
+      }
+      return userDetail;
+    };
+    wrap(<AdminUserDetail />);
+    await screen.findByText('Alhaji Musa');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend user' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Approve action: Suspend user');
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and run' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter an approval reason before continuing.');
+    expect(calls).toEqual([]);
+
+    fireEvent.change(screen.getByLabelText(/Approval reason/), { target: { value: 'Confirmed fraud report' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and run' }));
+    expect(await screen.findByText('Action approved and recorded.')).toBeInTheDocument();
+    expect(calls).toContainEqual({
+      path: '/admin/users/u1/status',
+      body: { status: 'SUSPENDED', reason: 'Confirmed fraud report' },
+    });
+  });
+
+  it('revokes an individual session only after approval', async () => {
+    const calls: { path: string; body?: unknown }[] = [];
+    handler = async (p, o) => {
+      if (p.includes('/revoke')) {
+        calls.push({ path: p, body: o?.body });
+        return { ok: true };
+      }
+      return userDetail;
+    };
+    wrap(<AdminUserDetail />);
+    await screen.findByText('Chrome on Android');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Revoke session' }));
+    fireEvent.change(screen.getByLabelText(/Approval reason/), { target: { value: 'User lost device' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and run' }));
+    expect(await screen.findByText('Action approved and recorded.')).toBeInTheDocument();
+    expect(calls).toContainEqual({
+      path: '/admin/users/u1/sessions/sess-1/revoke',
+      body: { reason: 'User lost device' },
+    });
   });
 });

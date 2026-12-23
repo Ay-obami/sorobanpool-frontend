@@ -179,7 +179,7 @@ export function isPaymentLeaveGuardActive(): boolean {
  * Protects an in-progress payment flow against accidental tab close (`beforeunload`),
  * in-app link clicks, browser/hardware Back navigation (`popstate`), and service worker update reloads.
  */
-export function usePaymentLeaveGuard(active: boolean): { dialog: ReactElement | null } {
+export function usePaymentLeaveGuard(active: boolean, mode: 'payment' | 'offer' = 'payment'): { dialog: ReactElement | null } {
   const [promptOpen, setPromptOpen] = useState(false);
   const pendingProceedRef = useRef<(() => void) | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -257,12 +257,12 @@ export function usePaymentLeaveGuard(active: boolean): { dialog: ReactElement | 
     };
   }, []);
 
-  const dialog = promptOpen ? <LeaveGuardDialog onStay={handleStay} onLeave={handleLeave} /> : null;
+  const dialog = promptOpen ? <LeaveGuardDialog onStay={handleStay} onLeave={handleLeave} mode={mode} /> : null;
   return { dialog };
 }
 
-function LeaveGuardDialog({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
-  const t = useTranslations('pool');
+function LeaveGuardDialog({ onStay, onLeave, mode }: { onStay: () => void; onLeave: () => void; mode: 'payment' | 'offer' }) {
+  const t = useTranslations();
   const titleId = useId();
   const bodyId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -316,10 +316,10 @@ function LeaveGuardDialog({ onStay, onLeave }: { onStay: () => void; onLeave: ()
     >
       <div className="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl">
         <h2 id={titleId} className="text-lg font-bold text-neutral-900">
-          {t('leaveGuardTitle')}
+          {t(mode === 'offer' ? 'offerLeaveGuard.title' : 'pool.leaveGuardTitle')}
         </h2>
         <p id={bodyId} className="mt-2 text-sm text-neutral-700">
-          {t('leaveGuardBody')}
+          {t(mode === 'offer' ? 'offerLeaveGuard.body' : 'pool.leaveGuardBody')}
         </p>
         <div className="mt-4 flex gap-3">
           <button
@@ -328,14 +328,14 @@ function LeaveGuardDialog({ onStay, onLeave }: { onStay: () => void; onLeave: ()
             onClick={onStay}
             className="min-h-12 flex-1 rounded-xl bg-emerald-800 font-semibold text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
           >
-            {t('leaveGuardStay')}
+            {t(mode === 'offer' ? 'offerLeaveGuard.stay' : 'pool.leaveGuardStay')}
           </button>
           <button
             type="button"
             onClick={onLeave}
             className="min-h-12 flex-1 rounded-xl border border-neutral-500 font-semibold text-neutral-900 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
           >
-            {t('leaveGuardLeave')}
+            {t(mode === 'offer' ? 'offerLeaveGuard.leave' : 'pool.leaveGuardLeave')}
           </button>
         </div>
       </div>

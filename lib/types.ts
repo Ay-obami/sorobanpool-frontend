@@ -224,3 +224,21 @@ export type WalletActivity =
   | RefundActivity
   | DepositActivity
   | UnknownActivity;
+export type SupplierNotificationKind =
+  | 'POOL_FILLED'
+  | 'ACCEPT_DEADLINE'
+  | 'DISPUTE_OPENED'
+  | 'BOND_LOW'
+  | 'KYB_UPDATE'
+  | 'PAYOUT_SETTLED'
+  | 'GENERAL';
+
+export interface SupplierNotification {
+  id: string;
+  kind: SupplierNotificationKind | string;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  href?: string | null;
+}

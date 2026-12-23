@@ -31,7 +31,13 @@
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
     "error": "Something went wrong. Please try again.",
-    "helpLink": "Help"
+    "helpLink": "Help",
+    "updateAvailableDetail": "A ti fi pamọ́ sórí fóònù rẹ. Tún un ṣí kò ní lo àfikún data.",
+    "updateFormWarning": "O ní fọ́ọ̀mù kan tí o ń kọ. Parí kí o sì fi pamọ́ ná, tàbí kí o tún un ṣí.",
+    "reloadAnyway": "Tún un ṣí bẹ́ẹ̀",
+    "keepEditing": "Máa bá a lọ",
+    "discard": "Discard",
+    "restore": "Restore"
   },
   "trust": {
     "message": "A fi owó rẹ pamọ́ láìléwu. A máa sanwó fún olùpèsè lẹ́yìn tí ẹrù bá dé nìkan. Tí àwọn ènìyàn kò bá pé, a máa dá gbogbo owó rẹ padà láìdúró."
@@ -191,6 +197,8 @@
     "shareText": "Join our group buy: {product}. Price now {price} per unit. {link}",
     "copyLink": "Copy link",
     "linkCopied": "Link copied to clipboard",
+    "copyFailed": "Couldn't copy the link. Copy it from the box below.",
+    "copyManually": "Copy this link:",
     "pickup": "I've collected",
     "pickupDone": "Thanks! Collected.",
     "pickupReady": "Your goods are ready: collect {count} units.",
@@ -248,7 +256,16 @@
     "tierNow": "You are here",
     "progressLabel": "Progress to the minimum",
     "refundRightNow": "Right now ({count, plural, one {# unit} other {# units}})",
-    "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed"
+    "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed",
+    "withdrawLockExplanation": "A lè dènà ìyọkúrò ṣáájú kí adágún tó parí. Píparí kò dájú pé ìyọkúrò yóò ṣí; kọ́ńtíràkì tún máa ṣàyẹ̀wò ipò àti ipele iye.",
+    "editCommitment": "Edit units",
+    "newUnitsLabel": "New units",
+    "paidLabel": "Paid",
+    "withdrawCommitment": "Withdraw",
+    "withdrawConfirmBody": "Your paid amount will be refunded and you will leave the pool.",
+    "withdrawConfirmTitle": "Withdraw commitment?",
+    "withdrawLock": "Withdrawals are locked as the deadline approaches to protect price tiers for other members.",
+    "yourCommitment": "Your commitment"
   },
   "organize": {
     "title": "Organize a group buy",
@@ -296,14 +313,49 @@
       "emptyList": "No members in this group buy.",
       "livePaused": "Live updates paused. Reconnecting…",
       "liveActive": "Live updates Lóde báyìí",
-      "statusChangedAnnounce": "{name} collected {count} units"
+      "statusChangedAnnounce": "{name} collected {count} units",
+      "closeEarly": {
+        "title": "Ti ẹgbẹ́ ní kùtùkùtù",
+        "description": "Ti ìdarapọ̀ ní kùtùkùtù nígbà tí ìbéèrè tó kéré jù bá ti pé. Èyí yóò ti ipele iye owó lọ́wọ́lọ́wọ́ mọ́lẹ̀.",
+        "membersLabel": "Àwọn ọmọ ẹgbẹ́ lọ́wọ́lọ́wọ́",
+        "tierLabel": "Ipele lọ́wọ́lọ́wọ́",
+        "tierOnly": "Ipele {tier}",
+        "tierWithPrice": "Ipele {tier} ({price} / ẹyọ)",
+        "belowMoqHint": "Ìbéèrè tó kéré jù ({moq}) kò tíì pé ({current}/{moq}). Jẹ́ kó pé kí o tó ti í ní kùtùkùtù.",
+        "button": "Ti ẹgbẹ́ ní kùtùkùtù",
+        "closing": "Ń ti ẹgbẹ́…",
+        "success": "Ẹgbẹ́ ti tì ní kùtùkùtù. Ẹnikẹ́ni kò lè darapọ̀ mọ́, ipele owó sì ti wà ní títì.",
+        "confirmTitle": "Ṣé kí a ti ẹgbẹ́ yìí ní kùtùkùtù?",
+        "confirmBody": "Títi ẹgbẹ́ ní kùtùkùtù kò ṣe é yí padà. Ṣàyẹ̀wò àwọn nọ́mbà lọ́wọ́lọ́wọ́ kí o tó fọwọ́ sí i.",
+        "consequenceIrreversible": "A kò lè yí ìgbésẹ̀ yìí padà lẹ́yìn tí o bá fọwọ́ sí i.",
+        "consequenceNoMoreJoins": "Àwọn ọmọ ẹgbẹ́ tuntun tàbí àwọn ẹyọ àfikún kò lè darapọ̀ mọ́.",
+        "consequenceLockPrice": "Ipele iye owó lọ́wọ́lọ́wọ́ yóò wà ní títì fún gbogbo ọmọ ẹgbẹ́.",
+        "confirmAction": "Ti ẹgbẹ́ báyìí"
+      }
     },
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is Lóde báyìí.",
     "activateHelp": "Do this once after support approves you.",
-    "sharePreview": "Àwòkọ́ àwòrán pínpín",
-    "sharePreviewHelp": "Àwọn ọmọ ẹgbẹ́ yóò rí akọlé àti àwòrán ọjà tí a yàn."
+    "cancelPool": {
+      "button": "Fagilee ẹgbẹ́",
+      "confirmTitle": "Ṣé kí a fagilee rírà àpapọ̀ yìí?",
+      "confirmBody": "Ìfagilee kò ṣe é yí padà, yóò sì nípa lórí àwọn ọmọ ẹgbẹ́ àti àkọsílẹ̀ olùdarí rẹ.",
+      "poolLabel": "Rírà àpapọ̀",
+      "unitsLabel": "Iye ẹyọ lọ́wọ́lọ́wọ́",
+      "consequenceRefunds": "Gbogbo ọmọ ẹgbẹ́ tó darapọ̀ yóò gba gbogbo owó wọn padà láìsí ìṣòro.",
+      "consequenceReputation": "Fífagilee ẹgbẹ́ tó ṣì ń lọ yóò wà ní àkọsílẹ̀ ìgbẹ́kẹ̀lé olùdarí rẹ.",
+      "consequenceClose": "Ẹgbẹ́ náà yóò tì lẹ́sẹ̀kẹsẹ̀, kò sì sí ẹni tuntun tó lè darapọ̀.",
+      "confirmAction": "Bẹ́ẹ̀ ni, fagilee rírà àpapọ̀",
+      "keepOpen": "Fi ẹgbẹ́ sílẹ̀ ní ṣíṣí",
+      "resultTitle": "A ti fagilee rírà àpapọ̀",
+      "resultBody": "A ti fagilee {title}. Gbogbo ẹni tó darapọ̀ ń gba gbogbo owó wọn padà láìsí ìṣòro.",
+      "resultReputationNote": "A ti kọ ìfagilee yìí sílẹ̀ nínú ìtàn olùdarí rẹ.",
+      "backToPools": "Padà sí àwọn ẹgbẹ́ mi",
+      "viewHistory": "Wo ìtàn"
+    },
+    "poolDescriptionLabel": "Pool description",
+    "poolTitleLabel": "Pool title"
   },
   "settings": {
     "title": "Àwọn ètò",
@@ -338,7 +390,16 @@
     "criticalMessagesHelp": "Security alerts and payment confirmations cannot be turned off",
     "hausa": "Hausa",
     "yoruba": "Yorùbá",
-    "igbo": "Igbo"
+    "igbo": "Igbo",
+    "accountTitle": "Àlàyé àkọọ́lẹ̀",
+    "phoneLabel": "Nọ́mbà fóònù",
+    "accountLabel": "Nọ́mbà àkọọ́lẹ̀",
+    "reveal": "Fihàn",
+    "hide": "Fipamọ́",
+    "revealAria": "Fihàn {label}",
+    "hideAria": "Fipamọ́ {label}",
+    "revealedStatus": "A ti fi {label} hàn fún ìgbà díẹ̀",
+    "hiddenStatus": "A ti fi {label} pamọ́"
   },
   "errors": {
     "actions": {
@@ -634,7 +695,26 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (for example 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
+      "descriptionLabel": "Description",
+      "bondSection": "Ìbéèrè ìdókòwò ààbò",
+      "bondRequiredLabel": "Ìdókòwò ààbò tí a nílò (10% gbogbo iye)",
+      "bondFreeLabel": "Ìdókòwò rẹ tó wà lọ́wọ́",
+      "bondLoading": "Ń ṣàyẹ̀wò ìwọ̀n ìdókòwò…",
+      "bondUnavailable": "Fi iye ọjà, owó, àti òṣùwọ̀n sí i láti mọ ìdókòwò",
+      "bondFreeUnavailable": "Kò lè gbé ìwọ̀n ìdókòwò tó wà",
+      "bondSufficient": "Ìdókòwò rẹ tó fún ìfilọ̀ yìí.",
+      "bondInsufficient": "Ìdókòwò kò tó: o nílò {shortfall} sí i kí o tó lè gbé ìfilọ̀ yìí jáde.",
+      "bondInsufficientError": "Ìdókòwò rẹ kò tó fún ìfilọ̀ yìí. Fi kún un kí o tó gbé e jáde.",
+      "bondManageLink": "Ṣàkóso ìdókòwò",
+      "bondTopUpLink": "Fi kún ìdókòwò rẹ",
+      "characters": "{count} / {max} lẹ́tà",
+      "draft": {
+        "idle": "Àwọn àtúnṣe àkọọ́lẹ̀ ń dúró",
+        "saving": "Ń fi àkọọ́lẹ̀ pamọ́…",
+        "saved": "Ti fi àkọọ́lẹ̀ pamọ́",
+        "conflict": "Àkọọ́lẹ̀ yìí ti yí padà ní taàbù mìíràn. Tun ojú-ewé náà kó láti gba ẹ̀dà olùpèsè.",
+        "error": "Kò lè fi àkọọ́lẹ̀ pamọ́. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì jẹ́ kí ojú-ewé yìí wà ní ṣíṣí."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -664,7 +744,15 @@
       "slaHours": "{hrs}h left",
       "stateOPEN": "Ṣíṣí",
       "stateRESOLVED": "Ti yanjú",
-      "stateTIMED_OUT": "Timed out"
+      "stateTIMED_OUT": "Timed out",
+      "slaOnTime": "Lákòókò · {hrs}h kù",
+      "slaDueSoon": "Àkókò sún mọ́ · {hrs}h kù",
+      "slaOverdue": "Àkókò ti kọjá",
+      "slaDeadline": "Àkókò ìdáhùn: {deadline}",
+      "slaRemindersTitle": "Ìrántí ìdáhùn aáwọ̀",
+      "slaRemindersHint": "Dáhùn kí àkókò tó parí láti dáàbò bo orúkọ olùpèsè rẹ.",
+      "viewDispute": "Wo aáwọ̀",
+      "manageDisputes": "Ṣàkóso àwọn aáwọ̀"
     },
     "badgeTitle": "Supplier reputation",
     "bondFree": "Free: {free}",
@@ -676,7 +764,35 @@
     "waybillNote": "Take a photo of the waybill to attach it to this delivery.",
     "waybillCapture": "Take photo",
     "waybillRetake": "Retake",
-    "waybillPreviewAlt": "Waybill preview"
+    "waybillPreviewAlt": "Waybill preview",
+    "performance": {
+      "title": "Iṣẹ́ àwọn ìfilọ̀",
+      "rangeLabel": "Àkókò",
+      "ranges": {
+        "7d": "Ọjọ́ 7",
+        "30d": "Ọjọ́ 30",
+        "90d": "Ọjọ́ 90",
+        "all": "Gbogbo ìgbà"
+      },
+      "created": "Àwọn adágún tí a dá",
+      "filled": "Àwọn adágún tí ó kún",
+      "failed": "Àwọn adágún tí ó kùnà",
+      "empty": "Kò sí adágún láti inú ìfilọ̀ rẹ ní àsìkò yìí síbẹ̀.",
+      "emptyCta": "Ṣẹ̀dá ìfilọ̀ àkọ́kọ́ rẹ"
+    },
+    "notifications": {
+      "title": "Àwọn ìfitónilétí",
+      "unreadBadge": "{count, plural, =0 {0 tí a kò kà} one {# tí a kò kà} other {# tí a kò kà}}",
+      "unreadLabel": "A kò tíì kà",
+      "readLabel": "Ti kà",
+      "markRead": "Sàmì pé a ti kà",
+      "markingRead": "Ń sàmì…",
+      "markAllRead": "Sàmì gbogbo rẹ̀ pé a ti kà",
+      "empty": "Kò sí ìfitónilétí kankan síbẹ̀.",
+      "loading": "Ń gbé àwọn ìfitónilétí…",
+      "openAction": "Wò",
+      "allRead": "A ti kà gbogbo rẹ̀"
+    }
   },
   "dispute": {
     "report": "Report a problem",
@@ -807,7 +923,24 @@
     "resolve": "Record decision",
     "resolved": "Decision recorded.",
     "needWallet": "Bind your wallet in onboarding first.",
-    "notArbiter": "This area is for arbiters. Ask support if you should have access."
+    "notArbiter": "This area is for arbiters. Ask support if you should have access.",
+    "draftRestored": "A ti dá àkọsílẹ̀ ìpinnu rẹ padà láti orí ẹ̀rọ yìí.",
+    "draftSaved": "Àkọsílẹ̀ ìpinnu ti fipamọ́ fúnra rẹ̀ lórí ẹ̀rọ.",
+    "draftDiscard": "Pa àkọsílẹ̀ rẹ́",
+    "shortcuts": {
+      "button": "Àwọn ọ̀nà àbùjá",
+      "title": "Àwọn ọ̀nà àbùjá bọ́tìnì",
+      "nextDispute": "Àríyànjiyàn tó kàn",
+      "prevDispute": "Àríyànjiyàn tó kọjá",
+      "openDispute": "Ṣí àríyànjiyàn tí a yàn",
+      "toggleHelp": "Fi tàbí pa ìrànlọ́wọ́ ọ̀nà àbùjá mọ́",
+      "closeHelp": "Pa ìrànlọ́wọ́ dé",
+      "textFieldNote": "Àwọn ọ̀nà àbùjá dúró nígbà tí o bá ń kọ̀wé nínú ààyè ọ̀rọ̀.",
+      "close": "Pàdé",
+      "backToQueue": "Gbogbo àríyànjiyàn",
+      "previousButton": "Tó kọjá",
+      "nextButton": "Tó kàn"
+    }
   },
   "admin": {
     "title": "Admin console",
@@ -848,7 +981,8 @@
       "grant": "Make {role}",
       "attest": "Verify as {role}",
       "saved": "Saved.",
-      "roles": "Roles"
+      "roles": "Roles",
+      "viewDetails": "Wo ẹ̀kúnrẹ́rẹ́"
     },
     "offers": {
       "takedown": "Take down",
@@ -867,7 +1001,13 @@
       "noChanges": "No changes yet.",
       "change": "{from} → {to} {unit}",
       "prepare": "Prepare change",
-      "preparing": "Preparing…"
+      "preparing": "Preparing…",
+      "history": {
+        "title": "Ìtàn àyípadà àwọn ààlà",
+        "empty": "Kò sí àyípadà ààlà tí a ti kọ sílẹ̀ síbẹ̀.",
+        "proposalLink": "Àbá #{id}",
+        "byActor": "Láti ọwọ́ {actor}"
+      }
     },
     "categories": {
       "help": "Only enabled categories can be used for new pools. Each change is prepared as a transaction that signers must approve on chain.",
@@ -890,6 +1030,43 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "audit": {
+      "exportCsv": "Gbe CSV jáde",
+      "exporting": "Ń gbe jáde…",
+      "exported": "Ti gbe àwọn àkọsílẹ̀ àyẹ̀wò {count} jáde.",
+      "rateLimited": "Ààlà ìgbéjáde ti pé. Gbìyànjú lẹ́ẹ̀kan síi ní {seconds}s."
+    },
+    "userDetail": {
+      "backToUsers": "Padà sí àwọn olùmúlò",
+      "unnamedUser": "Olùmúlò aláìlórúkọ",
+      "userIdLabel": "ID olùmúlò: {id}",
+      "statusACTIVE": "Ń ṣiṣẹ́",
+      "statusSUSPENDED": "Ti dá dúró",
+      "statusLOCKED": "Ti tì",
+      "maskedPhoneLabel": "Fóònù (tí a bò)",
+      "maskedEmailLabel": "Ímeèlì (tí a bò)",
+      "accountIdLabel": "ID àkọọ́lẹ̀",
+      "suspendUser": "Dá olùmúlò dúró",
+      "reactivateUser": "Tún olùmúlò ṣiṣẹ́",
+      "rolesTitle": "Àwọn ipa",
+      "noRoles": "Kò sí ipa kankan.",
+      "grantRole": "Fún ní {role}",
+      "revokeRole": "Gba {role} padà",
+      "sessionsTitle": "Àwọn àkókò ìwọlé",
+      "noSessions": "Kò sí àkókò ìwọlé.",
+      "sessionActive": "Ń ṣiṣẹ́",
+      "sessionRevoked": "Ti pa",
+      "sessionLastActive": "Ṣiṣẹ́ kẹ́yìn {date}",
+      "revokeSession": "Pa àkókò ìwọlé",
+      "revokeAllSessions": "Pa gbogbo àkókò ìwọlé",
+      "approvalTitle": "Fọwọ́ sí ìgbésẹ̀: {action}",
+      "approvalNote": "A ó ṣe àkọsílẹ̀ ìyípadà yìí. Sọ ìdí rẹ̀.",
+      "approvalReasonLabel": "Ìdí ìfọwọ́sí (dandan)",
+      "approvalReasonRequired": "Tẹ ìdí ìfọwọ́sí kí o tó tẹ̀síwájú.",
+      "confirmApproval": "Fọwọ́ sí kí o ṣe é",
+      "approving": "Ń fọwọ́ sí…",
+      "actionApproved": "A ti fọwọ́ sí ìgbésẹ̀ náà."
     }
   },
   "statement": {
@@ -905,7 +1082,15 @@
     "total": "Àpapọ̀",
     "csv": "Download CSV",
     "note": "Amounts are in US dollars (USDC).",
-    "link": "Payout statement"
+    "link": "Payout statement",
+    "fromDate": "Láti ọjọ́",
+    "toDate": "Títí di ọjọ́",
+    "clearDates": "Pa ọjọ́ rẹ́",
+    "invalidDateRange": "Ọjọ́ ìbẹ̀rẹ̀ gbọ́dọ̀ jẹ́ kí ó tó tàbí dọ́gba pẹ̀lú ọjọ́ ìparí.",
+    "emptyRange": "Kò sí àpapọ̀ tí a parí láàárín àkókò yìí.",
+    "platformFee": "Owó pẹpẹ",
+    "organizerFee": "Owó olùṣètò",
+    "pdf": "Gba PDF"
   },
   "naira": {
     "method": "How do you want to pay?",
@@ -974,7 +1159,33 @@
     "tabGroupBuys": "Group buys",
     "tabActivity": "Wallet activity",
     "activityTitle": "Wallet Activity",
-    "emptyActivity": "No wallet activity yet."
+    "emptyActivity": "No wallet activity yet.",
+    "filterLabel": "Ṣe àlẹ̀mọ́ rírà àpapọ̀ nípa ipò",
+    "filterAll": "Gbogbo èyí tó parí",
+    "filterActive": "Tó ń lọ lọ́wọ́",
+    "filterCompleted": "Tó ti parí",
+    "filterFailed": "Tó kùnà",
+    "emptyActive": "Kò sí rírà àpapọ̀ tó ń lọ lọ́wọ́ báyìí.",
+    "emptyCompleted": "Kò sí rírà àpapọ̀ tó ti parí síbẹ̀.",
+    "emptyFailed": "Kò sí rírà àpapọ̀ tó kùnà tàbí tí a fagilee.",
+    "exportCsv": "Gbé CSV jáde",
+    "csvHeaders": {
+      "product": "Ọjà",
+      "status": "Ipò",
+      "units": "Àwọn ẹyọ",
+      "unitPrice": "Iye owó fún ẹyọ kan",
+      "hub": "Ibùdó ìgbàwọlé",
+      "date": "Ọjọ́",
+      "type": "Irú ìgbòkègbodò",
+      "amount": "Iye owó"
+    },
+    "csvActivityTypes": {
+      "pool_payment": "Owó tí a san sínú ẹgbẹ́",
+      "refund": "Owó tí a dá padà",
+      "deposit": "Ìfowópamọ́ ti parí",
+      "unknown": "Ìgbòkègbodò àpamọ́wọ́"
+    },
+    "csvUnknownProduct": "Rírà àpapọ̀"
   },
   "footer": {
     "tagline": "Ra papọ̀. Sanwó nígbà tí ẹrù bá dé.",
@@ -1083,7 +1294,8 @@
     "share": "Pín",
     "shareTitle": "SorobanPool Receipt",
     "shareText": "My purchase receipt for {product}",
-    "notAvailable": "Receipt not available for this pool"
+    "notAvailable": "Receipt not available for this pool",
+    "pool": "Àpapọ̀"
   },
   "install": {
     "title": "Install SorobanPool",
@@ -1110,6 +1322,22 @@
     "withdrawNote": "You can withdraw up to {free} USD.",
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
-    "withdrawBtn": "Withdraw"
+    "withdrawBtn": "Withdraw",
+    "offerRequirementNote": "Àwọn ìfilọ̀ tuntun nílò ìdókòwò ààbò tó jẹ́ 10% gbogbo iye ọjà.",
+    "createOfferLink": "Ṣẹ̀dá ìfilọ̀ tuntun"
+  },
+  "network": {
+    "label": "Ipò ẹ̀rọ ayélujára",
+    "offline": "Kò sí ìsopọ̀",
+    "slow": "Ẹ̀rọ ayélujára ń lọ lọ́ra",
+    "fair": "Ẹ̀rọ ayélujára dára díẹ̀",
+    "good": "Ẹ̀rọ ayélujára dára",
+    "saveData": "Ìfipamọ́ data"
+  },
+  "offerLeaveGuard": {
+    "title": "Fi àwọn àtúnṣe tí a kò fipamọ́ sílẹ̀?",
+    "body": "Àwọn àtúnṣe ọjà rẹ yóò sọnù tí o bá jáde.",
+    "stay": "Tẹ̀síwájú sí àtúnṣe",
+    "leave": "Fi àwọn àtúnṣe sílẹ̀"
   }
 }

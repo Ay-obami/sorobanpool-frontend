@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderIntl } from '@/tests/render';
 import { TierLadder } from './pool/TierLadder';
 import { ProgressToMoq } from './pool/ProgressToMoq';
@@ -126,6 +126,84 @@ describe('Countdown', () => {
 });
 
 describe('ShareButton', () => {
+  const renderShare = () =>
+    renderIntl(
+      <ToastProvider>
+        <ShareButton slug="abc123" product="Mama Gold Rice" price="₦75,000" />
+      </ToastProvider>,
+    );
+
+  // jsdom has no matchMedia; the toast reads prefers-reduced-motion with it.
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(navigator, 'share');
+    Reflect.deleteProperty(navigator, 'clipboard');
+    Reflect.deleteProperty(document, 'execCommand');
+  });
+
+  it('confirms when the clipboard copy succeeds', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderShare();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    });
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('/p/abc123'));
+    expect(await screen.findByText('Link copied to clipboard')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Copy this link:')).toBeNull();
+  });
+
+  it('falls back to selection copy when clipboard permission is denied', async () => {
+    const writeText = vi.fn().mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const exec = vi.fn(() => true);
+    Object.defineProperty(document, 'execCommand', { value: exec, configurable: true });
+    renderShare();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    });
+    expect(exec).toHaveBeenCalledWith('copy');
+    expect(await screen.findByText('Link copied to clipboard')).toBeInTheDocument();
+  });
+
+  it('shows the failure and the link to copy by hand when nothing works', async () => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockRejectedValue(new Error('blocked')) }, configurable: true });
+    Object.defineProperty(document, 'execCommand', { value: vi.fn(() => false), configurable: true });
+    renderShare();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    });
+    expect(await screen.findByText("Couldn't copy the link. Copy it from the box below.")).toBeInTheDocument();
+    expect((screen.getByLabelText('Copy this link:') as HTMLInputElement).value).toContain('/p/abc123');
+    expect(screen.queryByText('Link copied to clipboard')).toBeNull();
+  });
+
+  it('copies instead of failing when the share sheet is not allowed', async () => {
+    Object.defineProperty(navigator, 'share', { value: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')), configurable: true });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderShare();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    });
+    expect(writeText).toHaveBeenCalled();
+  });
+
+  it('does nothing more when the person cancels the share sheet', async () => {
+    Object.defineProperty(navigator, 'share', { value: vi.fn().mockRejectedValue(new DOMException('cancel', 'AbortError')), configurable: true });
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    renderShare();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    });
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
   it('opens WhatsApp with a ready-written message containing the link', () => {
     renderIntl(
       <ToastProvider>

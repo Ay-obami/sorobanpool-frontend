@@ -47,3 +47,58 @@ export function draftIsValid(specs: ParamSpec[], draft: Record<string, string>):
     return raw === undefined || checkParam(spec, raw).ok;
   });
 }
+
+export interface ParamHistoryDiff {
+  key: string;
+  label?: string;
+  unit?: string;
+  from: number;
+  to: number;
+}
+
+export interface ParamHistoryEntry {
+  id: string;
+  proposalId: string;
+  proposalUrl?: string;
+  status: string;
+  actor?: string;
+  changedAt: string;
+  changes: ParamHistoryDiff[];
+}
+
+/** Normalizes `/admin/params/history` responses (array or `{ history }`), returning `[]` for unknown payloads. */
+export function normalizeParamHistory(raw: unknown): ParamHistoryEntry[] {
+  if (Array.isArray(raw)) return raw as ParamHistoryEntry[];
+  if (raw && typeof raw === 'object' && Array.isArray((raw as { history?: unknown }).history)) {
+    return (raw as { history: ParamHistoryEntry[] }).history;
+  }
+  return [];
+}
+
+/** Returns parameter history ordered newest first without mutating the input array. */
+export function sortParamHistory(entries: readonly ParamHistoryEntry[]): ParamHistoryEntry[] {
+  return [...entries].sort((a, b) => Date.parse(b.changedAt) - Date.parse(a.changedAt) || a.id.localeCompare(b.id));
+}
+
+/** Enriches a history diff with human label/unit from `specs` and computes the numeric delta. */
+export function formatParamDiff(
+  diff: ParamHistoryDiff,
+  specs: readonly ParamSpec[] = [],
+): { label: string; unit: string; from: number; to: number; delta: number } {
+  const spec = specs.find((s) => s.key === diff.key);
+  return {
+    label: diff.label ?? spec?.label ?? diff.key,
+    unit: diff.unit ?? spec?.unit ?? '',
+    from: diff.from,
+    to: diff.to,
+    delta: diff.to - diff.from,
+  };
+}
+
+/** Resolves a safe href to the governance proposal for a parameter change entry. */
+export function proposalHref(entry: Pick<ParamHistoryEntry, 'proposalId' | 'proposalUrl'>): string {
+  if (entry.proposalUrl && (/^\/(?!\/)/.test(entry.proposalUrl) || /^https?:\/\//i.test(entry.proposalUrl))) {
+    return entry.proposalUrl;
+  }
+  return `/admin/params/proposals/${encodeURIComponent(entry.proposalId)}`;
+}

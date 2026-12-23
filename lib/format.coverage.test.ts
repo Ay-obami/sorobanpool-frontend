@@ -23,6 +23,9 @@ import {
   formatUsdNumber,
   formatUsdStroops,
   fromWatDateTimeInput,
+  maskAccountNumber,
+  maskBankAccount,
+  maskPhone,
   percent,
   relativeTimeParts,
   shortAddress,
@@ -323,5 +326,41 @@ describe('locale switching — currency symbols', () => {
 
   it('formatUsdNumber includes $ in pcm locale', () => {
     expect(formatUsdNumber(1, 'pcm')).toContain('$');
+  });
+});
+
+// ── maskPhone / maskAccountNumber (#284) ─────────────────────────────────────
+
+describe('maskPhone: hides middle digits by default', () => {
+  it.each([
+    ['', ''],
+    ['+234', '••••'],
+    ['12345', '•••45'],
+    ['08031234567', '•••••••4567'],
+    ['0803 123 4567', '•••••••4567'],
+    ['+2348031234567', '+234••••••4567'],
+    ['+234 803 123 4567', '+234••••••4567'],
+  ] as [string, string][])('(%s) -> %s', (input, expected) => {
+    expect(maskPhone(input)).toBe(expected);
+  });
+
+  it('never exposes full multi-digit phone numbers', () => {
+    const masked = maskPhone('+2348031234567');
+    expect(masked).not.toContain('803123');
+    expect(masked).toContain('•');
+  });
+});
+
+describe('maskAccountNumber / maskBankAccount: hides sensitive account digits', () => {
+  it.each([
+    ['', ''],
+    ['1234', '••••'],
+    ['12345', '•••45'],
+    ['0123456789', '••••••6789'],
+    ['0123-456-789', '••••••6789'],
+    ['CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4', '••••••••BSC4'],
+  ] as [string, string][])('(%s) -> %s', (input, expected) => {
+    expect(maskAccountNumber(input)).toBe(expected);
+    expect(maskBankAccount(input)).toBe(expected);
   });
 });

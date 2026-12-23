@@ -115,3 +115,112 @@ export async function sha256Hex(text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+export const ARBITER_DRAFT_KEY_PREFIX = 'soroban-pool:arbiter-draft:v1:';
+
+export interface ArbiterDecisionDraft {
+  kind: OutcomeKind;
+  units: number;
+  pct: number;
+  reasoning: string;
+  updatedAt: number;
+}
+
+type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+function defaultDraftStorage(): DraftStorage | undefined {
+  return typeof globalThis !== 'undefined' ? (globalThis as { localStorage?: DraftStorage }).localStorage : undefined;
+}
+
+const VALID_OUTCOMES = new Set<OutcomeKind>(['ReleaseToSupplier', 'RefundMember', 'Split', 'RefundPool']);
+
+export function arbiterDraftKey(disputeId: string): string {
+  return `${ARBITER_DRAFT_KEY_PREFIX}${disputeId}`;
+}
+
+/** Reads a saved arbiter decision draft for `disputeId`, or null if missing/unreadable. */
+export function readArbiterDraft(
+  disputeId: string,
+  storage: DraftStorage | undefined = defaultDraftStorage(),
+): Partial<ArbiterDecisionDraft> | null {
+  try {
+    const raw = storage?.getItem(arbiterDraftKey(disputeId));
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const obj = parsed as Record<string, unknown>;
+    const out: Partial<ArbiterDecisionDraft> = {};
+    if (typeof obj.kind === 'string' && VALID_OUTCOMES.has(obj.kind as OutcomeKind)) {
+      out.kind = obj.kind as OutcomeKind;
+    }
+    if (typeof obj.units === 'number' && Number.isFinite(obj.units)) out.units = obj.units;
+    if (typeof obj.pct === 'number' && Number.isFinite(obj.pct)) out.pct = obj.pct;
+    if (typeof obj.reasoning === 'string') out.reasoning = obj.reasoning;
+    if (typeof obj.updatedAt === 'number' && Number.isFinite(obj.updatedAt)) out.updatedAt = obj.updatedAt;
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Persists an arbiter decision draft locally. Fails silently if storage is blocked or full. */
+export function writeArbiterDraft(
+  disputeId: string,
+  draft: ArbiterDecisionDraft,
+  storage: DraftStorage | undefined = defaultDraftStorage(),
+): void {
+  try {
+    storage?.setItem(arbiterDraftKey(disputeId), JSON.stringify(draft));
+  } catch {
+    // Storage full or unavailable: the arbiter workspace remains usable without local persistence.
+  }
+}
+
+/** Clears the local arbiter decision draft after submission or manual discard. */
+export function clearArbiterDraft(
+  disputeId: string,
+  storage: DraftStorage | undefined = defaultDraftStorage(),
+): void {
+  try {
+    storage?.removeItem(arbiterDraftKey(disputeId));
+  } catch {
+    // Nothing to clear when storage is unavailable.
+  }
+}
+
+export type DisputeSlaState = 'on_time' | 'due_soon' | 'overdue';
+
+export interface DisputeSlaReminder {
+  state: DisputeSlaState;
+  hoursRemaining: number;
+  dueAtMs: number;
+}
+
+/**
+ * Classifies a dispute's response deadline into `on_time`, `due_soon`, or `overdue`.
+ * Respects an explicit non-positive `msToSla` from the server as well as elapsed `slaDueAt`.
+ */
+export function disputeSlaStatus(
+  d: Pick<DisputeView, 'slaDueAt' | 'msToSla'>,
+  now: number = Date.now(),
+  dueSoonHours: number = 12,
+): DisputeSlaReminder {
+  const dueAtMs = deadlineMs(d, now);
+  const explicitBreach = d.msToSla !== undefined && d.msToSla <= 0;
+  if (explicitBreach || dueAtMs <= now) {
+    return { state: 'overdue', hoursRemaining: 0, dueAtMs };
+  }
+  const hoursRemaining = hoursLeft(new Date(dueAtMs), now);
+  const state: DisputeSlaState = hoursRemaining <= dueSoonHours ? 'due_soon' : 'on_time';
+  return { state, hoursRemaining, dueAtMs };
+}
+
+/** Returns OPEN disputes ordered by nearest or most-overdue response deadline first. */
+export function openDisputeReminders<T extends Pick<DisputeView, 'id' | 'state' | 'slaDueAt' | 'msToSla'>>(
+  disputes: readonly T[],
+  now: number = Date.now(),
+): T[] {
+  return disputes
+    .filter((d) => d.state === 'OPEN')
+    .sort((a, b) => deadlineMs(a, now) - deadlineMs(b, now) || a.id.localeCompare(b.id));
+}

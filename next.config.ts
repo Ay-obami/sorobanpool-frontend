@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { getStaticCompressionHeaders } from "./lib/compression";
 import { buildCspHeader } from "./lib/csp-config";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -64,11 +65,14 @@ const cspHeader = buildCspHeader({
 });
 
 const nextConfig: NextConfig = {
+  compress: true,
   generateBuildId: async () => currentBuildId,
   env: {
     NEXT_PUBLIC_BUILD_ID: currentBuildId,
   },
   images: {
+    // 45 is the Save-Data quality used by ProductImage (#279); 75 is the Next.js default.
+    qualities: [45, 75],
     remotePatterns: [
       {
         protocol: apiOrigin.protocol.replace(":", "") as "http" | "https",
@@ -117,6 +121,7 @@ const nextConfig: NextConfig = {
           { key: "Expires", value: "0" },
         ],
       },
+      ...getStaticCompressionHeaders(),
       // Listed after the global rule so the camera is allowed only on these routes.
       ...EVIDENCE_ROUTES.map((source) => ({
         source,

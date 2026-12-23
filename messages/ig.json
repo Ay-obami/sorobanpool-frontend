@@ -31,7 +31,13 @@
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
     "error": "Something went wrong. Please try again.",
-    "helpLink": "Help"
+    "helpLink": "Help",
+    "updateAvailableDetail": "E chekwala ya na ekwentị gị. Imegharị ya agaghị eri data ọzọ.",
+    "updateFormWarning": "Ị na-emejupụta fọm ugbu a. Mezue ma chekwaa ya buru ụzọ, ma ọ bụ megharịa ya otu o sila dị.",
+    "reloadAnyway": "Megharịa otu o sila dị",
+    "keepEditing": "Gaa n'ihu na-edezi",
+    "discard": "Discard",
+    "restore": "Restore"
   },
   "trust": {
     "message": "E debere ego gị na nchekwa. A na-akwụ onye na-ebubata ngwaahịa ụgwọ naanị mgbe ngwaahịa ruru. Ọ bụrụ na otu ahụ ejupụtaghị, a na-eweghachiri gị ego gị niile ozugbo."
@@ -191,6 +197,8 @@
     "shareText": "Join our group buy: {product}. Price now {price} per unit. {link}",
     "copyLink": "Copy link",
     "linkCopied": "Link copied to clipboard",
+    "copyFailed": "Couldn't copy the link. Copy it from the box below.",
+    "copyManually": "Copy this link:",
     "pickup": "I've collected",
     "pickupDone": "Thanks! Collected.",
     "pickupReady": "Your goods are ready: collect {count} units.",
@@ -248,7 +256,16 @@
     "tierNow": "You are here",
     "progressLabel": "Progress to the minimum",
     "refundRightNow": "Right now ({count, plural, one {# unit} other {# units}})",
-    "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed"
+    "refundUnitsNeeded": "{count, plural, one {# more unit} other {# more units}} needed",
+    "withdrawLockExplanation": "Enwere ike igbachi iwepụ tupu ọdọ mmiri emechie. Imechi apụtaghị na iwepụ ga-ekwe omume; nkwekọrịta na-enyocha ọnọdụ na ọkwa ọnụahịa.",
+    "editCommitment": "Edit units",
+    "newUnitsLabel": "New units",
+    "paidLabel": "Paid",
+    "withdrawCommitment": "Withdraw",
+    "withdrawConfirmBody": "Your paid amount will be refunded and you will leave the pool.",
+    "withdrawConfirmTitle": "Withdraw commitment?",
+    "withdrawLock": "Withdrawals are locked as the deadline approaches to protect price tiers for other members.",
+    "yourCommitment": "Your commitment"
   },
   "organize": {
     "title": "Organize a group buy",
@@ -296,14 +313,49 @@
       "emptyList": "No members in this group buy.",
       "livePaused": "Live updates paused. Reconnecting…",
       "liveActive": "Live updates Na-arụ ọrụ",
-      "statusChangedAnnounce": "{name} collected {count} units"
+      "statusChangedAnnounce": "{name} collected {count} units",
+      "closeEarly": {
+        "title": "Mechie otu n'oge",
+        "description": "Mechie isonye n'oge ozugbo e ruru iwu kacha nta. Nke a na-ekpochi ọkwa ọnụahịa dị ugbu a.",
+        "membersLabel": "Ndị otu ugbu a",
+        "tierLabel": "Ọkwa ugbu a",
+        "tierOnly": "Ọkwa {tier}",
+        "tierWithPrice": "Ọkwa {tier} ({price} / nkeji)",
+        "belowMoqHint": "E rubeghị iwu kacha nta ({moq}) ({current}/{moq}). Ruo nke kacha nta tupu ịmechie n'oge.",
+        "button": "Mechie otu n'oge",
+        "closing": "Na-emechi otu…",
+        "success": "E mechiela otu n'oge. Ọ dịghị onye nwere ike isonye ọzọ ma ekpochiela ọkwa ọnụahịa.",
+        "confirmTitle": "Mechie otu a n'oge?",
+        "confirmBody": "Imechi otu n'oge enweghị nlaghachi. Nyochaa ọnụọgụ dị ugbu a tupu ịkwado.",
+        "consequenceIrreversible": "Enweghị ike ịkagbu omume a ozugbo e kwadoro ya.",
+        "consequenceNoMoreJoins": "Ndị otu ọhụrụ ma ọ bụ nkeji agbakwunyere enweghị ike isonye mgbe emechiri.",
+        "consequenceLockPrice": "Ọkwa ọnụahịa dị ugbu a ga-ekpochi maka ndị otu niile sonyeere.",
+        "confirmAction": "Mechie otu ugbu a"
+      }
     },
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is Na-arụ ọrụ.",
     "activateHelp": "Do this once after support approves you.",
-    "sharePreview": "Nhụchalụ kaadị nkekọrịta",
-    "sharePreviewHelp": "Ndị otu ga-ahụ aha na foto onyinye ahọpụtara."
+    "cancelPool": {
+      "button": "Kagbuo otu",
+      "confirmTitle": "Kagbuo ịzụta ọnụ a?",
+      "confirmBody": "Ịkagbu enweghị nlaghachi ma ọ na-emetụta ndị otu gị na aha nhazi gị.",
+      "poolLabel": "Ịzụta ọnụ",
+      "unitsLabel": "Nkeji dị ugbu a",
+      "consequenceRefunds": "Ndị otu niile sonyeere ga-enweta nkwụghachi ego zuru ezu ozugbo.",
+      "consequenceReputation": "Ịkagbu otu na-arụ ọrụ ka edere na ndekọ aha nhazi gị.",
+      "consequenceClose": "Otu ga-emechi ozugbo ma ọ dịghị onye ọhụrụ nwere ike isonye.",
+      "confirmAction": "Ee, kagbuo ịzụta ọnụ",
+      "keepOpen": "Debe otu mepere emepe",
+      "resultTitle": "E kagbuola ịzụta ọnụ",
+      "resultBody": "E kagbuola {title}. Onye ọ bụla sonyeere na-enweta nkwụghachi ego zuru ezu ozugbo.",
+      "resultReputationNote": "Edere nchagbu a na akụkọ nhazi gị.",
+      "backToPools": "Laghachi na otu m",
+      "viewHistory": "Lelee akụkọ"
+    },
+    "poolDescriptionLabel": "Pool description",
+    "poolTitleLabel": "Pool title"
   },
   "settings": {
     "title": "Ntọala",
@@ -338,7 +390,16 @@
     "criticalMessagesHelp": "Security alerts and payment confirmations cannot be turned off",
     "hausa": "Hausa",
     "yoruba": "Yorùbá",
-    "igbo": "Igbo"
+    "igbo": "Igbo",
+    "accountTitle": "Nkọwa akaụntụ",
+    "phoneLabel": "Nọmba ekwentị",
+    "accountLabel": "Njirimara akaụntụ",
+    "reveal": "Gosi",
+    "hide": "Zoo",
+    "revealAria": "Gosi {label}",
+    "hideAria": "Zoo {label}",
+    "revealedStatus": "Egosiri {label} nwa oge",
+    "hiddenStatus": "Ezoziri {label}"
   },
   "errors": {
     "actions": {
@@ -634,7 +695,26 @@
       "brandLabel": "Brand",
       "unitLabel": "Unit (for example 50kg bag)",
       "categoryLabel": "Category",
-      "descriptionLabel": "Description"
+      "descriptionLabel": "Description",
+      "bondSection": "Ihe achọrọ maka bond",
+      "bondRequiredLabel": "Bond achọrọ (10% nke oke pool)",
+      "bondFreeLabel": "Bond gị dị n'efu",
+      "bondLoading": "Na-enyocha ego bond…",
+      "bondUnavailable": "Tinye oke pool, ọnụahịa, na ọnụego iji mara bond",
+      "bondFreeUnavailable": "Enweghị ike ibu bond dị n'efu",
+      "bondSufficient": "Bond gị dị n'efu zuru maka onyinye a.",
+      "bondInsufficient": "Bond ezughị: ị chọrọ {shortfall} ọzọ na bond tupu ị bipụta onyinye a.",
+      "bondInsufficientError": "Bond gị dị obere maka onyinye a. Tinye bond tupu ị bipụta.",
+      "bondManageLink": "Hazie bond",
+      "bondTopUpLink": "Tinye na bond gị",
+      "characters": "{count} / {max} mkpụrụokwu",
+      "draft": {
+        "idle": "Mgbanwe ndị e debere na-eche",
+        "saving": "Na-echekwa edemede…",
+        "saved": "Echekwara edemede",
+        "conflict": "Edemede a gbanwere na taabụ ọzọ. Mepee peeji ahụ ọzọ iji debe nke sava.",
+        "error": "Enweghị ike ichekwa edemede. Lelee njikọ gị ma debe peeji a na-emeghe."
+      }
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -664,7 +744,15 @@
       "slaHours": "{hrs}h left",
       "stateOPEN": "Mepee",
       "stateRESOLVED": "E doziegoro",
-      "stateTIMED_OUT": "Timed out"
+      "stateTIMED_OUT": "Timed out",
+      "slaOnTime": "N'oge · {hrs}h fọdụrụ",
+      "slaDueSoon": "Oge eruola nso · {hrs}h fọdụrụ",
+      "slaOverdue": "Oge agafeela",
+      "slaDeadline": "Oge njedebe nzaghachi: {deadline}",
+      "slaRemindersTitle": "Ncheta nzaghachi esemokwu",
+      "slaRemindersHint": "Zaghachi tupu oge agwụ iji chebe aha onye na-ebubata ngwaahịa gị.",
+      "viewDispute": "Lee esemokwu",
+      "manageDisputes": "Jikwaa esemokwu"
     },
     "badgeTitle": "Supplier reputation",
     "bondFree": "Free: {free}",
@@ -676,7 +764,35 @@
     "waybillNote": "Take a photo of the waybill to attach it to this delivery.",
     "waybillCapture": "Take photo",
     "waybillRetake": "Retake",
-    "waybillPreviewAlt": "Waybill preview"
+    "waybillPreviewAlt": "Waybill preview",
+    "performance": {
+      "title": "Arụmọrụ onyinye",
+      "rangeLabel": "Oge nhọrọ",
+      "ranges": {
+        "7d": "Ụbọchị 7",
+        "30d": "Ụbọchị 30",
+        "90d": "Ụbọchị 90",
+        "all": "Oge niile"
+      },
+      "created": "Ọdọ mmiri e mepụtara",
+      "filled": "Ọdọ mmiri juru",
+      "failed": "Ọdọ mmiri dara",
+      "empty": "Enwebeghị ọdọ mmiri sitere n'onyinye gị n'oge a.",
+      "emptyCta": "Mepụta onyinye mbụ gị"
+    },
+    "notifications": {
+      "title": "Ọkwa",
+      "unreadBadge": "{count, plural, =0 {0 agụghị} one {# agụghị} other {# agụghị}}",
+      "unreadLabel": "Agụghị",
+      "readLabel": "Agụọla",
+      "markRead": "Kaa na agụọla",
+      "markingRead": "Na-akara…",
+      "markAllRead": "Kaa ha niile na agụọla",
+      "empty": "Enweghị ọkwa ọ bụla ugbu a.",
+      "loading": "Na-ebu ọkwa…",
+      "openAction": "Lee",
+      "allRead": "Agụọla ihe niile"
+    }
   },
   "dispute": {
     "report": "Report a problem",
@@ -807,7 +923,24 @@
     "resolve": "Record decision",
     "resolved": "Decision recorded.",
     "needWallet": "Bind your wallet in onboarding first.",
-    "notArbiter": "This area is for arbiters. Ask support if you should have access."
+    "notArbiter": "This area is for arbiters. Ask support if you should have access.",
+    "draftRestored": "E weghachiri mkpebi gị echekwara na ngwaọrụ a.",
+    "draftSaved": "Echekwara mkpebi gị na ngwaọrụ a.",
+    "draftDiscard": "Tụfuo ndepụta",
+    "shortcuts": {
+      "button": "Ụzọ mkpirisi",
+      "title": "Ụzọ mkpirisi bọtịnụ",
+      "nextDispute": "Esemokwu na-esote",
+      "prevDispute": "Esemokwu gara aga",
+      "openDispute": "Mepee esemokwu ahọpụtara",
+      "toggleHelp": "Gosi ma ọ bụ zoo enyemaka ụzọ mkpirisi",
+      "closeHelp": "Mechie enyemaka",
+      "textFieldNote": "Ụzọ mkpirisi na-akwụsị mgbe ị na-ede ihe n'ime igbe ederede.",
+      "close": "Mechie",
+      "backToQueue": "Esemokwu niile",
+      "previousButton": "Nke gara aga",
+      "nextButton": "Nke na-esote"
+    }
   },
   "admin": {
     "title": "Admin console",
@@ -848,7 +981,8 @@
       "grant": "Make {role}",
       "attest": "Verify as {role}",
       "saved": "Saved.",
-      "roles": "Roles"
+      "roles": "Roles",
+      "viewDetails": "Lee nkọwa"
     },
     "offers": {
       "takedown": "Take down",
@@ -867,7 +1001,13 @@
       "noChanges": "No changes yet.",
       "change": "{from} → {to} {unit}",
       "prepare": "Prepare change",
-      "preparing": "Preparing…"
+      "preparing": "Preparing…",
+      "history": {
+        "title": "Akụkọ mgbanwe paramita",
+        "empty": "Enwebeghị mgbanwe paramita e dekọrọ.",
+        "proposalLink": "Atụmatụ #{id}",
+        "byActor": "Site na {actor}"
+      }
     },
     "categories": {
       "help": "Only enabled categories can be used for new pools. Each change is prepared as a transaction that signers must approve on chain.",
@@ -890,6 +1030,43 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "audit": {
+      "exportCsv": "Bupụ CSV",
+      "exporting": "Na-ebupụ…",
+      "exported": "E bupụrụ ndekọ nyocha {count}.",
+      "rateLimited": "E ruru oke mbupụ. Nwaa ọzọ n'ime {seconds}s."
+    },
+    "userDetail": {
+      "backToUsers": "Laghachi n'aka ndị ọrụ",
+      "unnamedUser": "Onye ọrụ enweghị aha",
+      "userIdLabel": "ID onye ọrụ: {id}",
+      "statusACTIVE": "Na-arụ ọrụ",
+      "statusSUSPENDED": "Akwụsịla",
+      "statusLOCKED": "Akpọchiri",
+      "maskedPhoneLabel": "Ekwentị (ezoro ezo)",
+      "maskedEmailLabel": "Email (ezoro ezo)",
+      "accountIdLabel": "ID akaụntụ",
+      "suspendUser": "Kwụsị onye ọrụ",
+      "reactivateUser": "Maliteghachi onye ọrụ",
+      "rolesTitle": "Ọrụ",
+      "noRoles": "Enweghị ọrụ e nyere.",
+      "grantRole": "Nye {role}",
+      "revokeRole": "Wepụ {role}",
+      "sessionsTitle": "Oge nnọkọ",
+      "noSessions": "Enweghị oge nnọkọ.",
+      "sessionActive": "Na-arụ ọrụ",
+      "sessionRevoked": "Ewepụrụ",
+      "sessionLastActive": "Rụrụ ọrụ ikpeazụ {date}",
+      "revokeSession": "Kwụsị oge nnọkọ",
+      "revokeAllSessions": "Kwụsị oge nnọkọ niile",
+      "approvalTitle": "Kwado omume: {action}",
+      "approvalNote": "A ga-edekọ mgbanwe a. Kọwaa ihe kpatara ya.",
+      "approvalReasonLabel": "Ihe kpatara nkwado (dị mkpa)",
+      "approvalReasonRequired": "Tinye ihe kpatara nkwado tupu ịga n'ihu.",
+      "confirmApproval": "Kwado ma mee ya",
+      "approving": "Na-akwado…",
+      "actionApproved": "E kwadoro ma dekọọ omume ahụ."
     }
   },
   "statement": {
@@ -905,7 +1082,15 @@
     "total": "Mkpokọta",
     "csv": "Download CSV",
     "note": "Amounts are in US dollars (USDC).",
-    "link": "Payout statement"
+    "link": "Payout statement",
+    "fromDate": "Site na ụbọchị",
+    "toDate": "Ruo ụbọchị",
+    "clearDates": "Hichapụ ụbọchị",
+    "invalidDateRange": "Ụbọchị mmalite ga-abụrịrị tupu ma ọ bụ otu ụbọchị njedebe.",
+    "emptyRange": "Enweghị ọgbakọ emechara n'oge a.",
+    "platformFee": "Ụgwọ ikpo okwu",
+    "organizerFee": "Ụgwọ onye nhazi",
+    "pdf": "Budata PDF"
   },
   "naira": {
     "method": "How do you want to pay?",
@@ -974,7 +1159,33 @@
     "tabGroupBuys": "Group buys",
     "tabActivity": "Wallet activity",
     "activityTitle": "Wallet Activity",
-    "emptyActivity": "No wallet activity yet."
+    "emptyActivity": "No wallet activity yet.",
+    "filterLabel": "Kpaa ịzụta ọnụ site na ọnọdụ",
+    "filterAll": "Niile gwụchara",
+    "filterActive": "Na-arụ ọrụ",
+    "filterCompleted": "Emechara",
+    "filterFailed": "Dara ada",
+    "emptyActive": "Ọ dịghị ịzụta ọnụ na-arụ ọrụ ugbu a.",
+    "emptyCompleted": "Ọ dịghị ịzụta ọnụ emechara ma.",
+    "emptyFailed": "Ọ dịghị ịzụta ọnụ dara ada ma ọ bụ kagburu.",
+    "exportCsv": "Wepụta CSV",
+    "csvHeaders": {
+      "product": "Ngwaahịa",
+      "status": "Ọnọdụ",
+      "units": "Nkeji",
+      "unitPrice": "Ọnụahịa nkeji",
+      "hub": "Ebe nnata",
+      "date": "Ụbọchị",
+      "type": "Ụdị mmemme",
+      "amount": "Ego"
+    },
+    "csvActivityTypes": {
+      "pool_payment": "Ego a kwụrụ n'otu",
+      "refund": "Ego nkwụghachi enwetara",
+      "deposit": "Nkwụnye ego zuru ezu",
+      "unknown": "Mmemme akpa ego"
+    },
+    "csvUnknownProduct": "Ịzụta ọnụ"
   },
   "footer": {
     "tagline": "Zụkọọ ọnụ. Kwụọ ụgwọ mgbe ngwaahịa ruru.",
@@ -1083,7 +1294,8 @@
     "share": "Kekọrịta",
     "shareTitle": "SorobanPool Receipt",
     "shareText": "My purchase receipt for {product}",
-    "notAvailable": "Receipt not available for this pool"
+    "notAvailable": "Receipt not available for this pool",
+    "pool": "Ọgbakọ"
   },
   "install": {
     "title": "Install SorobanPool",
@@ -1110,6 +1322,22 @@
     "withdrawNote": "You can withdraw up to {free} USD.",
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
-    "withdrawBtn": "Withdraw"
+    "withdrawBtn": "Withdraw",
+    "offerRequirementNote": "Onyinye ọhụrụ chọrọ bond dị n'efu nke ruru 10% nke oke ọnụahịa pool.",
+    "createOfferLink": "Mepụta onyinye ọhụrụ"
+  },
+  "network": {
+    "label": "Ọnọdụ netwọk",
+    "offline": "Anọghị na netwọk",
+    "slow": "Netwọk na-egbu oge",
+    "fair": "Netwọk dị mma ntakịrị",
+    "good": "Netwọk dị mma",
+    "saveData": "Nchekwa data"
+  },
+  "offerLeaveGuard": {
+    "title": "Hapụ mgbanwe echekwaghị?",
+    "body": "Mgbanwe onyinye gị ga-efu ma ị pụọ.",
+    "stay": "Gaa n'ihu na-edezi",
+    "leave": "Hapụ mgbanwe"
   }
 }

@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { formatNaira, formatUsdNumber } from '@/lib/format';
-import { invalidTierIndexes, validateOfferTiers } from '@/lib/offer-tiers';
+import Link from 'next/link';
+import { formatNaira, formatUsdNumber, formatUsdc } from '@/lib/format';
+import { checkOfferBondSufficiency, computeOfferRequiredBondStroops } from '@/lib/pricing';
+import { calculateUnitPrice, invalidTierIndexes, validateOfferTiers } from '@/lib/offer-tiers';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, createOffer, deleteOfferDraft, saveOfferDraft, type NewOfferForm } from '@/lib/api';
+import { ApiError, createOffer, deleteOfferDraft, getBond, saveOfferDraft, type NewOfferForm } from '@/lib/api';
 import { OFFER_TEXT_LIMITS } from '@/lib/config';
 import { fetchFxQuote, hasDiverged, nairaToUsd, FX_DIVERGENCE_LIMIT } from '@/lib/fx';
 import { UserText } from '@/components/ui/UserText';
@@ -203,6 +205,9 @@ export default function NewOfferPage() {
   const [maxPerMember, setMaxPerMember] = useState(0);
   const [leadTimeHours, setLeadTimeHours] = useState(0);
   const [validDays, setValidDays] = useState(7);
+  const [calculatorTotal, setCalculatorTotal] = useState('');
+  const [calculatorUnits, setCalculatorUnits] = useState('');
+  const calculation = calculateUnitPrice(calculatorTotal, calculatorUnits);
   const [tiers, setTiers] = useState<TierRow[]>([{ minUnits: 1, priceNaira: 0 }]);
   const [deliveryAreas, setDeliveryAreas] = useState<SelectedArea[]>([]);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'conflict' | 'error'>('idle');
@@ -230,6 +235,19 @@ export default function NewOfferPage() {
   // The live rate members see. Prices are shown in dollars, so the editor never falls back to a guessed rate.
   const fx = useQuery({ queryKey: ['fx-quote'], queryFn: fetchFxQuote, refetchInterval: 60_000, staleTime: 30_000, enabled: ready });
   const ngnPerUsd = fx.data?.ngnPerUsd ?? null;
+  const bond = useQuery({ queryKey: ['bond'], queryFn: getBond, enabled: ready });
+  const freeBondStroops = bond.data ? BigInt(bond.data.total) - BigInt(bond.data.reserved) : null;
+  const maxTierPriceNaira = tiers.length > 0 ? Math.max(...tiers.map((tier) => (Number.isFinite(tier.priceNaira) && tier.priceNaira > 0 ? tier.priceNaira : 0))) : 0;
+  const requiredBondStroops = computeOfferRequiredBondStroops({
+    maxUnits,
+    maxUnitPriceNaira: maxTierPriceNaira,
+    ngnPerUsd,
+  });
+  const bondCheck =
+    freeBondStroops !== null && requiredBondStroops !== null
+      ? checkOfferBondSufficiency(freeBondStroops, requiredBondStroops)
+      : null;
+  const insufficientBond = Boolean(requiredBondStroops !== null && requiredBondStroops > 0n && bondCheck && !bondCheck.sufficient);
   // The rate the supplier last accepted. Publishing is blocked when the live rate moves too far from it.
   const [acceptedRate, setAcceptedRate] = useState<number | null>(null);
   if (acceptedRate === null && ngnPerUsd !== null) setAcceptedRate(ngnPerUsd);
@@ -273,6 +291,11 @@ export default function NewOfferPage() {
     }
     if (hasDiverged(acceptedRate, latest)) {
       setError(t('fxBlockedPublish'));
+      setSubmitting(false);
+      return;
+    }
+    if (insufficientBond) {
+      setError(t('bondInsufficientError'));
       setSubmitting(false);
       return;
     }
@@ -406,6 +429,11 @@ export default function NewOfferPage() {
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t('tiersSection')}</legend>
+            <details className="rounded-lg border p-3"><summary>Unit price calculator</summary>
+              <label htmlFor="calculator-total">Total price (whole naira)</label><input id="calculator-total" inputMode="numeric" value={calculatorTotal} onChange={e => setCalculatorTotal(e.target.value)} className="w-full rounded border p-2" />
+              <label htmlFor="calculator-units">Number of units</label><input id="calculator-units" inputMode="numeric" value={calculatorUnits} onChange={e => setCalculatorUnits(e.target.value)} className="w-full rounded border p-2" />
+              {calculation && <p role="status">Rounded price: ₦{calculation.unitPrice.toString()} per unit. Remainder: ₦{calculation.remainder.toString()}.{calculation.remainder > 0n && ' The total does not divide evenly; rounding up increases the combined price.'}</p>}
+            </details>
             {tiers.map((tier, idx) => (
               <div key={idx} className="flex gap-3 items-end">
                 <div className="flex-1">
@@ -511,6 +539,64 @@ export default function NewOfferPage() {
             </div>
           </fieldset>
 
+          <section
+            aria-labelledby="offer-bond-h"
+            data-testid="offer-bond-requirement"
+            className="space-y-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="offer-bond-h" className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                {t('bondSection')}
+              </h2>
+              <Link
+                href="/supplier/bond"
+                data-testid="bond-screen-link"
+                className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 underline"
+              >
+                {t('bondManageLink')}
+              </Link>
+            </div>
+            <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+              <div className="flex justify-between sm:block" data-testid="offer-required-bond">
+                <dt className="text-xs text-gray-600 dark:text-gray-400">{t('bondRequiredLabel')}</dt>
+                <dd className="font-semibold text-gray-900 dark:text-gray-100">
+                  {requiredBondStroops !== null ? `${formatUsdc(requiredBondStroops, locale)} USD` : t('bondUnavailable')}
+                </dd>
+              </div>
+              <div className="flex justify-between sm:block" data-testid="offer-free-bond">
+                <dt className="text-xs text-gray-600 dark:text-gray-400">{t('bondFreeLabel')}</dt>
+                <dd className={`font-semibold ${insufficientBond ? 'text-red-700 dark:text-red-400' : 'text-emerald-800 dark:text-emerald-400'}`}>
+                  {bond.isLoading
+                    ? t('bondLoading')
+                    : freeBondStroops !== null
+                      ? `${formatUsdc(freeBondStroops, locale)} USD`
+                      : t('bondFreeUnavailable')}
+                </dd>
+              </div>
+            </dl>
+            {insufficientBond && bondCheck && (
+              <div
+                role="alert"
+                data-testid="insufficient-bond-alert"
+                className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+              >
+                <p>{t('bondInsufficient', { shortfall: `${formatUsdc(bondCheck.shortfallStroops, locale)} USD` })}</p>
+                <Link
+                  href="/supplier/bond"
+                  data-testid="top-up-bond-link"
+                  className="inline-flex min-h-11 items-center font-semibold text-amber-950 underline"
+                >
+                  {t('bondTopUpLink')}
+                </Link>
+              </div>
+            )}
+            {!insufficientBond && requiredBondStroops !== null && requiredBondStroops > 0n && bondCheck?.sufficient && (
+              <p className="text-xs text-emerald-800 dark:text-emerald-400" data-testid="sufficient-bond-note">
+                {t('bondSufficient')}
+              </p>
+            )}
+          </section>
+
           {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
 
           <div className="flex gap-3">
@@ -523,7 +609,7 @@ export default function NewOfferPage() {
             </button>
             <button
               type="submit"
-              disabled={submitting || !tierValidation.valid || ngnPerUsd === null || diverged}
+              disabled={submitting || !tierValidation.valid || ngnPerUsd === null || diverged || insufficientBond}
               className="rounded-md bg-indigo-600 px-6 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               {submitting ? t('publishing') : t('publishButton')}

@@ -10,7 +10,8 @@ import { listPasskeys, passkeyCancelled, removePasskey, usePasskeySupport, regis
 import { backupSecret, confirmWithDevice, loadWallet } from '@/lib/wallet';
 import { api } from '@/lib/api';
 import { LanguagePicker } from '@/components/LanguagePicker';
-import { formatDate } from '@/lib/format';
+import { MaskedValue } from '@/components/ui/MaskedValue';
+import { formatDate, maskAccountNumber, maskPhone } from '@/lib/format';
 
 interface NotificationPreferences {
   sms: {
@@ -42,6 +43,7 @@ export default function Settings() {
   const locale = useLocale();
   const router = useRouter();
   const { ready } = useRequireAuth();
+  const me = useSession((s) => s.me);
   const signOut = useSession((s) => s.signOut);
   const [secret, setSecret] = useState<string | null>(null);
   const passkeySupport = usePasskeySupport();
@@ -106,11 +108,46 @@ export default function Settings() {
 
   if (!ready) return <p>{common('loading')}</p>;
   const btn = 'min-h-12 w-full rounded-xl border border-neutral-500 font-semibold';
+  const accountId = me?.walletAddress ?? wallet.data?.publicKey ?? null;
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       
+      {me && (
+        <section aria-labelledby="account-h" className="space-y-3">
+          <h2 id="account-h" className="font-semibold">{t('accountTitle')}</h2>
+          {me.phone && (
+            <MaskedValue
+              label={t('phoneLabel')}
+              value={me.phone}
+              mask={maskPhone}
+              revealLabel={t('reveal')}
+              hideLabel={t('hide')}
+              revealAriaLabel={t('revealAria', { label: t('phoneLabel') })}
+              hideAriaLabel={t('hideAria', { label: t('phoneLabel') })}
+              revealedStatusText={t('revealedStatus', { label: t('phoneLabel') })}
+              hiddenStatusText={t('hiddenStatus', { label: t('phoneLabel') })}
+              valueTestId="settings-phone-value"
+            />
+          )}
+          {accountId && (
+            <MaskedValue
+              label={t('accountLabel')}
+              value={accountId}
+              mask={maskAccountNumber}
+              revealLabel={t('reveal')}
+              hideLabel={t('hide')}
+              revealAriaLabel={t('revealAria', { label: t('accountLabel') })}
+              hideAriaLabel={t('hideAria', { label: t('accountLabel') })}
+              revealedStatusText={t('revealedStatus', { label: t('accountLabel') })}
+              hiddenStatusText={t('hiddenStatus', { label: t('accountLabel') })}
+              valueTestId="settings-account-value"
+            />
+          )}
+        </section>
+      )}
+
       <section aria-labelledby="lang-h" className="space-y-2">
         <h2 id="lang-h" className="font-semibold">{t('language')}</h2>
         <LanguagePicker />

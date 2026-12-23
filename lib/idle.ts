@@ -30,7 +30,7 @@ export function useIdleTimeout({ minutes, onTimeout }: { minutes: number; onTime
 
   useEffect(() => {
     deadline.current = Date.now() + minutes * 60_000;
-    const id = setInterval(() => {
+    const check = () => {
       const left = deadline.current - Date.now();
       if (left <= 0) {
         clearInterval(id);
@@ -39,14 +39,20 @@ export function useIdleTimeout({ minutes, onTimeout }: { minutes: number; onTime
         return;
       }
       setSecondsLeft(left <= WARNING_SECONDS * 1000 ? Math.ceil(left / 1000) : null);
-    }, 1000);
+    };
+    const id = setInterval(check, 1000);
     const onActivity = () => {
       if (deadline.current - Date.now() > WARNING_SECONDS * 1000) restart();
     };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') check();
+    };
     for (const event of ACTIVITY) window.addEventListener(event, onActivity, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       clearInterval(id);
       for (const event of ACTIVITY) window.removeEventListener(event, onActivity);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [minutes, restart]);
 

@@ -132,7 +132,10 @@ export function evaluateMetrics(metrics, config) {
   const lcpPass = lcp <= maxAllowedLcp;
   const lcpWithinTolerance = lcpPass && !lcpCleanPass;
 
-  const passed = jsPass && perfPass && lcpPass;
+  const fontDisplayScore = metrics.fontDisplayScore;
+  const fontDisplayPass = fontDisplayScore === undefined ? true : fontDisplayScore >= 1;
+
+  const passed = jsPass && perfPass && lcpPass && fontDisplayPass;
 
   return {
     passed,
@@ -141,6 +144,7 @@ export function evaluateMetrics(metrics, config) {
     perfWithinTolerance,
     lcpPass,
     lcpWithinTolerance,
+    fontDisplayPass,
   };
 }
 
@@ -227,11 +231,13 @@ async function runSingleLighthouse(url, port, maxRetries = 1) {
       const scripts = lhr.audits?.['network-requests']?.details?.items?.filter((i) => i.resourceType === 'Script') ?? [];
       const jsKb = scripts.reduce((n, i) => n + (i.transferSize ?? 0), 0) / 1024;
       const lcp = lcpValue / 1000;
+      const fontDisplayScore = lhr.audits?.['font-display']?.score ?? 1;
 
       return {
         score,
         lcp,
         jsKb,
+        fontDisplayScore,
       };
     } catch (err) {
       if (attempts > maxRetries) {
@@ -275,6 +281,7 @@ export async function runMain() {
         score: calculateMedian(runs.map((r) => r.score)),
         lcp: calculateMedian(runs.map((r) => r.lcp)),
         jsKb: calculateMedian(runs.map((r) => r.jsKb)),
+        fontDisplayScore: Math.min(...runs.map((r) => r.fontDisplayScore ?? 1)),
       };
 
       const evaluation = evaluateMetrics({ ...median, maxKb }, config);
@@ -309,3 +316,5 @@ if (isDirectRun) {
     process.exit(1);
   });
 }
+
+export { checkRouteBudgets, measureRouteSizes, runRouteSplittingCheck } from './route-splitting-check.mjs';

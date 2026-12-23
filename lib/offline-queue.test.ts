@@ -265,6 +265,84 @@ describe('Offline Queue (#73)', () => {
     });
   });
 
+  describe('Background Sync and online fallback (#276)', () => {
+    it('registers Background Sync tag when supported on enqueueAction', async () => {
+      const registerMock = vi.fn().mockResolvedValue(undefined);
+      const addEventListenerMock = vi.fn();
+      const removeEventListenerMock = vi.fn();
+      vi.stubGlobal('navigator', {
+        onLine: false,
+        serviceWorker: {
+          getRegistration: vi.fn().mockResolvedValue({
+            sync: { register: registerMock },
+          }),
+          addEventListener: addEventListenerMock,
+          removeEventListener: removeEventListenerMock,
+        },
+      });
+
+      const res = await enqueueAction('save-language', { language: 'pcm' });
+      expect(res.queued).toBe(true);
+      expect(res.syncMode).toBe('background-sync');
+      expect(registerMock).toHaveBeenCalledWith('sorobanpool-offline-queue');
+    });
+
+    it('falls back to online event replay when Background Sync is unsupported or fails', async () => {
+      const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+      vi.stubGlobal('navigator', {
+        onLine: false,
+        serviceWorker: {
+          getRegistration: vi.fn().mockResolvedValue({
+            sync: { register: vi.fn().mockRejectedValue(new Error('Sync denied')) },
+          }),
+        },
+      });
+
+      const res = await enqueueAction('save-language', { language: 'ha' });
+      expect(res.queued).toBe(true);
+      expect(res.syncMode).toBe('online-fallback');
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      window.dispatchEvent(new Event('online'));
+      await vi.waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(mockDb.items.size).toBe(0);
+      });
+    });
+
+    it('replays queued actions when receiving REPLAY_OFFLINE_QUEUE message from service worker', async () => {
+      const swListeners: Record<string, ((event: MessageEvent) => void)[]> = {};
+      const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
+      vi.stubGlobal('navigator', {
+        onLine: false,
+        serviceWorker: {
+          getRegistration: vi.fn().mockResolvedValue(undefined),
+          addEventListener: vi.fn((type: string, cb: (event: MessageEvent) => void) => {
+            swListeners[type] = swListeners[type] ?? [];
+            swListeners[type].push(cb);
+          }),
+          removeEventListener: vi.fn(),
+        },
+      });
+
+      const { initOfflineQueue } = await import('./offline-queue');
+      initOfflineQueue();
+
+      await enqueueAction('accept-terms', { version: '2.0.0' });
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      for (const cb of swListeners['message'] ?? []) {
+        cb(new MessageEvent('message', { data: { type: 'REPLAY_OFFLINE_QUEUE' } }));
+      }
+      await vi.waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(mockDb.items.size).toBe(0);
+      });
+    });
+  });
+
   describe('Integration with api()', () => {
     it('enqueues and returns { queued: true } when offline', async () => {
       Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
@@ -290,6 +368,172 @@ describe('Offline Queue (#73)', () => {
       });
       expect(result.queued).toBe(true);
       expect(result.actionType).toBe('save-language');
+    });
+  });
+
+  describe('Replay ordering, stop-on-failure policy, and reload persistence (#288)', () => {
+    it('replays dependent items in exact insertion order even when enqueued in the same millisecond', async () => {
+      const fixedNow = 1_700_000_000_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => fixedNow);
+
+      const sentPayloads: unknown[] = [];
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (_url: string, init?: RequestInit) => {
+          sentPayloads.push(JSON.parse(String(init?.body ?? '{}')));
+          return new Response('{}', { status: 200 });
+        }),
+      );
+
+      await enqueueAction('mark-notifications-read', { timestamp: 101 });
+      await enqueueAction('mark-notifications-read', { timestamp: 102 });
+      await enqueueAction('mark-notifications-read', { timestamp: 103 });
+      await enqueueAction('save-language', { language: 'pcm' });
+
+      const res = await replayOfflineQueue();
+      expect(res.replayed).toBe(4);
+      expect(sentPayloads).toEqual([
+        { timestamp: 101 },
+        { timestamp: 102 },
+        { timestamp: 103 },
+        { language: 'pcm' },
+      ]);
+      expect(mockDb.items.size).toBe(0);
+    });
+
+    it('stops replaying subsequent items of the same type on 5xx failure while allowing other types', async () => {
+      const fixedNow = 1_700_000_000_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => fixedNow);
+
+      const calls: Array<{ path: string; body: unknown }> = [];
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string, init?: RequestInit) => {
+          const body = JSON.parse(String(init?.body ?? '{}'));
+          calls.push({ path: new URL(url).pathname, body });
+          if (url.includes('/me/notifications/read') && body.timestamp === 1) {
+            return new Response('{"error":"Server Error"}', { status: 503 });
+          }
+          return new Response('{}', { status: 200 });
+        }),
+      );
+
+      await enqueueAction('mark-notifications-read', { timestamp: 1 });
+      await enqueueAction('mark-notifications-read', { timestamp: 2 });
+      await enqueueAction('accept-terms', { version: '2.0.0' });
+      await enqueueAction('mark-notifications-read', { timestamp: 3 });
+
+      const res = await replayOfflineQueue();
+      expect(res).toEqual({ replayed: 1, dropped: 0, failed: 1 });
+      expect(calls).toEqual([
+        { path: '/v1/me/notifications/read', body: { timestamp: 1 } },
+        { path: '/v1/me/terms', body: { version: '2.0.0' } },
+      ]);
+      expect(mockDb.items.size).toBe(3);
+    });
+
+    it('blocks later items while head item is in backoff, then resumes in order after backoff expires', async () => {
+      let now = 1_700_000_000_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+
+      let failFirst = true;
+      const sentTimestamps: number[] = [];
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (_url: string, init?: RequestInit) => {
+          const body = JSON.parse(String(init?.body ?? '{}')) as { timestamp: number };
+          sentTimestamps.push(body.timestamp);
+          if (failFirst && body.timestamp === 1) {
+            return new Response('{"error":"Rate limit"}', { status: 429 });
+          }
+          return new Response('{}', { status: 200 });
+        }),
+      );
+
+      await enqueueAction('mark-notifications-read', { timestamp: 1 });
+      await enqueueAction('mark-notifications-read', { timestamp: 2 });
+
+      const r1 = await replayOfflineQueue();
+      expect(r1).toEqual({ replayed: 0, dropped: 0, failed: 1 });
+      expect(sentTimestamps).toEqual([1]);
+
+      now += 500;
+      const r2 = await replayOfflineQueue();
+      expect(r2).toEqual({ replayed: 0, dropped: 0, failed: 0 });
+      expect(sentTimestamps).toEqual([1]);
+
+      failFirst = false;
+      now += 5_000;
+      const r3 = await replayOfflineQueue();
+      expect(r3).toEqual({ replayed: 2, dropped: 0, failed: 0 });
+      expect(sentTimestamps).toEqual([1, 1, 2]);
+      expect(mockDb.items.size).toBe(0);
+    });
+
+    it('drops a permanently failing 4xx head item and unblocks subsequent items in order', async () => {
+      const fixedNow = 1_700_000_000_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => fixedNow);
+
+      const sentTimestamps: number[] = [];
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (_url: string, init?: RequestInit) => {
+          const body = JSON.parse(String(init?.body ?? '{}')) as { timestamp: number };
+          sentTimestamps.push(body.timestamp);
+          if (body.timestamp === 1) return new Response('{"error":"BadRequest"}', { status: 400 });
+          return new Response('{}', { status: 200 });
+        }),
+      );
+
+      await enqueueAction('mark-notifications-read', { timestamp: 1 });
+      await enqueueAction('mark-notifications-read', { timestamp: 2 });
+
+      const res = await replayOfflineQueue();
+      expect(res).toEqual({ replayed: 1, dropped: 1, failed: 0 });
+      expect(sentTimestamps).toEqual([1, 2]);
+      expect(mockDb.items.size).toBe(0);
+    });
+
+    it('persists queue ordering and retry backoff state across simulated page reloads', async () => {
+      let now = 1_700_000_000_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+
+      await enqueueAction('mark-notifications-read', { timestamp: 10 });
+      await enqueueAction('mark-notifications-read', { timestamp: 20 });
+
+      _resetDbForTesting();
+
+      let failFirst = true;
+      const sentTimestamps: number[] = [];
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (_url: string, init?: RequestInit) => {
+          const body = JSON.parse(String(init?.body ?? '{}')) as { timestamp: number };
+          sentTimestamps.push(body.timestamp);
+          if (failFirst && body.timestamp === 10) {
+            return new Response('{"error":"Network"}', { status: 502 });
+          }
+          return new Response('{}', { status: 200 });
+        }),
+      );
+
+      const firstReplay = await replayOfflineQueue();
+      expect(firstReplay).toEqual({ replayed: 0, dropped: 0, failed: 1 });
+      expect(sentTimestamps).toEqual([10]);
+
+      _resetDbForTesting();
+      now += 500;
+      const midBackoffReplay = await replayOfflineQueue();
+      expect(midBackoffReplay).toEqual({ replayed: 0, dropped: 0, failed: 0 });
+      expect(sentTimestamps).toEqual([10]);
+
+      _resetDbForTesting();
+      failFirst = false;
+      now += 5_000;
+      const finalReplay = await replayOfflineQueue();
+      expect(finalReplay).toEqual({ replayed: 2, dropped: 0, failed: 0 });
+      expect(sentTimestamps).toEqual([10, 10, 20]);
+      expect(mockDb.items.size).toBe(0);
     });
   });
 });

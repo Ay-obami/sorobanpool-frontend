@@ -1,7 +1,7 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { formatDate } from '@/lib/format';
+import { formatDateTimeRange } from '@/lib/format';
 
 interface PickupCardProps {
   hubAddress: string;
@@ -43,18 +43,9 @@ export function PickupCard({
     window.open(url, '_blank');
   };
 
-  const formatTime = (dateString: string) => {
-    try {
-      return formatDate(dateString, locale, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      });
-    } catch {
-      return dateString;
-    }
+  const formatWindow = () => {
+    try { return formatDateTimeRange(pickupWindowStart, pickupWindowEnd, locale); }
+    catch { return `${pickupWindowStart} – ${pickupWindowEnd}`; }
   };
 
   return (
@@ -82,7 +73,7 @@ export function PickupCard({
         <div>
           <p className="text-sm font-medium text-emerald-900">{t('window')}</p>
           <p className="mt-1 text-neutral-900">
-            {formatTime(pickupWindowStart)} – {formatTime(pickupWindowEnd)}
+            {formatWindow()}
           </p>
         </div>
 

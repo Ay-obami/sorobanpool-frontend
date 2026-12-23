@@ -15,6 +15,7 @@ import { runAction, type Prepared } from '@/lib/tx';
 import { usePaymentLeaveGuard } from '@/lib/usePaymentLeaveGuard';
 import { NairaDeposit } from './NairaDeposit';
 import { FailureExplainer } from './FailureExplainer';
+import { Countdown } from './Countdown';
 import { RefundEstimate } from '@/components/money/RefundEstimate';
 import { ContextualHelpLink } from '@/components/ContextualHelpLink';
 import type { PoolView } from '@/lib/types';
@@ -48,6 +49,15 @@ export function JoinPanel({ pool, streamFactory }: { pool: PoolView; streamFacto
   const { dialog: leaveGuardDialog } = usePaymentLeaveGuard(busy);
   const doneRef = useRef<HTMLParagraphElement>(null);
   const payBtnRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const [panelVisible, setPanelVisible] = useState(true);
+  useEffect(() => {
+    const node = panelRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => setPanelVisible(entries[0]?.isIntersecting ?? true));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const prefetchedRef = useRef(false);
   const router = useRouter();
   const online = useOnlineStatus();
@@ -122,7 +132,7 @@ export function JoinPanel({ pool, streamFactory }: { pool: PoolView; streamFacto
   }
 
   return (
-    <section aria-labelledby="join-h" onTouchStart={handleTouchIntent} className="space-y-4 rounded-xl border border-neutral-300 bg-white p-4">
+    <section ref={panelRef} aria-labelledby="join-h" onTouchStart={handleTouchIntent} className="space-y-4 rounded-xl border border-neutral-300 bg-white p-4">
       <h2 id="join-h" className="text-lg font-bold">{mine > 0 ? t('addMore') : t('join')}</h2>
       <ContextualHelpLink section="how-it-works" />
 
@@ -173,6 +183,7 @@ export function JoinPanel({ pool, streamFactory }: { pool: PoolView; streamFacto
         </p>
       </div>
 
+      {mine > 0 && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900"><p>{t('withdrawLockExplanation')}</p><Countdown deadline={pool.fillDeadline} /></div>}
       {mine > 0 && <p className="text-sm text-emerald-900">{t('youHave', { count: mine })}</p>}
       <div>
         <label htmlFor="units" className="block text-sm font-medium">{t('unitsLabel')}</label>
@@ -287,6 +298,7 @@ export function JoinPanel({ pool, streamFactory }: { pool: PoolView; streamFacto
       {error !== null && <ErrorExplainer error={error} onRetry={() => void pay()} onAction={handleErrorAction} />}
       {dialog}
       {leaveGuardDialog}
+      {!panelVisible && !done && <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t bg-white px-4 pt-3 shadow-lg sm:hidden" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}><span>{t('maxNow')}: {p ? naira(p.maxNow) : '—'}</span><button type="button" onClick={() => { panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('units')?.focus({ preventScroll: true }); }} className="min-h-12 rounded-xl bg-emerald-800 px-5 font-bold text-white">{t('join')}</button></div>}
     </section>
   );
 }

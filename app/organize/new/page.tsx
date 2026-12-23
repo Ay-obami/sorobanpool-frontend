@@ -17,6 +17,26 @@ import type { OfferView } from '@/lib/types';
 const input = 'h-12 w-full rounded-lg border border-neutral-500 px-3 text-lg';
 const primary = 'min-h-12 w-full rounded-xl bg-emerald-800 text-lg font-bold text-white disabled:opacity-60';
 const MAX_ORGANIZER_FEE_PCT = 1;
+const POOL_TITLE_MIN = 3;
+const POOL_TITLE_MAX = 120;
+const POOL_DESCRIPTION_MIN = 3;
+const POOL_DESCRIPTION_MAX = 2000;
+
+function validateTitle(value: string): string | null {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return null;
+  if (trimmed.length < POOL_TITLE_MIN) return `Title must be at least ${POOL_TITLE_MIN} characters`;
+  if (trimmed.length > POOL_TITLE_MAX) return `Title must be at most ${POOL_TITLE_MAX} characters`;
+  return null;
+}
+
+function validateDescription(value: string): string | null {
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return null;
+  if (trimmed.length < POOL_DESCRIPTION_MIN) return `Description must be at least ${POOL_DESCRIPTION_MIN} characters`;
+  if (trimmed.length > POOL_DESCRIPTION_MAX) return `Description must be at most ${POOL_DESCRIPTION_MAX} characters`;
+  return null;
+}
 
 export default function NewPool() {
   const t = useTranslations('organize');
@@ -26,27 +46,60 @@ export default function NewPool() {
   const { ask, dialog } = useConfirm();
   const offers = useQuery({ queryKey: ['offers'], queryFn: () => api<OfferView[]>('/offers', { auth: false }), enabled: ready });
   const profile = useQuery({ queryKey: ['me-profile'], queryFn: () => api<{ cluster: string | null }>('/me/profile'), enabled: ready });
-  // Restore the saved draft once, on mount (#24).
-  const [draft] = useState(() => readDraft());
-  const [step, setStep] = useState(() => draft?.step ?? 1);
-  const [offerId, setOfferId] = useState(draft?.offerId ?? '');
+  const [step, setStep] = useState(1);
+  const [offerId, setOfferId] = useState('');
   // Clock reads happen once, in lazy initialisers: reading Date.now() during render is impure.
   const [limits] = useState(() => ({ min: toLocalDateTimeInput(new Date()), max: toLocalDateTimeInput(new Date(Date.now() + 7 * 86400_000)) }));
-  const [deadline, setDeadline] = useState(() => draft?.deadline || toLocalDateTimeInput(new Date(Date.now() + 3 * 86400_000)));
-  const [address, setAddress] = useState(draft?.address ?? '');
-  const [contact, setContact] = useState(draft?.contact ?? '');
-  const [from, setFrom] = useState(draft?.from ?? '');
-  const [to, setTo] = useState(draft?.to ?? '');
-  const [feePct, setFeePct] = useState(draft?.feePct ?? '0');
-  const [clusterOnly, setClusterOnly] = useState(draft?.clusterOnly ?? false);
+  const [deadline, setDeadline] = useState(() => toLocalDateTimeInput(new Date(Date.now() + 3 * 86400_000)));
+  const [address, setAddress] = useState('');
+  const [contact, setContact] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [feePct, setFeePct] = useState('0');
+  const [clusterOnly, setClusterOnly] = useState(false);
+  const [poolTitle, setPoolTitle] = useState('');
+  const [poolTitleError, setPoolTitleError] = useState<string | null>(null);
+  const [poolTitleBlurred, setPoolTitleBlurred] = useState(false);
+  const [poolDescription, setPoolDescription] = useState('');
+  const [poolDescriptionError, setPoolDescriptionError] = useState<string | null>(null);
+  const [poolDescriptionBlurred, setPoolDescriptionBlurred] = useState(false);
+  const [restorePrompted, setRestorePrompted] = useState(false);
+
+  // Restore the saved draft once, on mount, after the user confirms (#24).
+  useEffect(() => {
+    if (restorePrompted) return;
+    const saved = readDraft();
+    if (!saved) { setRestorePrompted(true); return; }
+    setRestorePrompted(true);
+    void ask({
+      title: t('draftRestoreTitle'),
+      body: t('draftRestoreBody'),
+      confirmLabel: t('common.restore'),
+      cancelLabel: t('common.discard'),
+    }).then((confirmed) => {
+      if (confirmed) {
+        setStep(saved.step ?? 1);
+        setOfferId(saved.offerId ?? '');
+        setDeadline(saved.deadline || toLocalDateTimeInput(new Date(Date.now() + 3 * 86400_000)));
+        setAddress(saved.address ?? '');
+        setContact(saved.contact ?? '');
+        setFrom(saved.from ?? '');
+        setTo(saved.to ?? '');
+        setFeePct(saved.feePct ?? '0');
+        setClusterOnly(saved.clusterOnly ?? false);
+        setPoolTitle(saved.title ?? '');
+        setPoolDescription(saved.description ?? '');
+      }
+    });
+  }, []);
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<{ slug: string; live: boolean } | null>(null);
   const [error, setError] = useState<unknown>(null);
 
   // Save on every change so a reload keeps the answers (#24).
   useEffect(() => {
-    writeDraft({ offerId, deadline, address, contact, from, to, feePct, clusterOnly, step });
-  }, [offerId, deadline, address, contact, from, to, feePct, clusterOnly, step]);
+    writeDraft({ offerId, deadline, address, contact, from, to, feePct, clusterOnly, step, title: poolTitle, description: poolDescription });
+  }, [offerId, deadline, address, contact, from, to, feePct, clusterOnly, step, poolTitle, poolDescription]);
 
   if (!ready || offers.isLoading) return <p>{common('loading')}</p>;
   const offer = offers.data?.find((o) => o.id === offerId);
@@ -80,6 +133,26 @@ export default function NewPool() {
     }
   }
 
+  function handleTitleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setPoolTitle(e.target.value);
+    if (poolTitleBlurred) setPoolTitleError(validateTitle(e.target.value));
+  }
+
+  function handleTitleBlur() {
+    setPoolTitleBlurred(true);
+    setPoolTitleError(validateTitle(poolTitle));
+  }
+
+  function handleDescriptionChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
+    setPoolDescription(e.target.value);
+    if (poolDescriptionBlurred) setPoolDescriptionError(validateDescription(e.target.value));
+  }
+
+  function handleDescriptionBlur() {
+    setPoolDescriptionBlurred(true);
+    setPoolDescriptionError(validateDescription(poolDescription));
+  }
+
   if (created) {
     return (
       <div className="space-y-4">
@@ -104,13 +177,25 @@ export default function NewPool() {
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <p className="text-sm text-neutral-700" aria-live="polite">{step} / 5 · {t(`step${step}` as 'step1')}</p>
       {step === 1 && (
-        <ul className="space-y-2" role="radiogroup" aria-label={t('step1')}>
-          {offers.data?.map((o) => (
-            <li key={o.id}><label className={`flex min-h-12 items-center gap-3 rounded-xl border p-3 ${offerId === o.id ? 'border-emerald-800 bg-emerald-50' : 'border-neutral-300'}`}>
-              <input type="radio" name="offer" checked={offerId === o.id} onChange={() => setOfferId(o.id)} /><span><UserText as="span" className="block font-semibold" value={o.title} /><span className="text-sm text-neutral-700">{o.unitLabel} · min {o.moq}</span></span>
-            </label></li>
-          ))}
-        </ul>
+        <>
+          <ul className="space-y-2" role="radiogroup" aria-label={t('step1')}>
+            {offers.data?.map((o) => (
+              <li key={o.id}><label className={`flex min-h-12 items-center gap-3 rounded-xl border p-3 ${offerId === o.id ? 'border-emerald-800 bg-emerald-50' : 'border-neutral-300'}`}>
+                <input type="radio" name="offer" checked={offerId === o.id} onChange={() => setOfferId(o.id)} /><span><UserText as="span" className="block font-semibold" value={o.title} /><span className="text-sm text-neutral-700">{o.unitLabel} · min {o.moq}</span></span>
+              </label></li>
+            ))}
+          </ul>
+          <div className="space-y-2">
+            <label htmlFor="pool-title" className="block text-sm font-medium">{t('poolTitleLabel')}</label>
+            <input id="pool-title" value={poolTitle} onChange={handleTitleChange} onBlur={handleTitleBlur} className={input} />
+            <p className="text-xs text-gray-600">{t('characters', { count: poolTitle.length, max: POOL_TITLE_MAX })}</p>
+            {poolTitleBlurred && poolTitleError && <p role="alert" className="text-red-700">{poolTitleError}</p>}
+            <label htmlFor="pool-description" className="block text-sm font-medium mt-2">{t('poolDescriptionLabel')}</label>
+            <textarea id="pool-description" rows={2} value={poolDescription} onChange={handleDescriptionChange} onBlur={handleDescriptionBlur} className={input} />
+            <p className="text-xs text-gray-600">{t('characters', { count: poolDescription.length, max: POOL_DESCRIPTION_MAX })}</p>
+            {poolDescriptionBlurred && poolDescriptionError && <p role="alert" className="text-red-700">{poolDescriptionError}</p>}
+          </div>
+        </>
       )}
       {step === 2 && (<div className="space-y-2"><label htmlFor="deadline" className="block font-medium">{t('deadlineLabel')}</label><input id="deadline" type="datetime-local" min={limits.min} max={limits.max} value={deadline} onChange={(e) => setDeadline(e.target.value)} className={input} /><p className="text-sm text-neutral-700">{t('deadlineHelp')} ({Intl.DateTimeFormat().resolvedOptions().timeZone})</p></div>)}
       {step === 3 && (

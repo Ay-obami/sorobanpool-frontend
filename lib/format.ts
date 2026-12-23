@@ -107,6 +107,12 @@ export function formatDate(
   }).format(new Date(value));
 }
 
+/** Format pickup windows in the user's locale and Nigeria's time zone. */
+export function formatDateTimeRange(start: Date | string | number, end: Date | string | number, locale = 'en'): string {
+  const formatter = new Intl.DateTimeFormat(displayLocale(locale), { timeZone: WAT_TIME_ZONE, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return formatter.formatRange(new Date(start), new Date(end));
+}
+
 export const formatDateTime = (value: Date | string | number, locale = 'en'): string =>
   formatDate(value, locale, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -212,3 +218,112 @@ export function formatRelativeTime(diffSeconds: number, locale = 'en'): string {
   const { value, unit } = relativeTimeParts(diffSeconds);
   return new Intl.RelativeTimeFormat(displayLocale(locale), { numeric: 'auto' }).format(value, unit);
 }
+
+/** Neutralize CSV formula prefixes and apply RFC 4180 quoting. */
+export function escapeCsvCell(value: string | number | null | undefined): string {
+  const raw = value == null ? '' : String(value);
+  const safe = /^[=+@\t\r]/.test(raw) || (/^-/.test(raw) && !/^-\d/.test(raw)) ? `'${raw}` : raw;
+  if (/[",\n\r]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
+
+/** Build an RFC 4180 CSV document from localized headers and rows. */
+export function buildCsv(
+  headers: readonly string[],
+  rows: ReadonlyArray<ReadonlyArray<string | number | null | undefined>>,
+): string {
+  return [headers, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
+}
+
+export interface HistoryPoolsCsvOptions {
+  headers: {
+    product: string;
+    status: string;
+    units: string;
+    unitPrice: string;
+    hub: string;
+    date: string;
+  };
+  getStatusLabel: (state: import('./types').PoolState) => string;
+  locale?: string;
+  unknownProduct?: string;
+}
+
+/** Format user pool history as CSV using only non-sensitive display fields (omits addresses and share slugs). */
+export function formatHistoryPoolsCsv(
+  pools: readonly import('./types').PoolCard[],
+  opts: HistoryPoolsCsvOptions,
+): string {
+  const locale = opts.locale ?? 'en';
+  const headers = [
+    opts.headers.product,
+    opts.headers.status,
+    opts.headers.units,
+    opts.headers.unitPrice,
+    opts.headers.hub,
+    opts.headers.date,
+  ];
+  const rows = pools.map((p) => [
+    p.title ?? opts.unknownProduct ?? 'Group buy',
+    opts.getStatusLabel(p.state),
+    p.unitLabel ? `${p.totalUnits} ${p.unitLabel}` : String(p.totalUnits),
+    p.currentUnitPriceNaira ? (p.currentUnitPriceNaira.startsWith('₦') ? p.currentUnitPriceNaira : `₦${p.currentUnitPriceNaira}`) : '—',
+    p.hub,
+    formatDateTime(p.fillDeadline, locale),
+  ]);
+  return buildCsv(headers, rows);
+}
+
+export interface HistoryActivityCsvOptions {
+  headers: {
+    date: string;
+    type: string;
+    product: string;
+    amount: string;
+  };
+  getTypeLabel: (kind: import('./types').WalletActivity['kind']) => string;
+  formatAmount: (item: import('./types').WalletActivity) => string;
+  locale?: string;
+}
+
+/** Format wallet activity history as CSV using only non-sensitive display fields. */
+export function formatHistoryActivityCsv(
+  activities: readonly import('./types').WalletActivity[],
+  opts: HistoryActivityCsvOptions,
+): string {
+  const locale = opts.locale ?? 'en';
+  const headers = [opts.headers.date, opts.headers.type, opts.headers.product, opts.headers.amount];
+  const rows = activities.map((item) => [
+    formatDateTime(item.timestamp, locale),
+    opts.getTypeLabel(item.kind),
+    item.poolTitle ?? '',
+    opts.formatAmount(item),
+  ]);
+  return buildCsv(headers, rows);
+}
+
+/** Mask a phone number to prevent shoulder surfing, leaving at most country prefix and last 4 digits. */
+export function maskPhone(phone: string): string {
+  const compact = phone.trim().replace(/[\s()-]/g, '');
+  if (!compact) return '';
+  if (compact.length <= 4) return '•'.repeat(compact.length);
+  if (compact.length < 8) return `${'•'.repeat(compact.length - 2)}${compact.slice(-2)}`;
+  if (compact.startsWith('+') && compact.length >= 10) {
+    return `${compact.slice(0, 4)}${'•'.repeat(compact.length - 8)}${compact.slice(-4)}`;
+  }
+  return `${'•'.repeat(compact.length - 4)}${compact.slice(-4)}`;
+}
+
+/** Mask a bank account number or account ID, keeping only the trailing digits visible. */
+export function maskAccountNumber(accountNumber: string): string {
+  const compact = accountNumber.trim().replace(/[\s-]/g, '');
+  if (!compact) return '';
+  if (compact.length <= 4) return '•'.repeat(compact.length);
+  if (compact.length <= 7) return `${'•'.repeat(compact.length - 2)}${compact.slice(-2)}`;
+  const maskLen = Math.min(compact.length - 4, 8);
+  return `${'•'.repeat(maskLen)}${compact.slice(-4)}`;
+}
+
+export const maskBankAccount = maskAccountNumber;

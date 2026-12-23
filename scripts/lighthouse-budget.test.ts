@@ -291,3 +291,24 @@ describe('THROTTLED_MOBILE', () => {
     expect(THROTTLED_MOBILE.throttling.throughputKbps).toBeLessThan(2000);
   });
 });
+
+describe('font-display Lighthouse audit', () => {
+  const config = {
+    perfThreshold: 0.9,
+    perfTolerance: 0.05,
+    lcpThreshold: 2.5,
+    lcpTolerance: 0.5,
+  };
+
+  it('passes when font-display audit score is 1', () => {
+    const res = evaluateMetrics({ score: 0.95, lcp: 1.8, jsKb: 150, maxKb: 170, fontDisplayScore: 1 }, config);
+    expect(res.passed).toBe(true);
+    expect(res.fontDisplayPass).toBe(true);
+  });
+
+  it('fails when font-display audit score is below 1', () => {
+    const res = evaluateMetrics({ score: 0.95, lcp: 1.8, jsKb: 150, maxKb: 170, fontDisplayScore: 0 }, config);
+    expect(res.passed).toBe(false);
+    expect(res.fontDisplayPass).toBe(false);
+  });
+});

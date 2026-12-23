@@ -1,10 +1,21 @@
 import type { Metadata, Viewport } from 'next';
+import { Noto_Sans } from 'next/font/google';
 import './globals.css';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
 import { Providers } from '@/components/Providers';
 import { Shell } from '@/components/Shell';
+import { getLocaleConfig } from '@/i18n/locales';
 import { APP_NAME, TAGLINE } from '@/lib/config';
+
+const brandFont = Noto_Sans({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '600', '700'],
+  display: 'swap',
+  preload: true,
+  variable: '--font-brand',
+  fallback: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
+});
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -18,7 +29,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 export default async function RootLayout({ children }: LayoutProps<'/'>) {
   const locale = await getLocale();
   return (
-    <html lang={locale === 'pcm' ? 'en-NG' : 'en'} className="h-full antialiased">
+    <html lang={getLocaleConfig(locale).documentLang} className={`${brandFont.variable} h-full antialiased`}>
       <body className="min-h-full bg-[var(--background)]">
         <NextIntlClientProvider>
           <Providers>

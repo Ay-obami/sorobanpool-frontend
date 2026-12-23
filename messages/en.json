@@ -31,7 +31,13 @@
     "updateBannerLabel": "App update notification",
     "dismiss": "Dismiss",
     "error": "Something went wrong. Please try again.",
-    "helpLink": "Help"
+    "helpLink": "Help",
+    "updateAvailableDetail": "It is already saved on your phone. Reloading will not use extra data.",
+    "updateFormWarning": "You have a form open. Finish and save it first, or reload anyway.",
+    "reloadAnyway": "Reload anyway",
+    "keepEditing": "Keep editing",
+    "discard": "Discard",
+    "restore": "Restore"
   },
   "trust": {
     "message": "Your money is held safely. The supplier is paid only after the goods arrive. If the group doesn't fill, you get everything back automatically."
@@ -194,6 +200,8 @@
     "shareText": "Join our group buy: {product}. Price now {price} per unit. {link}",
     "copyLink": "Copy link",
     "linkCopied": "Link copied to clipboard",
+    "copyFailed": "Couldn't copy the link. Copy it from the box below.",
+    "copyManually": "Copy this link:",
     "pickup": "I've collected",
     "pickupDone": "Thanks! Collected.",
     "pickupReady": "Your goods are ready: collect {count} units.",
@@ -248,7 +256,16 @@
     "leaveGuardStay": "Stay on payment",
     "leaveGuardLeave": "Leave anyway",
     "urgentNearBreak": "{count, plural, one {Just # more unit for a lower price} other {Just # more units for a lower price}}",
-    "tierNow": "You are here"
+    "tierNow": "You are here",
+    "withdrawLockExplanation": "Withdrawal may be locked before the pool closes. Closing does not guarantee that withdrawal becomes available; the contract also checks the pool state and price tier.",
+    "editCommitment": "Edit units",
+    "newUnitsLabel": "New units",
+    "paidLabel": "Paid",
+    "withdrawCommitment": "Withdraw",
+    "withdrawConfirmBody": "Your paid amount will be refunded and you will leave the pool.",
+    "withdrawConfirmTitle": "Withdraw commitment?",
+    "withdrawLock": "Withdrawals are locked as the deadline approaches to protect price tiers for other members.",
+    "yourCommitment": "Your commitment"
   },
   "organize": {
     "title": "Organize a group buy",
@@ -296,14 +313,49 @@
       "emptyList": "No members in this group buy.",
       "livePaused": "Live updates paused. Reconnecting…",
       "liveActive": "Live updates active",
-      "statusChangedAnnounce": "{name} collected {count, plural, one {# unit} other {# units}}"
+      "statusChangedAnnounce": "{name} collected {count, plural, one {# unit} other {# units}}",
+      "closeEarly": {
+        "title": "Close pool early",
+        "description": "Close joining early once the minimum order is reached. This locks the current price tier and moves the pool forward.",
+        "membersLabel": "Current members",
+        "tierLabel": "Current tier",
+        "tierOnly": "Tier {tier}",
+        "tierWithPrice": "Tier {tier} ({price} / unit)",
+        "belowMoqHint": "Minimum order ({moq} units) not reached yet ({current}/{moq} units). Reach the minimum before closing early.",
+        "button": "Close pool early",
+        "closing": "Closing pool…",
+        "success": "Pool closed early. Members can no longer join and the current tier is locked.",
+        "confirmTitle": "Close this pool early?",
+        "confirmBody": "Closing a pool early is irreversible. Review the current totals before confirming.",
+        "consequenceIrreversible": "This action cannot be undone once confirmed.",
+        "consequenceNoMoreJoins": "No new members or additional units can join after closing.",
+        "consequenceLockPrice": "The current price tier is locked for all joined members.",
+        "confirmAction": "Close pool now"
+      }
     },
     "activate": "Activate my organizer account",
     "activating": "Activating…",
     "activated": "Your organizer account is active.",
     "activateHelp": "Do this once after support approves you.",
-    "sharePreview": "Share card preview",
-    "sharePreviewHelp": "Members will see the selected offer title and image."
+    "cancelPool": {
+      "button": "Cancel pool",
+      "confirmTitle": "Cancel this group buy?",
+      "confirmBody": "Cancelling is irreversible and affects your members and organizer track record.",
+      "poolLabel": "Group buy",
+      "unitsLabel": "Current units",
+      "consequenceRefunds": "All members who joined will receive a full automatic refund.",
+      "consequenceReputation": "Cancelling an active pool is recorded on your organizer reputation.",
+      "consequenceClose": "The pool will close immediately and no new members can join.",
+      "confirmAction": "Yes, cancel group buy",
+      "keepOpen": "Keep pool open",
+      "resultTitle": "Group buy cancelled",
+      "resultBody": "{title} has been cancelled. Everyone who joined is receiving a full automatic refund.",
+      "resultReputationNote": "This cancellation has been recorded in your organizer history.",
+      "backToPools": "Back to my pools",
+      "viewHistory": "View history"
+    },
+    "poolDescriptionLabel": "Pool description",
+    "poolTitleLabel": "Pool title"
   },
   "settings": {
     "title": "Settings",
@@ -338,7 +390,16 @@
     "criticalMessagesHelp": "Security alerts and payment confirmations cannot be turned off",
     "hausa": "Hausa",
     "yoruba": "Yorùbá",
-    "igbo": "Igbo"
+    "igbo": "Igbo",
+    "accountTitle": "Account details",
+    "phoneLabel": "Phone number",
+    "accountLabel": "Account ID",
+    "reveal": "Show",
+    "hide": "Hide",
+    "revealAria": "Show {label}",
+    "hideAria": "Hide {label}",
+    "revealedStatus": "{label} shown temporarily",
+    "hiddenStatus": "{label} hidden"
   },
   "errors": {
     "actions": {
@@ -642,7 +703,18 @@
         "saved": "Draft saved",
         "conflict": "This draft changed in another tab. Reload the page to keep the server version.",
         "error": "Draft could not be saved. Check your connection and keep this page open."
-      }
+      },
+      "bondSection": "Bond requirement",
+      "bondRequiredLabel": "Required bond (10% of max pool)",
+      "bondFreeLabel": "Your free bond",
+      "bondLoading": "Checking bond balance…",
+      "bondUnavailable": "Set a pool cap, price, and rate to estimate bond",
+      "bondFreeUnavailable": "Could not load free bond",
+      "bondSufficient": "Your free bond covers this offer.",
+      "bondInsufficient": "Insufficient bond: you need {shortfall} more in free bond before publishing this offer.",
+      "bondInsufficientError": "Your free bond is too low for this offer. Add bond before publishing.",
+      "bondManageLink": "Manage bond",
+      "bondTopUpLink": "Add to your bond"
     },
     "statementLink": "Payout statement",
     "disputes": {
@@ -672,7 +744,15 @@
       "slaHours": "{hrs}h left",
       "stateOPEN": "Open",
       "stateRESOLVED": "Resolved",
-      "stateTIMED_OUT": "Timed out"
+      "stateTIMED_OUT": "Timed out",
+      "slaOnTime": "On time · {hrs}h left",
+      "slaDueSoon": "Due soon · {hrs}h left",
+      "slaOverdue": "Overdue",
+      "slaDeadline": "Response deadline: {deadline}",
+      "slaRemindersTitle": "Dispute response reminders",
+      "slaRemindersHint": "Respond before the deadline to protect your supplier reputation.",
+      "viewDispute": "View dispute",
+      "manageDisputes": "Manage disputes"
     },
     "badgeTitle": "Supplier reputation",
     "bondFree": "Free: {free}",
@@ -684,7 +764,35 @@
     "waybillNote": "Take a photo of the waybill to attach it to this delivery.",
     "waybillCapture": "Take photo",
     "waybillRetake": "Retake",
-    "waybillPreviewAlt": "Waybill preview"
+    "waybillPreviewAlt": "Waybill preview",
+    "performance": {
+      "title": "Offer performance",
+      "rangeLabel": "Time range",
+      "ranges": {
+        "7d": "7 days",
+        "30d": "30 days",
+        "90d": "90 days",
+        "all": "All time"
+      },
+      "created": "Pools created",
+      "filled": "Pools filled",
+      "failed": "Pools failed",
+      "empty": "No pools from your offers in this period yet.",
+      "emptyCta": "Create your first offer"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "unreadBadge": "{count, plural, =0 {0 unread} one {# unread} other {# unread}}",
+      "unreadLabel": "Unread",
+      "readLabel": "Read",
+      "markRead": "Mark as read",
+      "markingRead": "Marking…",
+      "markAllRead": "Mark all as read",
+      "empty": "No notifications yet.",
+      "loading": "Loading notifications…",
+      "openAction": "View",
+      "allRead": "All caught up"
+    }
   },
   "dispute": {
     "report": "Report a problem",
@@ -815,7 +923,24 @@
     "resolve": "Record decision",
     "resolved": "Decision recorded.",
     "needWallet": "Bind your wallet in onboarding first.",
-    "notArbiter": "This area is for arbiters. Ask support if you should have access."
+    "notArbiter": "This area is for arbiters. Ask support if you should have access.",
+    "draftRestored": "Restored your unsaved decision draft from this device.",
+    "draftSaved": "Decision draft autosaved locally.",
+    "draftDiscard": "Discard draft",
+    "shortcuts": {
+      "button": "Shortcuts",
+      "title": "Keyboard shortcuts",
+      "nextDispute": "Next dispute",
+      "prevDispute": "Previous dispute",
+      "openDispute": "Open selected dispute",
+      "toggleHelp": "Show or hide shortcuts help",
+      "closeHelp": "Close help",
+      "textFieldNote": "Shortcuts are paused while typing in text fields.",
+      "close": "Close",
+      "backToQueue": "All disputes",
+      "previousButton": "Previous",
+      "nextButton": "Next"
+    }
   },
   "admin": {
     "title": "Admin console",
@@ -856,7 +981,8 @@
       "grant": "Make {role}",
       "attest": "Verify as {role}",
       "saved": "Saved.",
-      "roles": "Roles"
+      "roles": "Roles",
+      "viewDetails": "View details"
     },
     "offers": {
       "takedown": "Take down",
@@ -875,7 +1001,13 @@
       "noChanges": "No changes yet.",
       "change": "{from} → {to} {unit}",
       "prepare": "Prepare change",
-      "preparing": "Preparing…"
+      "preparing": "Preparing…",
+      "history": {
+        "title": "Parameter change history",
+        "empty": "No parameter changes recorded yet.",
+        "proposalLink": "Proposal #{id}",
+        "byActor": "By {actor}"
+      }
     },
     "categories": {
       "help": "Only enabled categories can be used for new pools. Each change is prepared as a transaction that signers must approve on chain.",
@@ -898,6 +1030,43 @@
       "download": "Download .xdr",
       "copy": "Copy XDR",
       "copied": "Copied."
+    },
+    "audit": {
+      "exportCsv": "Export CSV",
+      "exporting": "Exporting…",
+      "exported": "Exported {count} audit entries.",
+      "rateLimited": "Export rate limit reached. Try again in {seconds}s."
+    },
+    "userDetail": {
+      "backToUsers": "Back to users",
+      "unnamedUser": "Unnamed user",
+      "userIdLabel": "User ID: {id}",
+      "statusACTIVE": "Active",
+      "statusSUSPENDED": "Suspended",
+      "statusLOCKED": "Locked",
+      "maskedPhoneLabel": "Phone (masked)",
+      "maskedEmailLabel": "Email (masked)",
+      "accountIdLabel": "Account ID",
+      "suspendUser": "Suspend user",
+      "reactivateUser": "Reactivate user",
+      "rolesTitle": "Roles",
+      "noRoles": "No roles assigned.",
+      "grantRole": "Grant {role}",
+      "revokeRole": "Revoke {role}",
+      "sessionsTitle": "Sessions",
+      "noSessions": "No active or recent sessions.",
+      "sessionActive": "Active",
+      "sessionRevoked": "Revoked",
+      "sessionLastActive": "Last active {date}",
+      "revokeSession": "Revoke session",
+      "revokeAllSessions": "Revoke all sessions",
+      "approvalTitle": "Approve action: {action}",
+      "approvalNote": "This change is recorded in the audit log. Explain why you are making it.",
+      "approvalReasonLabel": "Approval reason (required)",
+      "approvalReasonRequired": "Enter an approval reason before continuing.",
+      "confirmApproval": "Approve and run",
+      "approving": "Approving…",
+      "actionApproved": "Action approved and recorded."
     }
   },
   "statement": {
@@ -913,7 +1082,15 @@
     "total": "Total",
     "csv": "Download CSV",
     "note": "Amounts are in US dollars (USDC).",
-    "link": "Payout statement"
+    "link": "Payout statement",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "clearDates": "Clear dates",
+    "invalidDateRange": "Start date must be on or before end date.",
+    "emptyRange": "No settled pools in this date range.",
+    "platformFee": "Platform fee",
+    "organizerFee": "Organizer fee",
+    "pdf": "Download PDF"
   },
   "naira": {
     "method": "How do you want to pay?",
@@ -982,7 +1159,33 @@
     "tabGroupBuys": "Group buys",
     "tabActivity": "Wallet activity",
     "activityTitle": "Wallet Activity",
-    "emptyActivity": "No wallet activity yet."
+    "emptyActivity": "No wallet activity yet.",
+    "filterLabel": "Filter group buys by status",
+    "filterAll": "All finished",
+    "filterActive": "Active",
+    "filterCompleted": "Completed",
+    "filterFailed": "Failed",
+    "emptyActive": "No active group buys right now.",
+    "emptyCompleted": "No completed group buys yet.",
+    "emptyFailed": "No failed or cancelled group buys.",
+    "exportCsv": "Export CSV",
+    "csvHeaders": {
+      "product": "Product",
+      "status": "Status",
+      "units": "Units",
+      "unitPrice": "Unit price",
+      "hub": "Pickup hub",
+      "date": "Date",
+      "type": "Activity type",
+      "amount": "Amount"
+    },
+    "csvActivityTypes": {
+      "pool_payment": "Paid into pool",
+      "refund": "Refund received",
+      "deposit": "Deposit completed",
+      "unknown": "Wallet activity"
+    },
+    "csvUnknownProduct": "Group buy"
   },
   "footer": {
     "tagline": "Buy together. Pay on delivery.",
@@ -1091,7 +1294,8 @@
     "share": "Share",
     "shareTitle": "SorobanPool Receipt",
     "shareText": "My purchase receipt for {product}",
-    "notAvailable": "Receipt not available for this pool"
+    "notAvailable": "Receipt not available for this pool",
+    "pool": "Pool"
   },
   "install": {
     "title": "Install SorobanPool",
@@ -1118,6 +1322,22 @@
     "withdrawNote": "You can withdraw up to {free} USD.",
     "withdrawLabel": "Amount to withdraw (USD)",
     "withdrawLimitError": "That is more than your free bond.",
-    "withdrawBtn": "Withdraw"
+    "withdrawBtn": "Withdraw",
+    "offerRequirementNote": "New offers require a free bond equal to 10% of the maximum pool value.",
+    "createOfferLink": "Create a new offer"
+  },
+  "network": {
+    "label": "Network status",
+    "offline": "Offline",
+    "slow": "Slow network",
+    "fair": "Fair network",
+    "good": "Good network",
+    "saveData": "Data saver"
+  },
+  "offerLeaveGuard": {
+    "title": "Discard unsaved changes?",
+    "body": "Your offer changes will be lost if you leave.",
+    "stay": "Keep editing",
+    "leave": "Discard changes"
   }
 }

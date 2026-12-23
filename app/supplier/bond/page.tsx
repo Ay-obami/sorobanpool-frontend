@@ -102,6 +102,12 @@ export default function BondPage() {
           </div>
         </dl>
         <p className="text-xs text-neutral-600">{t('reservedNote')}</p>
+        <p className="text-xs text-neutral-700" data-testid="bond-offer-requirement-note">
+          {t('offerRequirementNote')}{' '}
+          <Link href="/supplier/offers/new" data-testid="bond-create-offer-link" className="font-semibold text-emerald-900 underline">
+            {t('createOfferLink')}
+          </Link>
+        </p>
       </section>
 
       {/* Top-up suggestion when free bond is below the minimum */}

@@ -21,6 +21,8 @@ jobs:
           NEXT_PUBLIC_API_URL: http://localhost:3000
           NEXT_PUBLIC_DEPLOYMENTS: '{"usdc":"CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526","contracts":{}}'
           ANALYZE: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+      - name: Check route-level code splitting sizes against baseline
+        run: pnpm check:routes
       - name: Fail on secret-like strings in the client bundle
         run: pnpm check:secrets
       - name: Upload bundle analysis report

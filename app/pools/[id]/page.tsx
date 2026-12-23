@@ -21,7 +21,7 @@ import { useOnlineStatus } from '@/lib/network';
 import { runAction, type Prepared } from '@/lib/tx';
 import type { PoolView } from '@/lib/types';
 import { useNow } from '@/lib/useNow';
-import { countdown } from '@/lib/format';
+import { countdown, formatUsdc } from '@/lib/format';
 import { APP_NAME } from '@/lib/config';
 
 const FINAL = ['Expired', 'Failed', 'Cancelled', 'Settled'];
@@ -40,6 +40,10 @@ export default function PoolPage() {
   const [busy, setBusy] = useState<'pickup' | 'refund' | null>(null);
   const [done, setDone] = useState<'pickup' | 'refund' | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [withdrawBusy, setWithdrawBusy] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editUnits, setEditUnits] = useState(0);
+  const [editBusy, setEditBusy] = useState(false);
   const now = useNow(60_000);
   const deadline = q.data?.fillDeadline;
   useEffect(() => {
@@ -82,6 +86,47 @@ export default function PoolPage() {
     }
   }
 
+  const withdrawLocked = Boolean(
+    mine && pool.state === 'Open' && pool.fillDeadline && Date.now() > new Date(pool.fillDeadline).getTime() - 2 * 3600_000,
+  );
+
+  async function handleWithdraw() {
+    if (!online) return;
+    const confirmed = await ask({
+      title: t('withdrawConfirmTitle'),
+      body: t('withdrawConfirmBody'),
+      confirmLabel: t('common.confirm'),
+      cancelLabel: t('common.cancel'),
+      variant: 'danger',
+    });
+    if (!confirmed) return;
+    setWithdrawBusy(true);
+    setError(null);
+    try {
+      await runAction(() => api<Prepared>(`/pools/${id}/withdraw/prepare`, { body: {} }), ask);
+      await qc.invalidateQueries({ queryKey: ['pool', id] });
+    } catch (e) {
+      setError(e);
+    } finally {
+      setWithdrawBusy(false);
+    }
+  }
+
+  async function handleEdit() {
+    if (!online) return;
+    setEditBusy(true);
+    setError(null);
+    try {
+      await runAction(() => api<Prepared>(`/pools/${id}/increase/prepare`, { body: { units: editUnits } }), ask);
+      await qc.invalidateQueries({ queryKey: ['pool', id] });
+      setEditOpen(false);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setEditBusy(false);
+    }
+  }
+
   const canCollect = member && (pool.state === 'Delivered' || pool.state === 'Settled') && !mine?.pickedUp;
   const canRefund = member && FINAL.includes(pool.state);
   const showPickupCard = member && pool.state === 'Delivered' && !!pool.hub?.address;
@@ -89,10 +134,65 @@ export default function PoolPage() {
   return (
     <div className="space-y-5">
       <PoolSummary pool={pool} />
-      {member && (
-        <section aria-labelledby="share-h" className="rounded-xl border border-neutral-200 bg-white p-4">
-          <h2 id="share-h" className="mb-2 font-semibold">{t('yourShare')}</h2>
-          <p>{common('unitsCount', { count: mine!.units })}</p>
+      {member && mine && (
+        <section aria-labelledby="own-commitment-h" className="rounded-xl border border-neutral-200 bg-white p-4">
+          <h2 id="own-commitment-h" className="mb-2 font-semibold">{t('yourCommitment')}</h2>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-neutral-700">{common('unitsCount', { count: mine.units })}</p>
+                <p className="text-xs text-neutral-500">{t('paidLabel')} {formatUsdc(BigInt(mine.paid), locale)}</p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={editBusy || !online}
+                  onClick={() => { setEditUnits(mine.units); setEditOpen(true); }}
+                  className="min-h-10 rounded-lg border border-neutral-500 px-3 font-semibold text-neutral-900 disabled:opacity-50"
+                >
+                  {t('editCommitment')}
+                </button>
+                <button
+                  type="button"
+                  disabled={withdrawBusy || !online || withdrawLocked}
+                  onClick={handleWithdraw}
+                  className="min-h-10 rounded-lg border border-red-700 px-3 font-semibold text-red-800 disabled:opacity-50"
+                >
+                  {t('withdrawCommitment')}
+                </button>
+              </div>
+            </div>
+            {withdrawLocked && <p className="text-xs text-amber-800">{t('withdrawLock')}</p>}
+            {editOpen && (
+              <div className="mt-3 space-y-2">
+                <label className="text-xs font-medium text-neutral-700 block">{t('newUnitsLabel')}</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={editUnits}
+                  onChange={(e) => setEditUnits(Math.max(1, Number(e.target.value || 1)))}
+                  className="h-10 w-24 rounded-lg border border-neutral-500 px-2 text-sm"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditOpen(false)}
+                    className="min-h-10 rounded-lg border border-neutral-400 px-3 font-semibold text-neutral-900"
+                  >
+                    {t('common.cancel')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={editBusy}
+                    onClick={handleEdit}
+                    className="min-h-10 rounded-lg bg-emerald-800 px-3 font-semibold text-white disabled:opacity-60"
+                  >
+                    {t('common.confirm')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
           <div className="mt-3"><PoolTimeline state={pool.state} iCollected={!!mine?.pickedUp} /></div>
         </section>
       )}

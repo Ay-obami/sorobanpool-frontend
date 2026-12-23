@@ -4,6 +4,14 @@ import { locales, DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, matchAcceptLanguage, 
 
 export * from './locales';
 
+/**
+ * The fallback chain for translations.
+ * Every non-English locale falls back to English: pcm → en, ha → en, yo → en, ig → en.
+ * A key missing from a locale's own messages resolves to its English value so the UI
+ * never crashes on a missing translation.
+ */
+export const FALLBACK_LOCALE: Locale = DEFAULT_LOCALE;
+
 function deepMerge(target: Record<string, unknown>, source: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = { ...target };
   for (const key of Object.keys(source)) {

@@ -35,7 +35,9 @@
     "updateAvailableDetail": "It is already saved on your phone. Reloading will not use extra data.",
     "updateFormWarning": "You have a form open. Finish and save it first, or reload anyway.",
     "reloadAnyway": "Reload anyway",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "discard": "Discard",
+    "restore": "Restore"
   },
   "trust": {
     "message": "Your money is held safely. The supplier is paid only after the goods arrive. If the group doesn't fill, you get everything back automatically."
@@ -255,7 +257,15 @@
     "leaveGuardLeave": "Leave anyway",
     "urgentNearBreak": "{count, plural, one {Just # more unit for a lower price} other {Just # more units for a lower price}}",
     "tierNow": "You are here",
-    "withdrawLockExplanation": "Withdrawal may be locked before the pool closes. Closing does not guarantee that withdrawal becomes available; the contract also checks the pool state and price tier."
+    "withdrawLockExplanation": "Withdrawal may be locked before the pool closes. Closing does not guarantee that withdrawal becomes available; the contract also checks the pool state and price tier.",
+    "editCommitment": "Edit units",
+    "newUnitsLabel": "New units",
+    "paidLabel": "Paid",
+    "withdrawCommitment": "Withdraw",
+    "withdrawConfirmBody": "Your paid amount will be refunded and you will leave the pool.",
+    "withdrawConfirmTitle": "Withdraw commitment?",
+    "withdrawLock": "Withdrawals are locked as the deadline approaches to protect price tiers for other members.",
+    "yourCommitment": "Your commitment"
   },
   "organize": {
     "title": "Organize a group buy",
@@ -343,7 +353,9 @@
       "resultReputationNote": "This cancellation has been recorded in your organizer history.",
       "backToPools": "Back to my pools",
       "viewHistory": "View history"
-    }
+    },
+    "poolDescriptionLabel": "Pool description",
+    "poolTitleLabel": "Pool title"
   },
   "settings": {
     "title": "Settings",
